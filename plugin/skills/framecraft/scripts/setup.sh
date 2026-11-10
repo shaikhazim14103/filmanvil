@@ -1,20 +1,21 @@
 #!/bin/sh
-# Lemo-Opuscar skill: find or install the style library, then print its path.
+# Framecraft skill: find or install the style library, then print its path.
 #   sh setup.sh                    library ready? (clone on first run, update later) → which package tiers are installed, LIB=<path>
 #   sh setup.sh deps [voice] [music]
 #                                  install packages: core = Node packages, headless browser, Python core tier;
 #                                  voice = TTS and speech check (+ the English voice model); music = pluck.py (numba)
 #   sh setup.sh demo <slug>        add one style's demo source and poster to the library (reference only)
 # The library is a sparse clone of the main branch: guides, core/ tools and every STYLE.md. Big assets: tools/fetch.sh.
-# LEMO_OPUSCAR_HOME = where the library lives (default: the clone you stand in, else ~/lemo-opuscar).
+# FRAMECRAFT_HOME = where the library lives (default: the clone you stand in, else ~/framecraft).
 set -e
-REPO=${LEMO_OPUSCAR_REPO:-https://github.com/lemomo-ai/lemo-opuscar.git}
+# TODO: point this at your own fork's remote once it's pushed to GitHub (FRAMECRAFT_REPO overrides it meanwhile).
+REPO=${FRAMECRAFT_REPO:-https://github.com/lemomo-ai/lemo-opuscar.git}
 
-# 1. Which library: $LEMO_OPUSCAR_HOME, else the clone we are standing in, else ~/lemo-opuscar
+# 1. Which library: $FRAMECRAFT_HOME, else the clone we are standing in, else ~/framecraft
 is_lib() { [ -f "$1/AGENTS.md" ] && [ -d "$1/core/render" ]; }
-if [ -n "$LEMO_OPUSCAR_HOME" ]; then LIB=$LEMO_OPUSCAR_HOME
+if [ -n "$FRAMECRAFT_HOME" ]; then LIB=$FRAMECRAFT_HOME
 elif top=$(git rev-parse --show-toplevel 2>/dev/null) && is_lib "$top"; then LIB=$top
-else LIB=$HOME/lemo-opuscar
+else LIB=$HOME/framecraft
 fi
 case "$LIB" in /*|[A-Za-z]:[/\\]*) ;; *) LIB=$(pwd)/$LIB ;; esac   # C:/… is absolute too (Windows git prints paths that way)
 

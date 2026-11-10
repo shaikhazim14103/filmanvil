@@ -14,6 +14,12 @@ styles/*/demo/music/*.mp3
 styles/*/demo/music/*.wav
 styles/*/demo/music/*.npy
 styles/*/demo/mix.wav
+styles/*/demo/voice.wav
+styles/*/demo/music.wav
+# qa/scripts/gate.mjs output when run against a library demo for validation (not for a real
+# delivered film - there qa/report.md is a kept deliverable, per DIRECTOR.md's list, and
+# films/ is already ignored wholesale above)
+styles/*/demo/qa/
 # 成片走 GitHub Releases
 styles/*/*.mp4
 # 2026-09-26 收录已有作品后补充

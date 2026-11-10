@@ -76,7 +76,7 @@ All 66 styles · 全部风格:
 3. **Look.** Render style frames or a model sheet with the real drawing code and check them against `STYLE.md` (DIRECTOR.md §5).
 4. **Storyboard, only if the user asked for it** (DIRECTOR.md §5). **Stop and wait for approval.** Otherwise don't stop.
 5. **Produce.** Voice → check → score (can run in parallel) → animation → mix → render (TECHNIQUE.md).
-6. **Self-check and deliver** (DIRECTOR.md §11).
+6. **Quality gate, self-check and deliver.** Run `node qa/scripts/gate.mjs <project>` ([`qa/README.md`](qa/README.md)); it covers the mechanical part of DIRECTOR.md §11 and the new audio-balance/masking checks. Fill in `qa/VISUAL_RUBRIC.md`'s items from the contact sheets it generates, following the same one-fix-round budget as §11, then deliver.
 
 Report progress in the user's language. If a step fails, read the error, fix the cause and retry; go back to the user only for a decision or something only they can provide.
 

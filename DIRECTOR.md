@@ -112,6 +112,7 @@ Render 6–9 key shots with the real drawing code, tiled into one sheet (`core/r
 
 ## 11. Before you deliver
 
+- Run the quality gate: `node qa/scripts/gate.mjs <project>` ([`qa/README.md`](qa/README.md)). It generates the contact sheets below and runs the mechanical/audio checks for you — score `qa/VISUAL_RUBRIC.md`'s items from them rather than judging by eye alone.
 - Run the review loop (TECHNIQUE.md §8): contact sheets, 0.2 s strips of key actions, one full-speed viewing with sound.
 - **One fix round.** Fix everything the review and the checks below find in one round, then check once more. Small fixes that second check turns up (a level, a frame) belong to the same round; anything bigger, tell the user in one line when you deliver. The user's notes after delivery are new rounds: change only what they ask.
 - **Not the demo again.** After the treatment, read `DEMO.md` and compare: structure, opening, signature shot, camera path, score shape, ending. At least four of the six must differ; rethink the ones that match. Before delivery, put your contact sheet next to the demo poster (`styles/<slug>/poster.jpg`) as a last check.
@@ -126,6 +127,7 @@ Render 6–9 key shots with the real drawing code, tiled into one sheet (`core/r
 - `<name>.mp4` (24 fps unless `STYLE.md` sets another rate, about −14 LUFS) and `poster.jpg`;
 - `<name>.srt`, when the film has narration, dialogue or subtitles;
 - `TREATMENT.md`;
+- `qa/report.md` (the quality gate's output, all items passing);
 - `CREDITS`: every third-party asset in the film (sample libraries, music, fonts, images, the voice engine) with its source and licence (TECHNIQUE.md §11);
 - the source, with a one-command `build.sh` (TECHNIQUE.md §2).
 

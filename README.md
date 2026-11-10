@@ -1,51 +1,33 @@
 <div align="center">
 
-# Lemo-Opuscar
+# Framecraft
 
-**A toolbox of film styles made in code: <!--n-->66<!--/n--> ready to use, and your own.**<br>
-Pick a style or make one from scratch, bring your story, and let your coding agent direct.<br>
-<sub><!--n-->66<!--/n--> 种影片风格，每种都配一支完全用代码做出来的短片 · 🇨🇳 中文用户请看 <a href="README.zh-CN.md">简体中文说明</a></sub>
-
-<a href="https://lemomo-ai.github.io/lemo-opuscar/"><img alt="Watch the gallery" src="https://img.shields.io/badge/-%E2%96%B6%20Watch%20the%20gallery-E8553A?style=for-the-badge"></a> <a href="README.zh-CN.md"><img alt="简体中文" src="https://img.shields.io/badge/README-%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87-555?style=for-the-badge"></a> <a href="https://github.com/lemomo-ai/lemo-opuscar/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/lemomo-ai/lemo-opuscar?style=for-the-badge&color=F5B700&label=stars"></a> <a href="#licence"><img alt="MIT · CC BY 4.0" src="https://img.shields.io/badge/licence-MIT%20%C2%B7%20CC%20BY%204.0-2EA44F?style=for-the-badge"></a>
-
-<a href="https://trendshift.io/repositories/262645?utm_source=trendshift-badge&amp;utm_medium=badge&amp;utm_campaign=badge-trendshift-262645" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/trendshift/repositories/262645/daily?language=JavaScript" alt="lemomo-ai%2Flemo-opuscar | Trendshift" width="250" height="55"/></a>
-
-⚠️ **Built for Claude.** The styles are tuned for Claude Opus 5.5;<br>
-other models may not reproduce them well, so use them with care.
-
-🆕 **2026-10-29 · [7 new styles](https://lemomo-ai.github.io/lemo-opuscar/)**: a Memphis diorama by [@EianLu](https://x.com/EianLu), a metro map, a chalkboard and more. [See them ↓](#the-styles)<br>
-🆕 **2026-10-22 · [Edit & Documentary](https://lemomo-ai.github.io/lemo-opuscar/#edit-documentary)**: 8 styles cut from real footage, documents and data. [See them ↓](#edit--documentary)<br>
-🆕 **2026-10-22 · [Make a style your own](#make-a-style-your-own)**: change a style or start blank, and keep it. [See how ↓](#make-a-style-your-own)<br>
-🆕 **2026-10-16 · [Evidence Films](https://lemomo-ai.github.io/lemo-opuscar/#evidence-films)**: 8 styles that film real material, every number sourced. [See them ↓](#evidence-films)
-
-<sub>Official repo: [github.com/lemomo-ai/lemo-opuscar](https://github.com/lemomo-ai/lemo-opuscar) · by Lemomo ([@lemomo_ai](https://x.com/lemomo_ai))</sub>
+**A toolbox of film styles made in code, with an automated quality gate before delivery.**<br>
+A fork of [lemo-opuscar](https://github.com/lemomo-ai/lemo-opuscar) — pick a style or make one
+from scratch, bring your story, and let your coding agent direct, build, *and check its own work*
+against explicit criteria instead of a free-form watch-through.
 
 </div>
 
-## 🎬 Feature presentation: OPUSCAR 98
+## What's different from upstream
 
-<table><tr>
-<td width="50%" valign="top"><a href="https://lemomo-ai.github.io/lemo-opuscar/opuscar98/"><img src="docs/opuscar98.jpg" alt="OPUSCAR 98 — 98 Years of Best Picture"></a><br><b>▶ The film</b> · 1927 – 2025 · 6:31<br><sub>One Clawd walks through all 98 Best Picture winners, each one redrawn in a style that fits the film.</sub></td>
-<td width="50%" valign="top"><a href="https://lemomo-ai.github.io/lemo-opuscar/opuscar98/#styles"><img src="docs/opuscar98-styles.jpg" alt="OPUSCAR 98 — all 98 styles open"></a><br><b>All 98 styles, open</b> · 77 in 2D · 4 in 2.5D · 17 in 3D<br><sub>Each film's style, a frame and a style prompt to reuse on your own topic.</sub></td>
-</tr></table>
+Everything below — the style library, the rendering pipeline, the craft guides — is
+[lemo-opuscar](https://github.com/lemomo-ai/lemo-opuscar) by Lemomo, used under MIT (see
+[`NOTICE.md`](NOTICE.md)). The one thing this fork adds is **[`qa/`](qa/README.md)**: before a
+film is delivered, `node qa/scripts/gate.mjs <project>` runs
 
-<div align="center">
+- the mechanical checks upstream already has (reading-time, blank-frame, loudness), plus
+- a **spectral voice/music masking check** upstream doesn't have (catches a mix where levels
+  look fine on a meter but music still fights the voice in the same frequency band), and
+- an explicit, itemized **visual rubric** (`qa/VISUAL_RUBRIC.md`, derived from `DIRECTOR.md`
+  §8-§10) scored against generated contact sheets — not a single "watch it once and judge" pass.
 
-Every frame, every note and every cut was written in code by Claude Opus 5.5.<br>
-[**▶ Watch**](https://lemomo-ai.github.io/lemo-opuscar/opuscar98/) · [**All 98 styles**](https://lemomo-ai.github.io/lemo-opuscar/opuscar98/#styles) · [**Download 1080p**](https://github.com/lemomo-ai/lemo-opuscar/releases/download/films/opuscar98.mp4)
-
-</div>
-
-## 👋 About me
-
-I'm **Lemomo** ([@lemomo-ai](https://github.com/lemomo-ai)). More about me on my profile.
-
-> **Not an awesome list.** Every film here was made by me, with Claude Opus 5.5.<br>
-> The styles are tuned for Opus 5.5; other models may not reproduce them.
+`qa/FLAGSHIP_STYLES.md` lists the styles this has actually been run against so far; the rest of
+the 66-style library is unchanged and usable, just not yet validated against the new gate.
 
 ![All styles](docs/cover.jpg)
 
-Every film was directed, drawn, scored and mixed by an AI agent writing code:
+Every film is directed, drawn, scored and mixed by an AI agent writing code:
 
 - 🎨 **Picture**: canvas and WebGL pages, rendered frame by frame
 - 🎵 **Music**: original scores from free sample libraries
@@ -55,32 +37,30 @@ No video generation, no stock footage.
 
 ## How to use
 
-Two ways in; the skill is the easiest.
-
-### Option 1: install the skill (recommended)
-
-In your terminal:
+### Option 1: clone this repo
 
 ```sh
-claude plugin marketplace add lemomo-ai/lemo-opuscar
-claude plugin install lemo-opuscar@lemolab
-```
-
-Then use it from any folder.
-
-- On first use it downloads the guides, tools and style prompts to `~/lemo-opuscar`, shared by all your films.
-- Each film's project, from source to finished video, goes in the folder you started from.
-- For other agents, copy [`plugin/skills/lemo-opuscar/`](plugin/skills/lemo-opuscar/) into their skills folder.
-
-### Option 2: clone the repo
-
-```sh
-git clone https://github.com/lemomo-ai/lemo-opuscar.git
-cd lemo-opuscar
+git clone <this fork's URL> framecraft
+cd framecraft
 claude
 ```
 
-Films go into `films/<name>/` inside the repo.
+Films go into `films/<name>/` inside the repo (clone mode — see `AGENTS.md`).
+
+### Option 2: install as a skill
+
+Once this fork is pushed to your own GitHub repo, update `FRAMECRAFT_REPO` in
+[`plugin/skills/framecraft/scripts/setup.sh`](plugin/skills/framecraft/scripts/setup.sh) to point
+at it, then:
+
+```sh
+claude plugin marketplace add <your-org>/framecraft
+claude plugin install framecraft@framecraft
+```
+
+- On first use it downloads the guides, tools and style prompts to `~/framecraft`, shared by all your films.
+- Each film's project, from source to finished video, goes in the folder you started from.
+- For other agents, copy [`plugin/skills/framecraft/`](plugin/skills/framecraft/) into their skills folder.
 
 ### Then just say what you want
 
@@ -90,7 +70,7 @@ Films go into `films/<name>/` inside the repo.
 
 Name the style in English or Chinese; the [style index](styles/README.md) lists them all.
 
-Not sure yet? With the skill installed, type `/lemo-opuscar:lemo-opuscar` and nothing else. It asks which language to use, then what you'd like to do: a film in a library style, [make a style your own](#make-a-style-your-own), or a film in a style you've saved.
+Not sure yet? With the skill installed, type `/framecraft:framecraft` and nothing else. It asks which language to use, then what you'd like to do: a film in a library style, [make a style your own](#make-a-style-your-own), or a film in a style you've saved.
 
 It asks you once, up front:
 

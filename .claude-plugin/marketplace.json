@@ -1,17 +1,17 @@
 {
-  "name": "lemolab",
+  "name": "framecraft",
   "owner": {
-    "name": "Lemomo",
-    "url": "https://github.com/lemomo-ai"
+    "name": "Framecraft (fork of lemo-opuscar by Lemomo)",
+    "url": "https://github.com/lemomo-ai/lemo-opuscar"
   },
   "metadata": {
-    "description": "LemoLab skills: film styles for coding agents."
+    "description": "Framecraft skills: film styles for coding agents, with an automated quality gate before delivery."
   },
   "plugins": [
     {
-      "name": "lemo-opuscar",
+      "name": "framecraft",
       "source": "./plugin",
-      "description": "Make a film in one of the library's code-rendered styles: your agent directs, draws, scores and mixes it."
+      "description": "Make a film in one of the library's code-rendered styles: your agent directs, draws, scores and mixes it, then runs it through an automated quality gate before delivery."
     }
   ]
 }

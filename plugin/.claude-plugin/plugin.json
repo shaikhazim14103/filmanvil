@@ -1,8 +1,8 @@
 {
-  "name": "lemo-opuscar",
-  "description": "Make a film in one of the library's code-rendered styles: your agent directs, draws, scores and mixes it.",
-  "author": { "name": "Lemomo", "url": "https://github.com/lemomo-ai" },
-  "homepage": "https://lemomo-ai.github.io/lemo-opuscar/",
+  "name": "framecraft",
+  "description": "Make a film in one of the library's code-rendered styles: your agent directs, draws, scores and mixes it, then runs it through an automated quality gate before delivery. A fork of lemo-opuscar.",
+  "author": { "name": "Framecraft contributors (fork of lemo-opuscar by Lemomo)", "url": "https://github.com/lemomo-ai/lemo-opuscar" },
+  "homepage": "https://github.com/lemomo-ai/lemo-opuscar",
   "repository": "https://github.com/lemomo-ai/lemo-opuscar",
   "license": "MIT"
 }

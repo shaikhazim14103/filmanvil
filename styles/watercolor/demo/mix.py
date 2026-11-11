@@ -160,5 +160,9 @@ mus *= (1 - .38 * duck)[:, None]               # score ducks about 4 dB under sp
 vo2 = verb(st(vo), .06)
 mix = mus + vo2 + sfx
 pk = lambda x: round(20 * np.log10(np.abs(x).max() + 1e-12), 1); print('peaks mus', pk(mus), 'vo', pk(vo2), 'sfx', pk(sfx)); print('music', round(dbfs(mus), 1), 'vo(active)', round(dbfs(vo2[act]), 1), 'sfx', round(dbfs(sfx), 1), 'peak', round(20 * np.log10(np.abs(mix).max()), 1))
-mix = mix / np.abs(mix).max() * .89
+_scale = .89 / np.abs(mix).max()
+mix = mix * _scale
+# qa/AUDIO_RUBRIC.md section 3 (voice/music masking check) needs these two stems separately:
+sf.write('voice.wav', (vo2 * _scale).astype(np.float32), SR, subtype='FLOAT')
+sf.write('music.wav', (mus * _scale).astype(np.float32), SR, subtype='FLOAT')
 sf.write(OUTWAV or 'mix.wav', mix.astype(np.float32), SR, subtype='FLOAT')

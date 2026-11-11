@@ -129,7 +129,11 @@ if (dur) {
   fs.mkdirSync(stillsDir, { recursive: true });
   const r = run('node', ['core/render/still.mjs', project, '--range', `0:${dur.toFixed(2)}:${interval}`, '--out', stillsDir], 'still');
   if (r.ok) {
-    const stills = fs.readdirSync(stillsDir).filter(f => f.endsWith('.jpg')).sort().map(f => path.join(stillsDir, f));
+    // sort by the numeric timestamp in the filename (t_3.00.jpg must come before t_28.50.jpg) -
+    // a plain string sort gets this wrong and scrambles the contact sheet's time order
+    const stills = fs.readdirSync(stillsDir).filter(f => f.endsWith('.jpg'))
+      .sort((a, b) => parseFloat(a.replace(/[^0-9.]/g, '')) - parseFloat(b.replace(/[^0-9.]/g, '')))
+      .map(f => path.join(stillsDir, f));
     const chunkSize = 24;
     for (let i = 0; i < stills.length; i += chunkSize) {
       const chunk = stills.slice(i, i + chunkSize);

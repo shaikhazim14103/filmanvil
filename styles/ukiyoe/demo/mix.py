@@ -159,6 +159,9 @@ MIX[a:b] *= np.linspace(1, 0, b - a)[:, None]; MIX[b:c] = 0
 # fade out from 43.4 at the end
 k = int(43.4 * SR); MIX[k:] *= np.linspace(1, 0, N - k)[:, None]
 MIX = limit(MIX, .92)
+# qa/AUDIO_RUBRIC.md section 3 (voice/music masking check) needs these two stems separately:
+sf.write(os.path.join(HERE, 'voice.wav'), (vo * 1.25).astype(np.float32), SR)
+sf.write(os.path.join(HERE, 'music.wav'), mu.astype(np.float32), SR)
 sf.write(os.path.join(HERE, 'mix.wav'), MIX.astype(np.float32), SR)
 # level meter
 def db(x): return 20 * np.log10(np.sqrt(np.mean(x ** 2)) + 1e-9)

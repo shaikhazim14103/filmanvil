@@ -219,5 +219,8 @@ mix = music * duck_m[:, None] * .78 + amb * (duck_f * quiet)[:, None] + fx * duc
 # hard digital silence inside the true-silence windows except what we put there (ticks / wind / flutter are fx/amb)
 for c in (0, 1): mix[:, c] = limit(mix[:, c], .96)
 mix = mix[:int(DUR * SR)]
+# qa/AUDIO_RUBRIC.md section 3 (voice/music masking check) needs these two stems separately:
+sf.write(os.path.join(D, 'voice.wav'), (voice[:int(DUR * SR)] * 1.05).astype(np.float32), SR, subtype='PCM_24')
+sf.write(os.path.join(D, 'music.wav'), (music[:int(DUR * SR)] * duck_m[:int(DUR * SR), None] * .78).astype(np.float32), SR, subtype='PCM_24')
 sf.write(os.path.join(D, 'mix.wav'), mix.astype(np.float32), SR, subtype='PCM_24')
 print('mix.wav', round(len(mix) / SR, 3), 's  peak', round(float(np.abs(mix).max()), 3))

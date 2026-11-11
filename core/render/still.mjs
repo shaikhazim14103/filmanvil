@@ -20,7 +20,8 @@ for (const ts of times) {
   const t0 = Date.now();
   await page.evaluate(t => window.render(t), parseFloat(ts));
   const f = path.join(outDir, `${prefix}${ts}.jpg`);
-  await page.screenshot({ path: f, type: 'jpeg', quality: 92 }); console.log(f, Date.now() - t0 + 'ms');
+  // see video.mjs: the default 30s screenshot timeout is too short for software-rendered 3D frames
+  await page.screenshot({ path: f, type: 'jpeg', quality: 92, timeout: 120000 }); console.log(f, Date.now() - t0 + 'ms');
   const lost = await glLost(page);   // see WATCH_GL_LOST in browser.mjs
   if (lost) { fs.rmSync(f, { force: true }); console.error(`the WebGL context (${lost}) was lost by t = ${ts} s (that still is not kept): ${GL_LOST_HELP}`); process.exit(1); }
 }

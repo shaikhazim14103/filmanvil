@@ -65,7 +65,9 @@ try { await Promise.all([...Array(WK)].map(async (_, w) => {
   ff.stdin.on('error', () => { dead ??= 'ffmpeg closed its input early'; });
   for (let f = a; f < b && !dead && !abort; f++) {
     await page.evaluate(t => window.render(t), f / FPS);
-    const buf = await page.screenshot({ type: 'jpeg', quality: 95 });
+    // default Playwright screenshot timeout (30s) is too short for a complex 3D frame under software
+    // rendering (LEMO_ANGLE=swiftshader, used when the GPU is virtualized/unavailable - see glLost below)
+    const buf = await page.screenshot({ type: 'jpeg', quality: 95, timeout: 120000 });
     if (dead) break;
     if (!ff.stdin.write(buf)) await Promise.race([new Promise(r => ff.stdin.once('drain', r)), closed]);
     if ((f - a) % 60 === 0) console.log(`w${w} ${f - a}/${b - a}  ${((Date.now() - t0) / 1000).toFixed(0)}s`);

@@ -636,6 +636,9 @@ def main():
     sf.write(os.path.join(HERE, 'out/mix.wav'), mix.astype(np.float32), SR)
     for name, b in stems.items():
         sf.write(os.path.join(HERE, 'out/stems', name + '.wav'), b[:int(DUR * SR)].astype(np.float32), SR)
+    # qa/AUDIO_RUBRIC.md section 3 (voice/music masking check) needs these two stems in the project root:
+    sf.write(os.path.join(HERE, 'voice.wav'), stems['voice'][:int(DUR * SR)].astype(np.float32), SR)
+    sf.write(os.path.join(HERE, 'music.wav'), stems['music'][:int(DUR * SR)].astype(np.float32), SR)
     from numpy.fft import rfft, rfftfreq
     m = mix.mean(1); Fq = rfftfreq(len(m), 1 / SR); P = np.abs(rfft(m)) ** 2
     lo = P[(Fq > 20) & (Fq < 120)].sum(); rest = P[(Fq >= 120) & (Fq < 16000)].sum()

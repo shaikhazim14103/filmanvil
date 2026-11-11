@@ -24,7 +24,7 @@ if [ "${FETCH:-0}" = "1" ] || [ ! -f "$HERE/assets/plates/r2025.jpg" ] || [ ! -f
   for p in r2025 r1977 r1989 r2000 r2009 r2014 la2025 mu2025 ko2001 ko2009 ko2025; do
     "$PY" -I "$HERE/tools/fetch_landsat.py" "$HERE" $p
   done
-  "$PY" -I "$HERE/tools/plates.py" "$HERE"
+  "$PY" -I -X utf8 "$HERE/tools/plates.py" "$HERE"   # -X utf8: -I ignores PYTHONUTF8/PYTHONIOENCODING, and this reads a geojson with non-ASCII text
   "$PY" -I "$HERE/tools/bmng.py" "$HERE"
   "$PY" -I "$HERE/tools/vectors.py" "$HERE"
   "$PY" -I "$HERE/tools/mapfield.py" "$HERE"     # the printed map (distance field, relief) + rivers
@@ -32,7 +32,7 @@ if [ "${FETCH:-0}" = "1" ] || [ ! -f "$HERE/assets/plates/r2025.jpg" ] || [ ! -f
 fi
 # fonts (gitignored): Barlow Condensed + IBM Plex Mono from github.com/google/fonts, Noto SC subsets from the CSS2 API
 if [ ! -f "$HERE/fonts/BarlowCondensed-Light.ttf" ] || [ ! -f "$HERE/fonts/IBMPlexMono-Medium.ttf" ] || [ ! -f "$HERE/fonts/NotoSerifSC-600.woff2" ]; then
-  "$PY" -I "$HERE/tools/fonts.py" "$HERE"
+  "$PY" -I -X utf8 "$HERE/tools/fonts.py" "$HERE"   # -X utf8: -I ignores PYTHONUTF8/PYTHONIOENCODING, and this prints CJK font names to stdout
 fi
 
 # voice: Kokoro (bf_emma), trim one over-aspirated stop, speech-to-text check with the small English model

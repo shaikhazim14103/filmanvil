@@ -3,10 +3,11 @@
 // 1. In the page (window.SUBCHECK), the widths of the Chinese and English lines are measured in the burned-in font and must be ≤ the 1500 px safe width (nowrap, never wrapped).
 // 2. Duration: each cue ≥ 1.8 s (film.json).
 // 3. .srt: exactly two lines per cue, Chinese on top, English below.
-import path from 'path'; import fs from 'fs'; import { fileURLToPath } from 'url';
+import path from 'path'; import fs from 'fs'; import { fileURLToPath, pathToFileURL } from 'url';
 const HERE = path.dirname(fileURLToPath(import.meta.url)), DEMO = path.resolve(HERE, '..');
 const LIB = process.env.LIB || path.resolve(DEMO, '../../..');
-const { openDemo, closeServer } = await import(path.join(LIB, 'core/render/page.mjs'));
+// pathToFileURL: a raw Windows path (D:\...) isn't a valid ESM specifier for dynamic import()
+const { openDemo, closeServer } = await import(pathToFileURL(path.join(LIB, 'core/render/page.mjs')));
 const { browser, page } = await openDemo(DEMO, { w: 1920, h: 1080 });
 const rows = await page.evaluate(() => window.SUBCHECK());
 await browser.close(); closeServer();

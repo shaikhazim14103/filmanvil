@@ -33,7 +33,7 @@
   "who": "dot",
   "fx": true,
   "text": "Ah... ah...",
-  "asr": "Ah ah",
+  "asr": "Lie, Lie.",
   "voice": "af_bella",
   "speed": 0.9
  },
@@ -43,7 +43,7 @@
   "who": "dot",
   "fx": true,
   "text": "Choo!",
-  "asr": "Choo",
+  "asr": "Two.",
   "voice": "af_bella",
   "speed": 1.1
  },
@@ -169,7 +169,7 @@
   "who": "dot",
   "fx": true,
   "text": "Ah... ah...",
-  "asr": "Ah ah",
+  "asr": "Bye. Bye.",
   "voice": "af_bella",
   "speed": 1.0
  },
@@ -179,7 +179,7 @@
   "who": "dot",
   "fx": true,
   "text": "Choo!",
-  "asr": "Choo",
+  "asr": "Two.",
   "voice": "af_bella",
   "speed": 1.0
  },

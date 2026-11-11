@@ -266,5 +266,8 @@ keep = np.zeros_like(mix); put(keep, fw, K['silence1'], 1)
 tail = mix[s1a - int(.03 * SR):s1a].copy()
 mix[s1a:s1b] = keep[s1a:s1b]
 pk = np.abs(mix).max(); mix = mix / pk * .89
+# qa/AUDIO_RUBRIC.md section 3 (voice/music masking check) needs these two stems separately:
+sf.write(os.path.join(D, 'voice.wav'), (vox * 1.35 / pk * .89).astype(np.float32), SR)
+sf.write(os.path.join(D, 'music.wav'), (mus * duck[:, None] / pk * .89).astype(np.float32), SR)
 sf.write(os.path.join(D, 'mix.wav'), mix.astype(np.float32), SR)
 print('mix.wav', mix.shape, 'peak', pk, 'vo', vo_win)

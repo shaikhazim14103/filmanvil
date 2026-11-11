@@ -137,6 +137,9 @@ from scipy.ndimage import uniform_filter1d
 g = uniform_filter1d(g, int(.25 * SR)); mus *= g[:, None]; fx *= (.5 + .5 * g)[:, None]
 
 out = mus * 3.0 + fx * .8 + voc
+# qa/AUDIO_RUBRIC.md section 3 (voice/music masking check) needs these two stems separately:
+sf.write(os.path.join(D, 'voice.wav'), voc.astype(np.float32), SR)
+sf.write(os.path.join(D, 'music.wav'), (mus * 3.0).astype(np.float32), SR)
 # Ending: fade out 59.0–60.0
 tail = int(1.0 * SR); out[-tail:] *= np.linspace(1, 0, tail)[:, None]
 def tp_limit(x, ceil):  # true-peak limiter with 4× oversampling (gain only goes down, never up: take the window minimum first, then smooth), catching overshoots between samples

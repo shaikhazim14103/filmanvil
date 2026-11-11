@@ -134,8 +134,12 @@ duck2 = 1 - .3 * np.clip(uniform_filter1d(maximum_filter1d(act, int(.3 * SR)), i
 
 MUS, ENG, AMB, SFX, VOX = 1.0, .24, .45, .8, 1.75
 mix = mus * MUS * duck[:, None] + engS * ENG * duck2[:, None] + amb * AMB * duck2[:, None] + sfxb * SFX + vob * VOX
-mix *= .98 / np.percentile(np.abs(mix), 99.99)          # normalise to the 99.99th percentile so only very few peaks hit the limiter (keeps the chorus dynamics)
+norm = .98 / np.percentile(np.abs(mix), 99.99)          # normalise to the 99.99th percentile so only very few peaks hit the limiter (keeps the chorus dynamics)
+mix *= norm
 for c in range(2): mix[:, c] = limit(mix[:, c], .97)
+# qa/AUDIO_RUBRIC.md section 3 (voice/music masking check) needs these two stems separately:
+sf.write(os.path.join(HERE, 'voice.wav'), (vob * VOX * norm).astype(np.float32), SR)
+sf.write(os.path.join(HERE, 'music.wav'), (mus * MUS * duck[:, None] * norm).astype(np.float32), SR)
 sf.write(os.path.join(HERE, 'mix.wav'), mix.astype(np.float32), SR)
 def rms(x): return 20 * np.log10(np.sqrt((x ** 2).mean()) + 1e-12)
 print('mix peak', np.abs(mix).max(), 'rms dB', rms(mix))

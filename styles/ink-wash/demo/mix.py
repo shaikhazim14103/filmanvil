@@ -132,6 +132,9 @@ for e in E:
     mix[a - f:a] *= np.linspace(1, 0, f)[:, None]; mix[a:b] = 0; mix[b:b + f] *= np.linspace(0, 1, f)[:, None]
 # Kept: the first sound after each silence (drip / cutting the current) is not affected
 for c in range(2): mix[:, c] = limit(mix[:, c], .95)
+# qa/AUDIO_RUBRIC.md section 3 (voice/music masking check) needs these two stems separately:
+sf.write(os.path.join(D, 'voice.wav'), vo.astype(np.float32), SR)
+sf.write(os.path.join(D, 'music.wav'), (mus * 1.35).astype(np.float32), SR)
 sf.write(os.path.join(D, 'mix.wav'), mix.astype(np.float32), SR)
 seg = lambda a, b: 20 * np.log10(rms(mix[int(a * SR):int(b * SR)]) + 1e-9)
 print('mix.wav', mix.shape, 'peak', round(20 * np.log10(np.abs(mix).max()), 2), 'dBFS')

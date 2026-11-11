@@ -2,8 +2,10 @@
 // Barlow Condensed 33 px for the English line, nowrap): every line must be narrower than the safe width.
 // usage (from the library root): node <demo>/tools/subcheck.mjs <demo>     exit 1 if any line is too wide
 import path from 'path';
+import { pathToFileURL } from 'url';
 const LIB = process.env.LIB || path.resolve(path.dirname(new URL(import.meta.url).pathname), '../../../..');
-const { openDemo, closeServer } = await import(path.join(LIB, 'core/render/page.mjs'));
+// Windows: a raw drive-letter path isn't a valid ESM URL scheme for dynamic import()
+const { openDemo, closeServer } = await import(pathToFileURL(path.join(LIB, 'core/render/page.mjs')));
 const dir = path.resolve(process.argv[2] || '.');
 const { browser, page } = await openDemo(dir);
 const r = await page.evaluate(() => window.SUBCHECK);

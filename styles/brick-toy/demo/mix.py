@@ -48,7 +48,12 @@ for k in range(int(DUR)):
 mus, sr = sf.read(os.path.join(HERE, 'music', 'score.wav')); mus = mus[:N] if len(mus) >= N else np.pad(mus, ((0, N - len(mus)), (0, 0)))
 act = np.abs(vob).max(1); from scipy.ndimage import maximum_filter1d, uniform_filter1d
 duck = 1 - .42 * np.clip(uniform_filter1d(maximum_filter1d((act > .02).astype(float), int(.25 * SR)), int(.2 * SR)), 0, 1)
-mix = mus * .74 * duck[:, None] + sfxb * .9 + vob * 1.0 * 10 ** (4 / 20) * .5 + amb
+music_bed = mus * .74 * duck[:, None]
+voice_bed = vob * 1.0 * 10 ** (4 / 20) * .5
+mix = music_bed + sfxb * .9 + voice_bed + amb
 for c in range(2): mix[:, c] = limit(mix[:, c], .95)
 sf.write(os.path.join(HERE, 'mix.wav'), mix.astype(np.float32), SR)
+# qa/AUDIO_RUBRIC.md section 3 (voice/music masking check) needs these two stems separately:
+sf.write(os.path.join(HERE, 'voice.wav'), voice_bed.astype(np.float32), SR)
+sf.write(os.path.join(HERE, 'music.wav'), music_bed.astype(np.float32), SR)
 print('mix peak', np.abs(mix).max(), 'rms', np.sqrt((mix ** 2).mean()))

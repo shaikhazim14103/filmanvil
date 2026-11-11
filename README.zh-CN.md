@@ -1,46 +1,27 @@
 <div align="center">
 
-# Lemo-Opuscar
+# Framecraft
 
-**一套用代码做片的风格工具箱：<!--n-->66<!--/n--> 种现成风格，也能做出你自己的。**<br>
-选一个风格，或者从头做一个，带上你的故事，让编程 agent 来当导演。
-
-<a href="https://lemomo-ai.github.io/lemo-opuscar/"><img alt="看图鉴" src="https://img.shields.io/badge/-%E2%96%B6%20%E7%9C%8B%E5%9B%BE%E9%89%B4-E8553A?style=for-the-badge"></a> <a href="README.md"><img alt="English" src="https://img.shields.io/badge/README-English-555?style=for-the-badge"></a> <a href="https://github.com/lemomo-ai/lemo-opuscar/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/lemomo-ai/lemo-opuscar?style=for-the-badge&color=F5B700&label=stars"></a> <a href="#授权"><img alt="MIT · CC BY 4.0" src="https://img.shields.io/badge/%E6%8E%88%E6%9D%83-MIT%20%C2%B7%20CC%20BY%204.0-2EA44F?style=for-the-badge"></a>
-
-<a href="https://trendshift.io/repositories/262645?utm_source=trendshift-badge&amp;utm_medium=badge&amp;utm_campaign=badge-trendshift-262645" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/trendshift/repositories/262645/daily?language=JavaScript" alt="lemomo-ai%2Flemo-opuscar | Trendshift" width="250" height="55"/></a>
-
-⚠️ **本插件为 Claude 专用。** 风格都是按 Claude Opus 5.5 调出来的，<br>
-其他模型适配度不高，请谨慎使用。
-
-🆕 **2026-10-29 · [7 种新风格](https://lemomo-ai.github.io/lemo-opuscar/)**：孟菲斯微缩景观（[@EianLu](https://x.com/EianLu) 提供）、地铁线路图、黑板粉笔、电路板等。[往下看 ↓](#风格)<br>
-🆕 **2026-10-22 · 新分类[「剪辑与纪实」](https://lemomo-ai.github.io/lemo-opuscar/#edit-documentary)**：8 种风格，用真实的档案、文件和数据剪成。[往下看 ↓](#剪辑与纪实)<br>
-🆕 **2026-10-22 · 新玩法[「改成你自己的风格」](#改成你自己的风格)**：改库里的风格或从空白做，存成你自己的。[往下看 ↓](#改成你自己的风格)<br>
-🆕 **2026-10-16 · 新分类[「实证影像」](https://lemomo-ai.github.io/lemo-opuscar/#evidence-films)**：8 种风格，拍真实素材，每个数字都有出处。[往下看 ↓](#实证影像)
-
-<sub>官方仓库：[github.com/lemomo-ai/lemo-opuscar](https://github.com/lemomo-ai/lemo-opuscar) · 作者 Lemomo（[@lemomo_ai](https://x.com/lemomo_ai)）</sub>
+**一套用代码做片的风格工具箱，交付前还会自动过一道质量关。**<br>
+基于 [lemo-opuscar](https://github.com/lemomo-ai/lemo-opuscar) 的分支——选一个风格，或者从头做一个，
+带上你的故事，让编程 agent 来当导演、来动手做，*还按明确的标准自己检查自己的活*，
+而不是随便看一遍就算完。
 
 </div>
 
-## 🎬 特别放映：OPUSCAR 98
+## 和上游有什么不一样
 
-<table><tr>
-<td width="50%" valign="top"><a href="https://lemomo-ai.github.io/lemo-opuscar/opuscar98/"><img src="docs/opuscar98.jpg" alt="OPUSCAR 98：98 年最佳影片"></a><br><b>▶ 影片</b> · 1927 – 2025 · 6 分 31 秒<br><sub>一个 Clawd 走过 98 部最佳影片，每一部都换成贴合那部电影的画风。</sub></td>
-<td width="50%" valign="top"><a href="https://lemomo-ai.github.io/lemo-opuscar/opuscar98/#styles"><img src="docs/opuscar98-styles.jpg" alt="OPUSCAR 98：98 种风格全部公开"></a><br><b>98 种风格全部公开</b> · 2D 77 · 2.5D 4 · 3D 17<br><sub>每部片的画风、截图和风格提示词，拿去拍你自己的题材。</sub></td>
-</tr></table>
+下面的一切——风格库、渲染管线、创作指南——都来自 Lemomo 的 [lemo-opuscar](https://github.com/lemomo-ai/lemo-opuscar)，
+按 MIT 协议使用（见 [`NOTICE.md`](NOTICE.md)）。这个分支加的唯一一样东西是 **[`qa/`](qa/README.md)**：
+片子交付前，`node qa/scripts/gate.mjs <project>` 会跑一遍
 
-<div align="center">
+- 上游已有的机械检查（阅读时长、黑场、响度），加上
+- 一个上游没有的**配音/音乐频谱遮蔽检查**（抓出那种电平表看着没问题、但音乐在同一个频段里还是和人声打架的混音），
+- 还有一份逐项打分的**画面评分表**（`qa/VISUAL_RUBRIC.md`，从 `DIRECTOR.md` §8-§10 整理而来），
+  对着自动生成的截图网格一条条打分——不再是"看一遍、凭感觉判断"。
 
-每一帧画面、每一个音符、每一刀剪辑，都是 Claude Opus 5.5 写代码做出来的。<br>
-[**▶ 观看**](https://lemomo-ai.github.io/lemo-opuscar/opuscar98/) · [**98 种风格**](https://lemomo-ai.github.io/lemo-opuscar/opuscar98/#styles) · [**下载 1080p**](https://github.com/lemomo-ai/lemo-opuscar/releases/download/films/opuscar98.mp4)
-
-</div>
-
-## 👋 关于我
-
-我是 **Lemomo**，更多信息见我的 [GitHub 主页](https://github.com/lemomo-ai)。
-
-> **这不是一个 awesome 合集。** 这里所有的片子都是我自己用 Claude Opus 5.5 做的。<br>
-> 风格是按 Opus 5.5 调出来的，换成其他模型不保证能做出同样的效果。
+`qa/FLAGSHIP_STYLES.md` 列出了目前已经实际跑过这套检查的风格；库里其余的风格照样能用，
+只是还没拿新的检查关跑过。
 
 ![全部风格](docs/cover.jpg)
 
@@ -54,32 +35,30 @@
 
 ## 怎么用
 
-两种用法，推荐装 skill，最省事。
-
-### 方式一：装成 skill（推荐）
-
-在终端里：
+### 方式一：clone 这个仓库
 
 ```sh
-claude plugin marketplace add lemomo-ai/lemo-opuscar
-claude plugin install lemo-opuscar@lemolab
-```
-
-之后在任何目录都能用。
-
-- 第一次使用时，它会把指南、工具和风格提示词下载到 `~/lemo-opuscar`，所有片子共用这一份。
-- 每支片子的工程，从源码到成片，都放在你发起时所在的文件夹里。
-- 其他 agent 可以把 [`plugin/skills/lemo-opuscar/`](plugin/skills/lemo-opuscar/) 复制到它们的 skills 目录。
-
-### 方式二：clone 仓库
-
-```sh
-git clone https://github.com/lemomo-ai/lemo-opuscar.git
-cd lemo-opuscar
+git clone <你这个分支的地址> framecraft
+cd framecraft
 claude
 ```
 
-片子做到仓库里的 `films/<名字>/`。
+片子做到仓库里的 `films/<名字>/`（clone 模式——见 `AGENTS.md`）。
+
+### 方式二：装成 skill
+
+把这个分支推到你自己的 GitHub 仓库后，把
+[`plugin/skills/framecraft/scripts/setup.sh`](plugin/skills/framecraft/scripts/setup.sh) 里的
+`FRAMECRAFT_REPO` 改成指向它，然后：
+
+```sh
+claude plugin marketplace add <你的组织>/framecraft
+claude plugin install framecraft@framecraft
+```
+
+- 第一次使用时，它会把指南、工具和风格提示词下载到 `~/framecraft`，所有片子共用这一份。
+- 每支片子的工程，从源码到成片，都放在你发起时所在的文件夹里。
+- 其他 agent 可以把 [`plugin/skills/framecraft/`](plugin/skills/framecraft/) 复制到它们的 skills 目录。
 
 ### 然后直接说
 
@@ -89,7 +68,7 @@ claude
 
 风格用中文名、英文名或文件夹名都行，全部风格见[风格索引](styles/README.md)。
 
-还没想好也没关系：装成 skill 的，输入 `/lemo-opuscar:lemo-opuscar` 直接启动。它先问你用什么语言，再问这次想做什么：用库里的风格做片、[把风格改成你自己的](#改成你自己的风格)，或者用你存过的风格。
+还没想好也没关系：装成 skill 的，输入 `/framecraft:framecraft` 直接启动。它先问你用什么语言，再问这次想做什么：用库里的风格做片、[把风格改成你自己的](#改成你自己的风格)，或者用你存过的风格。
 
 它开工前只问你一次：
 
@@ -149,23 +128,23 @@ agent 会读三份指南，像一个小工作室一样开工。<br>
 
 ### 更新和卸载
 
-更新，然后重启 Claude Code（`~/lemo-opuscar` 里的库会在下一次做片时自动更新）：
+更新，然后重启 Claude Code（`~/framecraft` 里的库会在下一次做片时自动更新）：
 
 ```sh
-claude plugin marketplace update lemolab && claude plugin update lemo-opuscar@lemolab
+claude plugin marketplace update framecraft && claude plugin update framecraft@framecraft
 ```
 
 更新后照常说要做什么片；想把风格改成自己的，看[上面](#改成你自己的风格)。
 
-卸载，然后删除 `~/lemo-opuscar`：
+卸载，然后删除 `~/framecraft`：
 
 ```sh
-claude plugin uninstall lemo-opuscar@lemolab
+claude plugin uninstall framecraft@framecraft
 ```
 
 你自己的风格存在 `~/lemo-my-styles/`，更新和卸载都不会删；不要了就自己删掉这个文件夹。
 
-一直卡住就[提个 issue](https://github.com/lemomo-ai/lemo-opuscar/issues)。
+一直卡住就看 [`MANUAL.md`](MANUAL.md) 的 FAQ，或者直接把报错贴给 Claude。
 
 ## 风格
 

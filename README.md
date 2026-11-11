@@ -129,23 +129,23 @@ Library updates and reinstalling never touch them. When the base style is update
 
 ### Update or uninstall
 
-Update, then restart Claude Code (the library in `~/lemo-opuscar` updates itself on the next film):
+Update, then restart Claude Code (the library in `~/framecraft` updates itself on the next film):
 
 ```sh
-claude plugin marketplace update lemolab && claude plugin update lemo-opuscar@lemolab
+claude plugin marketplace update framecraft && claude plugin update framecraft@framecraft
 ```
 
 After an update, ask for a film as usual; to make a style your own, see [above](#make-a-style-your-own).
 
-Uninstall, then delete `~/lemo-opuscar`:
+Uninstall, then delete `~/framecraft`:
 
 ```sh
-claude plugin uninstall lemo-opuscar@lemolab
+claude plugin uninstall framecraft@framecraft
 ```
 
 Your own styles in `~/lemo-my-styles/` stay through updates and uninstalls; delete that folder yourself if you don't want them.
 
-If a step stays stuck, [open an issue](https://github.com/lemomo-ai/lemo-opuscar/issues).
+If a step stays stuck, see `MANUAL.md`'s FAQ, or just paste the error to Claude.
 
 ## The styles
 

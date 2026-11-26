@@ -1,4 +1,4 @@
-// Quality gate orchestrator: node qa/scripts/gate.mjs <project> [--interval 1.5] [--final <name>.mp4]
+// Quality gate orchestrator: node qa/scripts/gate.mjs <project> [--interval 1.5] [--final <name>.mp4] [--size WxH]
 // Run from the library root ($LIB), same as every other core/render tool.
 //
 // What it does automatically (DIRECTOR.md §11 / TECHNIQUE.md §8, made into hard checks):
@@ -21,8 +21,10 @@ const args = process.argv.slice(2);
 const take = (k, d) => { const i = args.indexOf(k); if (i < 0) return d; const v = args[i + 1]; args.splice(i, 2); return v; };
 const interval = Number(take('--interval', '1.5'));
 const finalArg = take('--final', null);
+const size = take('--size', null);           // e.g. 1080x1920 for vertical films; default = the tools' 1920x1080
+const sizeArgs = size ? ['--size', size] : [];
 const project = args[0];
-if (!project) { console.error('usage: node qa/scripts/gate.mjs <project> [--interval 1.5] [--final <name>.mp4]'); process.exit(2); }
+if (!project) { console.error('usage: node qa/scripts/gate.mjs <project> [--interval 1.5] [--final <name>.mp4] [--size WxH]'); process.exit(2); }
 if (!fs.existsSync(path.join(project, 'index.html'))) { console.error(`${project}/index.html not found - run from the library root with the project's path`); process.exit(2); }
 
 const qaDir = path.join(project, 'qa');
@@ -66,7 +68,7 @@ const skip = (s) => lines.push(`SKIP  ${s}`);
 
 // 1. readcheck (exit 0 = pass, 1 = a real fail, 2 = the page has no window.TEXTS - not applicable, not a pass)
 {
-  const r = run('node', ['core/render/readcheck.mjs', project], 'readcheck');
+  const r = run('node', ['core/render/readcheck.mjs', project, ...sizeArgs], 'readcheck');
   if (r.ok) pass('readcheck.mjs - every on-screen text held long enough to read');
   else if (r.status === 2) skip(`readcheck.mjs - ${r.out.trim().split('\n').slice(-2).join(' / ')}`);
   else fail(`readcheck.mjs - ${r.out.trim().split('\n').slice(-3).join(' / ')}`);
@@ -76,7 +78,7 @@ const skip = (s) => lines.push(`SKIP  ${s}`);
 let dur = null, evCount = null;
 {
   const eventsPath = path.join(project, 'events.json');
-  const r = run('node', ['core/render/events.mjs', project], 'events');
+  const r = run('node', ['core/render/events.mjs', project, ...sizeArgs], 'events');
   if (r.ok && fs.existsSync(eventsPath)) {
     try {
       const data = JSON.parse(fs.readFileSync(eventsPath, 'utf8'));
@@ -127,7 +129,7 @@ let sheetFiles = [];
 if (dur) {
   const stillsDir = path.join(qaDir, 'stills');
   fs.mkdirSync(stillsDir, { recursive: true });
-  const r = run('node', ['core/render/still.mjs', project, '--range', `0:${dur.toFixed(2)}:${interval}`, '--out', stillsDir], 'still');
+  const r = run('node', ['core/render/still.mjs', project, '--range', `0:${dur.toFixed(2)}:${interval}`, '--out', stillsDir, ...sizeArgs], 'still');
   if (r.ok) {
     // sort by the numeric timestamp in the filename (t_3.00.jpg must come before t_28.50.jpg) -
     // a plain string sort gets this wrong and scrambles the contact sheet's time order

@@ -5,7 +5,7 @@ What's new in this fork (see `NOTICE.md`): a delivery gate that turns upstream's
 re-checkable criteria, run from the library root ($LIB) against a finished project:
 
 ```sh
-node qa/scripts/gate.mjs <project> [--interval 1.5] [--final <name>.mp4]
+node qa/scripts/gate.mjs <project> [--interval 1.5] [--final <name>.mp4] [--size WxH]   # --size 1080x1920 for vertical films
 ```
 
 It runs the mechanical checks upstream already has (`readcheck.mjs`, `events.mjs`, ffmpeg

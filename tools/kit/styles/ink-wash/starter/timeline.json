@@ -1,0 +1,19 @@
+{
+ "dur": 12,
+ "fps": 24,
+ "voice": { "engine": "kokoro", "voice": "am_michael", "speed": 0.88, "lang": "en-us", "asr": "en" },
+ "vo": [
+  { "id": "v1", "t": 4.2, "text": "Replace this line with your first voice line." }
+ ],
+ "titles": [
+  { "id": "title", "t0": 0.8, "t1": 3.8, "text": "__NAME__" }
+ ],
+ "sfx": [
+  { "t": 5.0, "type": "pop", "v": 0.25, "pan": -0.2 },
+  { "t": 9.0, "type": "thump", "f": 90, "v": 0.4 }
+ ],
+ "shots": [
+  { "t0": 0, "t1": 12, "name": "river" }
+ ],
+ "music": { "bpm": 60, "root": 57 }
+}

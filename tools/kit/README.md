@@ -11,7 +11,7 @@
      - `extra`: other demo files to copy as they are.
      - `grain`: mux grain for `build.sh`.
      - `notes`: added to the project's `KIT.md`.
-   - `starter/`: files that replace the skeleton's, usually `film.js`, sometimes `timeline.json`.
+   - `starter/`: files that replace the skeleton's, usually `film.js`, sometimes `timeline.json` or `index.html` (watercolor loads its classic-script engine there). A `starter/tools/fonts.sh` replaces the demo's when the demo fetches its fonts another way; a `starter/tools/prep.sh` runs in the build's `prep` step with `P` (project) and `PY` (Python) set, for one-time assets such as watercolor's `paper.jpg`.
 
 ## Adding a kit for a style
 

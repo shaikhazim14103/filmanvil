@@ -32,9 +32,9 @@ The viewport is 1920×1080 at device scale 1, or `--size WxH`. `--q 'k=v&…'` r
 | Command | What it does |
 |---|---|
 | `node tools/new-film.mjs <style> <project> [--force]` | new project from the style's starter kit: the shared skeleton (`tools/kit/skeleton/`: page contract, `timeline.json`, `mix.py` writing the voice/music stems the gate reads, placeholder `music/score.py`, `build.sh`, `tools/kit.py`) plus, when `tools/kit/styles/<slug>/` exists, the style's engine files (with their imports), fonts and a starter `film.js`. `<style>` is a folder or a gallery name in English or Chinese. Writes `KIT.md` (file map, commands, STYLE.md §10). `--force` adds the files to a folder that isn't empty (e.g. one holding `TREATMENT.md`) |
-| `sh <project>/build.sh [from] [to]` | fonts → lines → voice → asr → score → events → check → mix → subs → video → mux → gate; each step logs to `<project>/logs/<step>.log` and prints one line, or the last 20 lines when it fails. Env: `WORKERS`, `GRAIN`, `LIB` |
+| `sh <project>/build.sh [from] [to]` | prep (fonts, kit assets) → lines → voice → asr → score → events → check → mix → subs → video → mux → gate; each step logs to `<project>/logs/<step>.log` and prints one line, or the last 20 lines when it fails. Env: `WORKERS`, `GRAIN`, `LIB` |
 
-Styles with a kit so far: `dark-keynote`, `impasto`. Adding one: [`tools/kit/README.md`](../tools/kit/README.md).
+Styles with a kit so far: `dark-keynote`, `impasto`, `ink-wash`, `watercolor`. Adding one: [`tools/kit/README.md`](../tools/kit/README.md).
 
 ## Render
 

@@ -1,0 +1,8 @@
+{
+ "engine": ["engine.js"],
+ "exclude": ["scene.js", "main.js", "plants.js", "aus.js"],
+ "extra": ["paper.py"],
+ "fonts": false,
+ "grain": 2,
+ "notes": "engine.js is a classic script (not a module): index.html loads it before main.js and its functions and constants (mk, drawS, drawList, sprite, qcurve, polar, clump, edgeOf, withSeed, rnd, seg, ss, eo, lerp, rgba, mixc, PAPER, INK, INK2…) are globals that film.js uses directly. Wrap anything that draws random marks in withSeed(): render(t) must repeat exactly. The paper is paper.jpg, made once by paper.py in the prep step. The demo's plant generators (plants.js) and world (scene.js) are its story and not copied: the starter's tree, wash and note helpers show the same techniques in a few lines. Fonts: Cormorant Garamond (titles) and Caveat (handwritten field notes)."
+}

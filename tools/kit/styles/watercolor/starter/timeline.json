@@ -1,0 +1,18 @@
+{
+ "dur": 12,
+ "fps": 24,
+ "voice": { "engine": "kokoro", "voice": "af_bella", "speed": 0.9, "lang": "en-us", "asr": "en" },
+ "vo": [
+  { "id": "v1", "t": 3.0, "text": "Replace this line with your first voice line." }
+ ],
+ "titles": [
+  { "id": "title", "t0": 0.8, "t1": 4.2, "text": "__NAME__" }
+ ],
+ "sfx": [
+  { "t": 1.2, "type": "whoosh", "d": 1.2, "v": 0.3 }
+ ],
+ "shots": [
+  { "t0": 0, "t1": 12, "name": "field" }
+ ],
+ "music": { "bpm": 72, "root": 62 }
+}

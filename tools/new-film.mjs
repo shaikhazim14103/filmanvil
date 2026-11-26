@@ -98,8 +98,8 @@ The style's rules: \`${rel(path.join(STY, slug, 'STYLE.md'))}\` (read it all). T
 ${engine.length ? engine.map(e => `| \`${e}\` | style engine, copied from the demo: use it, change it if the film needs to |`).join('\n') + '\n' : ''}
 ## Commands (from anywhere)
 \`\`\`sh
-sh ${rel(path.join(P, 'build.sh'))}                 # everything: fonts → voice → check → score → mix → subtitles → render → mux → gate
-sh ${rel(path.join(P, 'build.sh'))} mix             # from one step to the end (steps: fonts lines voice asr score events check mix subs video mux gate)
+sh ${rel(path.join(P, 'build.sh'))}                 # everything: prep → voice → check → score → mix → subtitles → render → mux → gate
+sh ${rel(path.join(P, 'build.sh'))} mix             # from one step to the end (steps: prep lines voice asr score events check mix subs video mux gate)
 sh ${rel(path.join(P, 'build.sh'))} voice mix       # a range of steps
 \`\`\`
 Logs are in \`logs/<step>.log\`; only the last line of each step is printed. Stills while working, from the library root:

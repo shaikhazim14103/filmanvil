@@ -1,0 +1,7 @@
+{
+ "engine": ["ink.js", "comp.js", "land.js", "wave.js", "seal.js", "subs.js"],
+ "exclude": ["story.js", "world.js", "shots.js", "climax.js", "cross.js", "passage.js", "frames.js", "test.js", "sheet.js", "main.js", "face.js", "glyph.js"],
+ "fonts": true,
+ "grain": 0,
+ "notes": "Each picture is a layerSet: three 2D canvases (wet ink that the compositor bleeds and pools, dry ink bitten by the paper, colour for vermilion), composited onto rice paper by makeComp() in WebGL. Brush strokes: mk(points, {w, tone, dry, wet, prof, seed}) then draw(A.ink, stroke, progress). Landscape: ridgeFn + mountainLayer (cache the canvas in setup), cun, cliff, pine, reed, ripple; wave() is the gestural wave. Subtitles are inscriptions in the blank space (subtitle() from subs.js), so film.js returns subtitles: false. hero.js comes along because seal.js and subs.js take the vermilion colour from it; it is also the demo's figure rig (mixPose, hero) — use it as a reference for a rig, not as your character. seal() carves the demo's 水 seal: redraw it for your film. Give every mk() a seed so render(t) repeats exactly."
+}

@@ -1,6 +1,6 @@
 #!/bin/sh
 # Build this film in one command:   sh build.sh [from-step] [to-step]
-#   steps: fonts lines voice asr score events check mix subs video mux gate
+#   steps: prep lines voice asr score events check mix subs video mux gate   (prep = tools/fonts.sh + tools/prep.sh)
 #   e.g.   sh build.sh              everything
 #          sh build.sh mix          from the mix to the end (voice and score are kept)
 #          sh build.sh voice mix    only voice → mix
@@ -13,7 +13,7 @@ LIB="${LIB:-__LIB__}"; export LIB
 cd "$LIB"
 if [ -x .venv/bin/python ]; then PY=.venv/bin/python; elif [ -x .venv/Scripts/python.exe ]; then PY=.venv/Scripts/python.exe; else echo "no .venv: run sh plugin/skills/lemo-opuscar/scripts/setup.sh deps" >&2; exit 2; fi
 mkdir -p "$P/logs" "$P/out"
-FROM="${1:-fonts}"; TO="${2:-gate}"; on=0; FPS=$($PY "$P/tools/kit.py" get fps); FPS="${FPS:-24}"
+FROM="${1:-prep}"; TO="${2:-gate}"; on=0; FPS=$($PY "$P/tools/kit.py" get fps); FPS="${FPS:-24}"
 
 run() {   # run <step> <command…>: skipped outside FROM..TO
   s=$1; shift
@@ -33,11 +33,14 @@ voice() {
   else $PY core/tts/tts.py "$P/lines.json" "$P/voices"; fi
 }
 asr() { has_vo || { echo "no voice lines"; return 0; }; L=$($PY "$P/tools/kit.py" get voice.asr); $PY core/tts/asr_check.py "$P/lines.json" "$P/voices" --lang "${L:-auto}"; }
-fonts() { if [ -f "$P/tools/fonts.sh" ]; then sh "$P/tools/fonts.sh"; else echo "no tools/fonts.sh (system fonts only)"; fi; }
+prep() {   # fetch fonts, then any one-time asset step the kit adds (tools/prep.sh gets P and PY)
+  if [ -f "$P/tools/fonts.sh" ]; then sh "$P/tools/fonts.sh" || return 1; else echo "no tools/fonts.sh (system fonts only)"; fi
+  if [ -f "$P/tools/prep.sh" ]; then P="$P" PY="$LIB/$PY" sh "$P/tools/prep.sh"; fi
+}
 subs() { $PY "$P/tools/kit.py" cues && $PY core/render/srt.py "$P/cues.json" "$P/$NAME.srt"; }
 gate() { node qa/scripts/gate.mjs "$P" --final "$NAME.mp4"; c=$?; echo "gate exit $c (0 pass, 1 fail, 2 visual rubric still TODO): see qa/report.md"; [ $c -ne 1 ]; }
 
-run fonts  fonts
+run prep   prep
 run lines  $PY "$P/tools/kit.py" lines
 run voice  voice
 run asr    asr

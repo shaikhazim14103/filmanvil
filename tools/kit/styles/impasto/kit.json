@@ -1,0 +1,7 @@
+{
+ "engine": ["engine/impasto.js", "engine/plate.js", "scenes/common.js"],
+ "exclude": ["film.js", "timeline.js", "test.js", "main.js"],
+ "fonts": true,
+ "grain": 0,
+ "notes": "Workflow of this engine: paint a reference illustration into a Ref (fill/line/text with path helpers from scenes/common.js), turn it into knife and brush strokes with paintRef(), upload once with E.batch(), then each frame E.begin() → E.under() → E.draw() → E.drawNow() for moving strokes → E.finish(). paintRef is slow: build every plate in setup(), never in draw(). The starter is one landscape plate with a slow push-in and a rising sun painted as live strokes; titles are drawn on the 2D overlay in the style's serif."
+}

@@ -1,0 +1,20 @@
+{
+ "dur": 10,
+ "fps": 24,
+ "accent": "#B7F34A",
+ "voice": { "engine": "kokoro", "voice": "am_michael", "speed": 0.9, "lang": "en-us", "asr": "en" },
+ "vo": [
+  { "id": "v1", "t": 3.4, "text": "Replace this line with your first voice line." }
+ ],
+ "titles": [
+  { "id": "title", "t0": 0.6, "t1": 3.0, "text": "__NAME__" }
+ ],
+ "sfx": [
+  { "t": 3.2, "type": "whoosh", "d": 0.8, "v": 0.45 },
+  { "t": 6.0, "type": "click", "pitch": 1.4, "v": 0.5 }
+ ],
+ "shots": [
+  { "t0": 0, "t1": 3.2, "name": "title" },
+  { "t0": 3.2, "t1": 10, "name": "card" }
+ ]
+}

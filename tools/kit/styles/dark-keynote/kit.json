@@ -1,0 +1,7 @@
+{
+ "engine": ["engine.js"],
+ "exclude": ["film.js", "world.js", "timeline.js", "frames.js", "main.js"],
+ "fonts": true,
+ "grain": 0,
+ "notes": "The starter draws one lit panel, a light-sweep reveal, a scrambled number and toast captions, all from engine.js. Subtitles are the style's toast component (film.js returns subtitles: false). One accent colour only: set it with E.setAccent(). The UI kit names (tidyMark, wordmark) are the demo's fictional brand: rename or redraw them for the user's product."
+}

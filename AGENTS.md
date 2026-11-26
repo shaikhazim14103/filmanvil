@@ -72,10 +72,10 @@ All 66 styles · 全部风格:
    - anything missing on their machine: first run `sh plugin/skills/lemo-opuscar/scripts/setup.sh deps` from the library root (core only) and include what it reports. Add the voice and music tiers later, only if the film needs them (TECHNIQUE.md §1).
 
    Skip what their request already answers. Wait for the reply, fill every other gap with a sensible default, sum up the brief in a few lines and start. Don't come back with more questions.
-2. **Treatment.** Write `TREATMENT.md` in the project folder (DIRECTOR.md §4), before you open the demo (an Edit & Documentary style gathers its material first: **Treatment first** above).
+2. **Treatment.** Write `TREATMENT.md` in the project folder (DIRECTOR.md §4), before you open the demo (an Edit & Documentary style gathers its material first: **Treatment first** above). Then start the project from the style's starter kit: `node tools/new-film.mjs <style> <project> --force` (the folder already holds the treatment). It copies the page contract, `timeline.json`, mix, placeholder score and a one-command `build.sh`, plus the style's engine and a starter `film.js` where the style has a kit; its `KIT.md` maps the files. Build on it instead of writing those from scratch.
 3. **Look.** Render style frames or a model sheet with the real drawing code and check them against `STYLE.md` (DIRECTOR.md §5).
 4. **Storyboard, only if the user asked for it** (DIRECTOR.md §5). **Stop and wait for approval.** Otherwise don't stop.
-5. **Produce.** Voice → check → score (can run in parallel) → animation → mix → render (TECHNIQUE.md).
+5. **Produce.** Voice → check → score (can run in parallel) → animation → mix → render (TECHNIQUE.md). In a kit project, `sh <project>/build.sh [from-step] [to-step]` runs these steps and the gate, logging each to `logs/`.
 6. **Quality gate, self-check and deliver.** Run `node qa/scripts/gate.mjs <project>` ([`qa/README.md`](qa/README.md)); it covers the mechanical part of DIRECTOR.md §11 and the new audio-balance/masking checks. Fill in `qa/VISUAL_RUBRIC.md`'s items from the contact sheets it generates, following the same one-fix-round budget as §11, then deliver.
 
 Report progress in the user's language. If a step fails, read the error, fix the cause and retry; go back to the user only for a decision or something only they can provide.

@@ -1,0 +1,245 @@
+// Effects over footage. A project is a folder with frames/000001.jpg…, clip.json (written by tools/vfx.mjs) and vfx.json (the effects list).
+// Everything is a pure function of t: random numbers come from the effect's seed, so parallel render workers agree on every frame.
+// Add an effect: write FX.<name> = (e, u, t, S) below (u = seconds since e.t) and a sound of the same name in core/vfx/mix.py.
+import { clamp, lerp, seg, ss, eo, mulberry, vnoise } from '/core/lib.js';
+import { VS, BASE, LIGHT, PVS, PFS, BLUR, FINAL } from './shaders.js';
+
+const json = async u => { const r = await fetch(u); if (!r.ok) throw new Error(`${u}: ${r.status}`); return r.json(); };
+const image = async src => { const i = new Image(); i.src = src; try { await i.decode(); } catch { throw new Error(`cannot load picture ${src}`); } return i; };
+const clip = await json('clip.json'), list = await json('vfx.json');
+const W = clip.w, H = clip.h, ASP = W / H, FPS = clip.fps, DUR = clip.frames / FPS;
+const frameSrc = t => `frames/${String(clamp(Math.round(t * FPS), 0, clip.frames - 1) + 1).padStart(6, '0')}.jpg`;
+const rgb = h => [1, 3, 5].map(i => Math.pow(parseInt(h.slice(i, i + 2), 16) / 255, 2.2));
+const key = (v, t) => {   // a position: [x, y], or keyframes [[time, x, y], …] to follow something that moves. Fractions of the frame.
+  if (!Array.isArray(v[0])) return [v[0] * ASP, v[1]];
+  let i = 0; while (i < v.length - 1 && v[i + 1][0] <= t) i++;
+  const a = v[i], b = v[Math.min(i + 1, v.length - 1)], k = b[0] > a[0] ? ss(seg(t, a[0], b[0])) : 0;
+  return [lerp(a[1], b[1], k) * ASP, lerp(a[2], b[2], k)];
+};
+const env = (u, d, i, o) => Math.min(seg(u, 0, i), 1 - seg(u, d - o, d));
+
+// ---------- GL ----------
+const cv = document.getElementById('c'); cv.width = W; cv.height = H; cv.style.cssText = `display:block;width:${W}px;height:${H}px`;
+const gl = cv.getContext('webgl2', { preserveDrawingBuffer: true, antialias: false, alpha: false });
+if (!gl || !gl.getExtension('EXT_color_buffer_float')) throw new Error('WebGL2 with float targets is needed');
+gl.getExtension('OES_texture_float_linear');
+function prog(vs, fs) {
+  const p = gl.createProgram();
+  for (const [k, s] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) { const x = gl.createShader(k); gl.shaderSource(x, s); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(x)); gl.attachShader(p, x); }
+  gl.bindAttribLocation(p, 0, 'q'); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+  const loc = {}; return { p, u: n => (n in loc ? loc[n] : (loc[n] = gl.getUniformLocation(p, n))) };
+}
+const tex = (w, h, f = gl.RGBA8, filt = gl.LINEAR) => {
+  const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
+  gl.texImage2D(gl.TEXTURE_2D, 0, f, w, h, 0, gl.RGBA, f === gl.RGBA16F ? gl.HALF_FLOAT : gl.UNSIGNED_BYTE, null);
+  for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, filt], [gl.TEXTURE_MAG_FILTER, filt], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+  return t;
+};
+const up = (t, src) => { gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, src); return t; };
+const fbo = (...ts) => { const f = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, f); ts.forEach((t, i) => gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0 + i, gl.TEXTURE_2D, t, 0)); gl.drawBuffers(ts.map((_, i) => gl.COLOR_ATTACHMENT0 + i)); return f; };
+const bind = (P, n, t, i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t); gl.uniform1i(P.u(n), i); };
+const pBase = prog(VS, BASE), pLight = prog(VS, LIGHT), pPart = prog(PVS, PFS), pBlur = prog(VS, BLUR), pFin = prog(VS, FINAL);
+const quad = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, quad); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), gl.STATIC_DRAW);
+const vaoQ = gl.createVertexArray(); gl.bindVertexArray(vaoQ); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+const vaoP = gl.createVertexArray(), pbuf = gl.createBuffer(); gl.bindVertexArray(vaoP);
+gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); gl.bindBuffer(gl.ARRAY_BUFFER, pbuf);
+['a0', 'a1', 'a2'].forEach((n, i) => { const l = gl.getAttribLocation(pPart.p, n); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, i < 2 ? 4 : 3, gl.FLOAT, false, 44, i * 16); gl.vertexAttribDivisor(l, 1); });
+const tS = tex(W, H, gl.RGBA16F), tE = tex(W, H, gl.RGBA16F), fS = fbo(tS, tE);
+const LV = [1, 2, 3, 4, 5].map(i => { const w = Math.max(2, W >> i), h = Math.max(2, H >> i), a = tex(w, h, gl.RGBA16F), b = tex(w, h, gl.RGBA16F); return { w, h, a, b, fa: fbo(a), fb: fbo(b) }; });
+const tF = tex(2, 2), tPlate = tex(2, 2), tRel = tex(2, 2), tIn = tex(2, 2), tLay = tex(2, 2), tDark = tex(2, 2);
+const lay = document.createElement('canvas'), dark = document.createElement('canvas'); lay.width = dark.width = W; lay.height = dark.height = H;
+const gL = lay.getContext('2d'), gD = dark.getContext('2d');
+
+// ---------- effects ----------
+// S collects what this frame needs: waves, portals, lights, orbs, beams, particles, shake, flash. Lengths are fractions of the frame height.
+// part(x, y, length, width, angle, colour, alpha, kind 0 light / 1 smoke / 2 chip, seed)
+const part = (S, x, y, l, w, ang, c, a, kind, sd = 0) => { if (a > .003) S.p[kind].push(x, y, l, w, c[0], c[1], c[2], a, ang, kind, sd); };
+const light = (S, p, r, i, c) => { if (i > .004 && S.l.length < 12) S.l.push([p[0], p[1], r, i, c]); };
+const shake = (S, a) => { S.shake += a; };
+const px = v => v * H;
+
+function bolt(g, a, b, rnd, rough, w, col, branch = 2) {   // midpoint displacement; branches are thinner bolts leaving the main one
+  let pts = [a, b];
+  for (let amp = Math.hypot(b[0] - a[0], b[1] - a[1]) * rough; amp > .004; amp *= .54) {
+    const n = [pts[0]]; for (let i = 1; i < pts.length; i++) { const p = pts[i - 1], q = pts[i], dx = q[0] - p[0], dy = q[1] - p[1], L = Math.hypot(dx, dy) + 1e-6, o = (rnd() - .5) * 2 * amp; n.push([(p[0] + q[0]) / 2 - dy / L * o, (p[1] + q[1]) / 2 + dx / L * o], q); }
+    pts = n;
+  }
+  g.lineJoin = g.lineCap = 'round';
+  for (const [k, c, al] of [[5, col, .16], [2.2, col, .5], [.8, '#ffffff', 1]]) { g.globalAlpha = al; g.strokeStyle = c; g.lineWidth = Math.max(.8, px(w) * k); g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(px(p[0]), px(p[1])) : g.moveTo(px(p[0]), px(p[1]))); g.stroke(); }
+  g.globalAlpha = 1;
+  for (let i = 0; i < branch; i++) { const k = Math.floor((.15 + rnd() * .6) * pts.length), p = pts[k], L = Math.hypot(b[0] - a[0], b[1] - a[1]) * (.15 + rnd() * .25), th = Math.atan2(b[1] - a[1], b[0] - a[0]) + (rnd() < .5 ? -1 : 1) * (.35 + rnd() * .6);
+    bolt(g, p, [p[0] + Math.cos(th) * L, p[1] + Math.sin(th) * L], rnd, rough, w * .5, col, branch > 1 ? 1 : 0); }
+}
+
+const FX = {
+  // Energy blast. t = the moment it fires. from (the hand), to (the target), dur, charge (seconds of build-up before t), size, color
+  blast(e, u, t, S) {
+    const d = e.dur ?? 1.2, ch = e.charge ?? .7, sz = e.size ?? 1, c = e.rgb, a = key(e.from, t), b = key(e.to, t), k = e.strength ?? 1;
+    if (u < -ch || u > d + 2.5) return;
+    const R = e.rnd;
+    if (u < 0) {   // gathering: light is drawn into the hand
+      const g = ss(seg(u, -ch, 0)); S.o.push([a[0], a[1], .035 * sz * (.3 + g), g * (.8 + .2 * Math.sin(t * 60)), c]); light(S, a, .5, g * 1.2 * k, c);
+      for (let i = 0; i < 46; i++) { const ph = (R(i) + (u + ch) * (1.2 + R(i + 90))) % 1, r = (1 - ph) * (.1 + .13 * R(i + 50)) * sz, th = R(i + 20) * 6.283 + ph * 2.6; part(S, a[0] + Math.cos(th) * r, a[1] + Math.sin(th) * r, .014 * sz * (1 - ph * .5), .0022, th + .5, c, g * ph * 5, 0); }
+      return;
+    }
+    const on = env(u, d, .05, .18), head = seg(u, 0, .1);
+    if (on > 0) { S.b.push([a[0], a[1], b[0], b[1], .022 * sz * (.65 + .35 * on) * (1 + .5 * Math.exp(-u * 12)), head, on * k, (e.seed % 17) + .5, c]);
+      S.o.push([a[0], a[1], .05 * sz, on, c]); light(S, a, .6, on * 1.6 * k, c); shake(S, .0035 * on * k); }
+    const v = u - .1; if (v < 0) return;   // impact
+    const hit = Math.exp(-v * 7) + .55 * on, th0 = Math.atan2(a[1] - b[1], a[0] - b[0]);
+    S.o.push([b[0], b[1], .075 * sz * (1 + .25 * Math.sin(t * 47)), hit, c]); light(S, b, .75, hit * 2.6 * k, c);
+    S.flash += .22 * Math.exp(-v * 16) * k; shake(S, .02 * Math.exp(-v * 5) * k);
+    if (v < .7) S.w.push([b[0], b[1], .03 + .75 * eo(v / .7), .022 * (1 - v / .7) * k, 1, .05]);
+    for (let i = 0; i < 190; i++) { const born = R(i) < .35 ? 0 : R(i) * (d - .1), q = v - born, life = .3 + .6 * R(i + 300); if (q < 0 || q > life) continue;
+      const th = th0 + (R(i + 600) - .5) * 3.5, sp = (.35 + 1.15 * R(i + 900) ** 2) * sz, dr = (1 - Math.exp(-q * 3)) / 3, x = b[0] + Math.cos(th) * sp * dr, y = b[1] + Math.sin(th) * sp * dr + .55 * q * q;
+      const vx = Math.cos(th) * sp * Math.exp(-q * 3), vy = Math.sin(th) * sp * Math.exp(-q * 3) + 1.1 * q, f = 1 - q / life; part(S, x, y, .006 + Math.hypot(vx, vy) * .022, .0022 * (.6 + R(i + 40)), Math.atan2(vy, vx), [lerp(c[0], 1, f * .6), lerp(c[1], 1, f * .6), lerp(c[2], 1, f * .6)], f * 7, 0); }
+    for (let i = 0; i < 26; i++) { const q = v - R(i) * d * .8, life = 1 + R(i + 11) * 1.1; if (q < 0 || q > life) continue; const f = q / life; part(S, b[0] + (R(i + 5) - .5) * .12 * sz + (R(i + 6) - .5) * .16 * f, b[1] + (R(i + 7) - .5) * .08 - .2 * f, (.045 + .11 * f) * sz, (.045 + .11 * f) * sz, R(i + 8) * 6 + f, [.16, .16, .18], .42 * seg(f, 0, .12) * (1 - f) ** 1.4, 1, R(i + 9)); }
+  },
+
+  // Lightning power. at = the body; a strike from the sky at t, then arcs around the body for dur. from (default above the frame), size (body height), strike: false for arcs only
+  lightning(e, u, t, S) {
+    const d = e.dur ?? 2, c = e.rgb, at = key(e.at, t), sz = e.size ?? .5, k = e.strength ?? 1; if (u < 0 || u > d) return;
+    const from = e.from ? key(e.from, t) : [at[0] + .12, -.05], st = Math.floor(t * 15), rnd = mulberry(e.seed * 977 + st * 31);
+    const foot = [at[0], at[1] + sz * .5], top = [at[0], at[1] - sz * .45];
+    if (e.strike !== false && u < .42) {
+      const f = u < .09 ? 1 : u < .15 ? .25 : 1 - seg(u, .15, .42), w = .0042 * k * (.5 + .5 * f);
+      if (f > .1) { bolt(gL, from, top, rnd, .16, w, e.color, 4); bolt(gL, top, foot, rnd, .12, w * .7, e.color, 2); }
+      S.flash += .3 * f * k; light(S, top, 1.1, 4.5 * f * k, c); S.o.push([top[0], top[1], .06, f, c]); shake(S, .014 * f * k);
+      if (u < .4) S.w.push([foot[0], foot[1], .02 + .7 * eo(u / .4), .012 * (1 - u / .4), .3, .05]);
+    }
+    const on = env(u, d, .05, .35), fl = .55 + .45 * vnoise(t * 17 + e.seed);
+    for (let i = 0; i < 5; i++) { if (rnd() > .25 + .7 * on) continue;   // arcs crawl over the body
+      const y0 = rnd(), y1 = clamp(y0 + (rnd() - .5) * .7), s = rnd() < .5 ? -1 : 1, wd = sz * .2;
+      bolt(gL, [at[0] + s * wd * (.2 + rnd() * .7), at[1] + (y0 - .5) * sz], [at[0] - s * wd * rnd(), at[1] + (y1 - .5) * sz], rnd, .3, .0016 * k * on, e.color, 1); }
+    if (rnd() < .5 * on) { const s = rnd() < .5 ? -1 : 1; bolt(gL, [at[0] + s * sz * .12, at[1] + (rnd() - .3) * sz * .6], [at[0] + s * sz * (.45 + rnd() * .5), foot[1] + (rnd() - .5) * .04], rnd, .2, .002 * k, e.color, 2); }
+    light(S, at, .62, (.9 + fl) * on * k, c);
+    for (let i = 0; i < 70; i++) { const ph = (e.rnd(i) + u * (.5 + e.rnd(i + 70) * .7)) % 1, a = e.rnd(i + 140) * 6.283 + ph * 2; part(S, at[0] + Math.cos(a) * sz * .3 * (.5 + ph * .6), foot[1] - ph * sz * 1.05 + Math.sin(a) * .02, .006, .0016, -1.57, c, on * 4 * Math.sin(ph * 3.14), 0); }
+  },
+
+  // Portal. at, size (radius), dur (open time, opening and closing included), inside (a picture in the project folder; default: deep space)
+  portal(e, u, t, S) {
+    const d = e.dur ?? 4, c = e.rgb, at = key(e.at, t), k = e.strength ?? 1; if (u < 0 || u > d) return;
+    const op = seg(u, 0, .9), cl = seg(u, d - .55, d), g = (op < 1 ? 1 - Math.pow(1 - op, 3) * Math.cos(op * 5) : 1) * (1 - cl * cl * (3 - 2 * cl)), R = (e.size ?? .28) * g;
+    if (R < .002) return; S.port.push([at[0], at[1], R, u * 2.4, c, (1 + .8 * (1 - op) + cl) * k]);
+    light(S, at, R * 2.6 + .05, 1.5 * g * k, c);
+    if (u < .5) S.w.push([at[0], at[1], R * 1.2 + u * .5, .012 * (1 - u / .5), 1, .05]);
+    S.flash += .05 * Math.exp(-u * 9) + .07 * Math.exp(-Math.pow((u - d + .06) * 14, 2));
+    for (let i = 0; i < 230; i++) { const sp = .5 + e.rnd(i) * .8, ph = (e.rnd(i + 250) + u * sp) % 1, a = e.rnd(i + 500) * 6.283 + u * 1.5 + ph * 1.5, out = e.rnd(i + 750) < .3;
+      const r = R * (out ? 1 + ph * .45 : 1.5 - ph * .5), th = a + (out ? .5 : 2); part(S, at[0] + Math.cos(a) * r, at[1] + Math.sin(a) * r, .011 * (.4 + e.rnd(i + 30)), .0018, th, [lerp(c[0], 1, .3), lerp(c[1], 1, .3), lerp(c[2], 1, .3)], Math.sin(ph * 3.14) * 4.5 * g * k, 0); }
+  },
+
+  // Ground slam. at = the point of impact on the ground, size, dur (how long the cracks stay), dust (colour), color (light in the cracks)
+  slam(e, u, t, S) {
+    const c = e.rgb, at = key(e.at, e.t), sz = e.size ?? 1, k = e.strength ?? 1, sq = e.flat ?? .26, d = e.dur ?? 3, R = e.rnd; if (u < 0 || u > Math.max(d, 3.2)) return;
+    S.flash += .16 * Math.exp(-u * 18) * k; shake(S, .034 * Math.exp(-u * 3.2) * k); light(S, at, .8 * sz, 3 * Math.exp(-u * 3) * k, c);
+    if (u < .85) S.w.push([at[0], at[1], .03 + 1.15 * sz * eo(u / .85), .035 * (1 - u / .85) * k, sq, .07]);
+    if (u < .28) S.o.push([at[0], at[1], .07 * sz, 1 - u / .28, c]);
+    // cracks: jagged spokes on the ground plane, dark with light inside that cools down
+    const gr = eo(seg(u, 0, .16)), al = 1 - seg(u, d - .6, d), hot = Math.exp(-u * 2.6) * al;
+    if (al > 0) e.cracks.forEach(ln => { const n = Math.max(2, Math.ceil(ln.pts.length * clamp(gr * 1.5 - ln.delay)));
+      if (gr * 1.5 <= ln.delay) return;
+      for (const [g, st, w, a] of [[gD, '#000', ln.w * 2.1, .88 * al], [gL, e.color, ln.w * .8, hot * .5], [gL, '#fff', ln.w * .25, hot * .35]]) { g.lineJoin = g.lineCap = 'round'; g.strokeStyle = st; g.globalAlpha = a;
+        for (let i = 1; i < n; i++) { const p = ln.pts[i - 1], q = ln.pts[i]; g.lineWidth = Math.max(.6, px(w) * (1 - i / ln.pts.length * .85)); g.beginPath(); g.moveTo(px(at[0] + p[0] * sz), px(at[1] + p[1] * sz * sq)); g.lineTo(px(at[0] + q[0] * sz), px(at[1] + q[1] * sz * sq)); g.stroke(); } g.globalAlpha = 1; } });
+    const dc = e.dustRgb;
+    for (let i = 0; i < 120; i++) { const q = u - R(i) * .12, life = 1.1 + R(i + 120) * 1.9; if (q < 0 || q > life) continue; const f = q / life, a = R(i + 240) * 6.283, reach = (.1 + .42 * R(i + 360)) * sz * (1 - Math.exp(-q * 4)), s = (.035 + (.05 + .09 * R(i + 480)) * Math.sqrt(f)) * sz;
+      part(S, at[0] + Math.cos(a) * reach, at[1] + Math.sin(a) * reach * sq - s * .5 - (.03 + .1 * R(i + 600)) * f * sz, s * 1.25, s, R(i + 720) * .8 - .4, dc, .72 * seg(q, 0, .07) * (1 - f) ** 1.6, 1, R(i + 840)); }
+    for (let i = 0; i < 90; i++) { const a = R(i + 50) * 6.283, v = (.15 + .55 * R(i + 150)) * sz, vy = (.45 + 1.1 * R(i + 250)) * Math.sqrt(sz), T = 2 * vy / 2.2, q = Math.min(u, T), x = at[0] + Math.cos(a) * v * q, y = at[1] + Math.sin(a) * v * q * sq - vy * q + 1.1 * q * q, s = (.0025 + .006 * R(i + 350) ** 2) * Math.sqrt(sz), sh = .2 + .5 * R(i + 450);
+      part(S, x, y, s * 1.3, s, R(i + 550) * 6 + q * 12 * (R(i + 650) - .5), dc.map(z => z * sh), (1 - seg(u, d - .8, d - .1)) * 1, 2); }
+    for (let i = 0; i < 70; i++) { const life = .25 + R(i + 33) * .6; if (u > life) break; const a = -R(i + 133) * 3.14, v = .5 + R(i + 233), f = 1 - u / life; part(S, at[0] + Math.cos(a) * v * u * .7, at[1] + Math.sin(a) * v * u * .7 + 1.1 * u * u, .012, .002, Math.atan2(Math.sin(a) * v + 2.2 * u, Math.cos(a) * v), c, f * 6, 0); }
+  },
+
+  // Disintegration. box [x0, y0, x1, y1] around the subject, plate (a time in the clip, or a picture, showing the same view without them), dur, wind [x, y]
+  disintegrate(e, u, t, S) {
+    const d = e.dur ?? 2.5; if (u < 0) return; const prog = u / d, b = e.box;
+    S.dis = { e, prog: Math.min(1.1, prog), box: [b[0] * ASP, b[1], b[2] * ASP, b[3]] };
+    const w = e.wind ?? [.35, -.22], P = e.bits;
+    for (let i = 0; i < P.length; i++) { const q = P[i], age = u - q.r * d, life = .8 + q.s * 1.5; if (age < 0 || age > life) continue;
+      const f = age / life, g = age * age * .55 + age * .06, wob = .05 * f, x = q.x + w[0] * g * (.5 + q.s) + (vnoise(q.y * 9 + age * 1.7 + q.s * 5) - .5) * wob * 3, y = q.y + w[1] * g * (.5 + q.k) + (vnoise(q.x * 9 + age * 1.9 + q.k * 7) - .5) * wob * 3;
+      const sz = e.cell * (.75 - .5 * f); part(S, x, y, sz, sz * (.6 + .4 * q.k), q.s * 6 + age * 4 * (q.k - .5), q.c, 1 - seg(f, .55, 1), 2);
+      if (q.k > .8) part(S, x, y, .0035, .0035, 0, e.rgb, (1 - f) ** 2 * 3.5, 0); }
+  },
+
+  // Camera shake alone. dur, strength
+  shake(e, u, t, S) { const d = e.dur ?? .6; if (u >= 0 && u <= d) shake(S, .02 * (e.strength ?? 1) * (1 - u / d) ** 1.5); },
+};
+const COLOR = { blast: '#4fb4ff', lightning: '#8f7bff', portal: '#35e0c8', slam: '#ff9a3d', disintegrate: '#ff7a2e', shake: '#ffffff' };
+const GRADE = {   // lift, gain, saturation, contrast
+  none: [[0, 0, 0], [1, 1, 1], 1, 0], cinematic: [[-.012, .004, .022], [1.03, 1, .95], 1.04, .3], cold: [[0, .006, .03], [.94, .99, 1.07], .9, .2],
+  warm: [[.016, .006, -.01], [1.06, 1.01, .92], 1.04, .15], night: [[-.01, 0, .035], [.48, .58, .82], .62, .1], bleak: [[.01, .01, .012], [.98, 1, 1], .45, .4],
+};
+
+// ---------- one-time set-up ----------
+const fx = list.effects || [];
+for (const [i, e] of fx.entries()) {
+  if (!FX[e.type]) throw new Error(`vfx.json: unknown effect "${e.type}" (known: ${Object.keys(FX).join(', ')})`);
+  for (const [k, types] of [['t', Object.keys(FX)], ['from', ['blast']], ['to', ['blast']], ['at', ['lightning', 'portal', 'slam']], ['box', ['disintegrate']], ['plate', ['disintegrate']]])
+    if (types.includes(e.type) && e[k] == null) throw new Error(`vfx.json: effect ${i + 1} (${e.type}) needs "${k}"`);
+  e.seed ??= i + 1; e.color ??= COLOR[e.type]; e.rgb = rgb(e.color);
+  const tab = Float32Array.from({ length: 2048 }, mulberry(e.seed * 7919 + 5)); e.rnd = n => tab[n & 2047];
+  if (e.type === 'slam') {
+    e.dustRgb = rgb(e.dust ?? '#a39a8c'); e.cracks = []; const r = mulberry(e.seed * 131);
+    const grow = (x, y, a, L, w, delay, dep) => { const pts = [[x, y]]; const n = Math.ceil(L / .022); for (let k = 0; k < n; k++) { a += (r() - .5) * .95; x += Math.cos(a) * .022; y += Math.sin(a) * .022; pts.push([x, y]); if (dep && r() < .2) grow(x, y, a + (r() < .5 ? -1 : 1) * (.5 + r() * .5), L * (1 - k / n) * .55, w * .6, delay + k / n * .5, dep - 1); } e.cracks.push({ pts, w, delay }); };
+    for (let k = 0; k < 11; k++) grow(0, 0, (k + r() * .7) / 11 * 6.283, .2 + r() * .3, .0046, 0, 2);
+  }
+}
+if (fx.filter(e => e.type === 'disintegrate').length > 1) throw new Error('vfx.json: one disintegrate per clip');
+const D = fx.find(e => e.type === 'disintegrate');
+if (D) {
+  const plate = await image(typeof D.plate === 'number' ? frameSrc(D.plate) : D.plate), src = await image(frameSrc(D.t)); up(tPlate, plate);
+  const rd = im => { const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0, W, H); return g.getImageData(0, 0, W, H).data; };
+  const A = rd(src), B = rd(plate), w = D.wind ?? [.35, -.22], n = 256, m = new Float32Array(n * n), [x0, y0, x1, y1] = D.box;
+  const diff = i => Math.hypot(A[i] - B[i], A[i + 1] - B[i + 1], A[i + 2] - B[i + 2]) / 255, th = D.threshold ?? .13, r = mulberry(D.seed * 37);
+  const N = (x, y) => { const a = Math.floor(y), f = ss(y - a), g = k => vnoise(x + k * 57.3); return lerp(g(a), g(a + 1), f); };
+  // release order: the side the wind blows towards goes first, roughened by noise; stretched to fill 0..1 over the subject itself
+  let lo = 9, hi = -9; const L = Math.hypot(w[0], w[1]) || 1;
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const X = x / n, Y = y / n, v = -(X * w[0] + Y * w[1]) / L * .62 + N(X * 5 + 3, Y * 7) * .42 + N(X * 22, Y * 26 + 9) * .16; m[y * n + x] = v;
+    const i = ((Math.floor(lerp(y0, y1, Y) * (H - 1)) * W) + Math.floor(lerp(x0, x1, X) * (W - 1))) * 4; if (diff(i) > th) { lo = Math.min(lo, v); hi = Math.max(hi, v); } }
+  if (hi < lo) throw new Error(`disintegrate: no subject found in the box at ${D.t} s (frame and plate look the same there). Check "box", "t" and "plate"`);
+  const im = new ImageData(n, n); for (let i = 0; i < n * n; i++) { m[i] = clamp((m[i] - lo) / (hi - lo)); im.data[i * 4] = m[i] * 255; im.data[i * 4 + 3] = 255; } up(tRel, im);
+  D.cell = (D.grain ?? 1) * .0042; D.bits = []; const step = Math.max(2, Math.round(D.cell * 1.15 * H));
+  for (let y = Math.round(y0 * H); y < y1 * H; y += step) for (let x = Math.round(x0 * W); x < x1 * W; x += step) { const i = (Math.min(H - 1, y) * W + Math.min(W - 1, x)) * 4; if (diff(i) < th) continue;
+    const k = m[Math.min(n - 1, Math.floor((y / H - y0) / (y1 - y0) * n)) * n + Math.min(n - 1, Math.floor((x / W - x0) / (x1 - x0) * n))];
+    D.bits.push({ x: x / H, y: y / H, r: k * .97 + .015, s: r(), k: r(), c: [A[i], A[i + 1], A[i + 2]].map(v => Math.pow(v / 255, 2.2)) }); }
+  console.log(`disintegrate: ${D.bits.length} pieces`);
+}
+const inside = fx.find(e => e.type === 'portal' && e.inside); let inAsp = 0;
+if (inside) { const im = await image(inside.inside); up(tIn, im); inAsp = im.width / im.height; }
+const grade = GRADE[list.grade ?? 'none']; if (!grade) throw new Error(`vfx.json: unknown grade "${list.grade}" (known: ${Object.keys(GRADE).join(', ')})`);
+
+// ---------- frame ----------
+let shown = '';
+async function render(t) {
+  const src = frameSrc(t); if (src !== shown) { up(tF, await image(src)); shown = src; }
+  const S = { w: [], port: [], l: [], o: [], b: [], p: [[], [], []], shake: 0, flash: 0, dis: null };
+  gL.globalCompositeOperation = 'source-over'; gL.globalAlpha = 1; gL.fillStyle = '#000'; gL.fillRect(0, 0, W, H); gL.globalCompositeOperation = 'lighter'; gD.clearRect(0, 0, W, H);
+  if (!/[?&]raw/.test(location.search)) for (const e of fx) FX[e.type](e, t - e.t, t, S);
+  up(tLay, lay); up(tDark, dark);
+  const arr = (P, n, a, f) => { if (a.length) gl[f](P.u(n), new Float32Array(a.flat())); };
+  gl.viewport(0, 0, W, H); gl.bindFramebuffer(gl.FRAMEBUFFER, fS); gl.disable(gl.BLEND); gl.bindVertexArray(vaoQ);
+  let P = pBase; gl.useProgram(P.p); [['uF', tF], ['uPlate', tPlate], ['uRel', tRel], ['uIn', tIn], ['uDark', tDark]].forEach(([n, x], i) => bind(P, n, x, i));
+  gl.uniform1f(P.u('uAsp'), ASP); gl.uniform1f(P.u('uT'), t); gl.uniform1f(P.u('uInAsp'), inAsp);
+  S.w = S.w.slice(0, 6); S.port = S.port.slice(0, 2); S.b = S.b.slice(0, 3); S.o = S.o.slice(0, 6);
+  gl.uniform1i(P.u('nW'), S.w.length); arr(P, 'uW', S.w.map(a => a.slice(0, 4)), 'uniform4fv'); arr(P, 'uWs', S.w.map(a => a.slice(4)), 'uniform2fv');
+  gl.uniform1i(P.u('nP'), S.port.length); arr(P, 'uP', S.port.map(a => a.slice(0, 4)), 'uniform4fv'); arr(P, 'uPc', S.port.map(a => [...a[4], a[5]]), 'uniform4fv');
+  gl.uniform1i(P.u('nL'), S.l.length); arr(P, 'uL', S.l.map(a => a.slice(0, 4)), 'uniform4fv'); arr(P, 'uLc', S.l.map(a => a[4]), 'uniform3fv');
+  gl.uniform1i(P.u('nD'), S.dis ? 1 : 0); if (S.dis) { gl.uniform4f(P.u('uBox'), ...S.dis.box); gl.uniform4f(P.u('uDis'), S.dis.prog, D.threshold ?? .13, 2.6 * (D.strength ?? 1), 0); gl.uniform3f(P.u('uDc'), ...D.rgb); }
+  gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+  const drawP = a => { if (!a.length) return; gl.useProgram(pPart.p); gl.uniform1f(pPart.u('uAsp'), ASP); gl.bindVertexArray(vaoP); gl.bindBuffer(gl.ARRAY_BUFFER, pbuf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(a), gl.DYNAMIC_DRAW); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, a.length / 11); };
+  drawP(S.p[1]); drawP(S.p[2]);   // smoke, then solid pieces, then light on top
+  P = pLight; gl.useProgram(P.p); gl.bindVertexArray(vaoQ); bind(P, 'uLay', tLay, 0); gl.uniform1f(P.u('uAsp'), ASP); gl.uniform1f(P.u('uT'), t);
+  gl.uniform1i(P.u('nB'), S.b.length); arr(P, 'uB', S.b.map(a => a.slice(0, 4)), 'uniform4fv'); arr(P, 'uBp', S.b.map(a => a.slice(4, 8)), 'uniform4fv'); arr(P, 'uBc', S.b.map(a => a[8]), 'uniform3fv');
+  gl.uniform1i(P.u('nO'), S.o.length); arr(P, 'uO', S.o.map(a => a.slice(0, 4)), 'uniform4fv'); arr(P, 'uOc', S.o.map(a => a[4]), 'uniform3fv'); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  drawP(S.p[0]);
+  gl.disable(gl.BLEND); gl.bindVertexArray(vaoQ); gl.useProgram(pBlur.p); let from = tE, fw = W, fh = H;
+  for (const v of LV) { gl.viewport(0, 0, v.w, v.h); gl.bindFramebuffer(gl.FRAMEBUFFER, v.fa); bind(pBlur, 'uX', from, 0); gl.uniform2f(pBlur.u('uD'), 1.5 / fw, 0); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, v.fb); bind(pBlur, 'uX', v.a, 0); gl.uniform2f(pBlur.u('uD'), 0, 1 / v.h); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); from = v.b; fw = v.w; fh = v.h; }
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, W, H); P = pFin; gl.useProgram(P.p); bind(P, 'uS', tS, 0); LV.forEach((v, i) => bind(P, 'b' + i, v.b, i + 1));
+  const a = Math.min(S.shake, .05), n = k => (vnoise(t * 13 + k) - .5) * 2, n2 = k => (vnoise(t * 29 + k) - .5);
+  gl.uniform4f(P.u('uSh'), a * (n(1) + n2(5)) / ASP, a * (n(20) + n2(25)), a * .5 * n(40), 1 + a * 3.2); gl.uniform1f(P.u('uCA'), Math.min(.012, a * .3));
+  gl.uniform1f(P.u('uAsp'), ASP); gl.uniform1f(P.u('uGlow'), list.glow ?? 1); gl.uniform1f(P.u('uFrame'), Math.round(t * FPS) % 997); gl.uniform1f(P.u('uGrain'), list.grain ?? 0); gl.uniform1f(P.u('uVig'), list.vignette ?? 0); gl.uniform1f(P.u('uBars'), list.bars ?? 0); gl.uniform1f(P.u('uFlash'), Math.min(S.flash, .5));
+  gl.uniform3f(P.u('uLift'), ...grade[0]); gl.uniform3f(P.u('uGain'), ...grade[1]); gl.uniform2f(P.u('uSC'), grade[2], grade[3]); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  const err = gl.getError(); if (err && err !== gl.CONTEXT_LOST_WEBGL) throw new Error('WebGL error ' + err);
+}
+window.DUR = DUR; window.render = render; window.EV = fx.map(e => ({ t: e.t, type: e.type }));
+await render(0); window.READY = true;

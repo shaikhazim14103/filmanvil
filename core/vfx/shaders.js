@@ -1,0 +1,124 @@
+// Shaders for core/vfx/vfx.js. Positions are in "p space": x 0..aspect, y 0..1, y down. Colour is linear; values above 1 are light.
+// Every scene shader writes two targets: the picture, and the light emitted by effects alone. Only the second one blooms, so white footage never glows.
+export const VS = `#version 300 es
+in vec2 q; out vec2 uv; void main(){ uv = vec2(q.x, 1. - q.y); gl_Position = vec4(q * 2. - 1., 0., 1.); }`;
+
+const NOISE = `
+float h1(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f);
+  return mix(mix(h1(i), h1(i+vec2(1,0)), f.x), mix(h1(i+vec2(0,1)), h1(i+vec2(1,1)), f.x), f.y); }
+float fbm(vec2 p){ float a = .5, s = 0.; for (int i = 0; i < 5; i++) { s += a * vn(p); p = mat2(1.6,1.2,-1.2,1.6) * p; a *= .5; } return s; }`;
+
+// Footage + everything that changes it: shockwaves, portal, disintegration, cracks, light falling on the scene
+export const BASE = `#version 300 es
+precision highp float; in vec2 uv; layout(location=0) out vec4 oC; layout(location=1) out vec4 oE;
+uniform sampler2D uF, uPlate, uRel, uIn, uDark; uniform float uAsp, uT, uInAsp;
+uniform int nW; uniform vec4 uW[6]; uniform vec2 uWs[6];
+uniform int nP; uniform vec4 uP[2]; uniform vec4 uPc[2];
+uniform int nD; uniform vec4 uBox; uniform vec4 uDis; uniform vec3 uDc;
+uniform int nL; uniform vec4 uL[12]; uniform vec3 uLc[12];
+${NOISE}
+vec3 lin(vec3 c){ return pow(c, vec3(2.2)); }
+vec2 toUv(vec2 p){ return clamp(vec2(p.x / uAsp, p.y), .001, .999); }
+vec3 space(vec2 q, float r, vec3 tint){                       // what a portal shows when no picture is given
+  vec2 w = q * 3. + vec2(uT * .05, 0.); float n = fbm(w + fbm(w * 1.7 + uT * .08)), m = fbm(w * .8 + 9.);
+  vec3 c = mix(vec3(.004,.005,.02), tint * .5, smoothstep(.35, .85, n)) + vec3(.5,.18,.6) * pow(m, 4.) * 1.4;
+  for (int i = 0; i < 3; i++) { vec2 g = q * (16. + float(i) * 13.) - vec2(uT * .12 * float(i+1), 0.); vec2 id = floor(g), f = fract(g) - .5;
+    float s = h1(id + float(i) * 17.); if (s > .86) c += vec3(1.1,1.15,1.3) * smoothstep(.14, .0, length(f - (vec2(h1(id+3.), h1(id+7.)) - .5) * .6)) * (s - .8) * 6.; }
+  return c; }
+void main(){
+  vec2 p = vec2(uv.x * uAsp, uv.y); vec3 em = vec3(0.);
+  for (int i = 0; i < nW; i++) { vec2 d = (p - uW[i].xy) / vec2(1., uWs[i].x); float r = length(d) + 1e-5, k = (r - uW[i].z) / uWs[i].y;
+    p -= d / r * vec2(1., uWs[i].x) * uW[i].w * exp(-k*k); }
+  for (int i = 0; i < nP; i++) { vec2 d = p - uP[i].xy; float r = length(d) + 1e-5, R = uP[i].z;   // space bends around the rim
+    if (R > .001) p += vec2(-d.y, d.x) / r * .035 * R / .2 * exp(-pow((r - R * 1.05) / (R * .28 + .001), 2.)); }
+  vec3 f = texture(uF, toUv(p)).rgb, c = lin(f);
+  if (nD > 0) { vec2 b = (p - uBox.xy) / (uBox.zw - uBox.xy);
+    if (b.x > 0. && b.x < 1. && b.y > 0. && b.y < 1.) {
+      float e = min(min(b.x, 1.-b.x), min(b.y, 1.-b.y)), in_ = smoothstep(0., .04, e);
+      float rel = texture(uRel, b).r * .97 + .015, gone = smoothstep(rel - .012, rel + .004, uDis.x);
+      vec3 pl = texture(uPlate, toUv(p)).rgb; float m = smoothstep(uDis.y, uDis.y + .1, length(f - pl));
+      float edge = smoothstep(rel - .075, rel - .006, uDis.x) * (1. - gone);
+      em += uDc * edge * edge * m * in_ * uDis.z * (.35 + 1.3 * vn(p * 190. + uT * 9.));
+      c = mix(c * (1. - .55 * edge * m * in_), lin(pl), gone * in_); } }
+  c *= 1. - texture(uDark, toUv(p)).a;
+  vec3 lit = vec3(0.);
+  for (int i = 0; i < nL; i++) { float d = length(p - uL[i].xy) / uL[i].z; lit += uLc[i] * uL[i].w / (1. + d*d*4.) * exp(-d*.9); }
+  c += (c + .006) * lit;
+  for (int i = 0; i < nP; i++) { vec2 d = vec2(uv.x * uAsp, uv.y) - uP[i].xy; float R = uP[i].z; if (R < .002) continue;
+    float a = atan(d.y, d.x), r = length(d), sp = uP[i].w; vec2 ca = vec2(cos(a), sin(a));
+    float wob = (fbm(ca * 2.6 + vec2(uT * .9, -uT * .7)) - .5) * .13 * R, e = (r + wob - R) / R;
+    vec2 q = d / R;
+    vec3 in3;
+    if (uInAsp > 0.) { vec2 u = q * .5; u.x /= uInAsp > 1. ? uInAsp : 1.; u.y *= uInAsp < 1. ? uInAsp : 1.; in3 = lin(texture(uIn, u * .94 + .5).rgb); }
+    else in3 = space(q * .5 * (1. + .25 * r / R) + 3., r, uPc[i].rgb);
+    float hole = smoothstep(.012, -.012, e);
+    in3 *= 1. - .55 * smoothstep(-.5, 0., e);
+    c = mix(c, in3, hole);
+    // rim: flowing strands that chase each other round the edge
+    vec2 sw = vec2(cos(a + sp), sin(a + sp)), s2 = vec2(cos(a - sp * .6), sin(a - sp * .6));
+    float s = fbm(sw * 3.2 + e * 5.) , z = fbm(s2 * 5.5 - e * 9. + 4.);
+    float rim = exp(-abs(e) * 34.) * (1.2 + 2.6 * s) + exp(-abs(e + .05 * (s - .5) * 4.) * 70.) * 3. * z + exp(-abs(e) * 8.) * .5 * smoothstep(.4, .75, z);
+    vec3 col = mix(uPc[i].rgb, vec3(1.), clamp(exp(-abs(e) * 80.) * .75, 0., 1.));
+    em += col * rim * uPc[i].a; }
+  oC = vec4(c + em, 1.); oE = vec4(em, 1.); }`;
+
+// Beams and the 2D light layer (lightning, glowing cracks), added on top
+export const LIGHT = `#version 300 es
+precision highp float; in vec2 uv; layout(location=0) out vec4 oC; layout(location=1) out vec4 oE;
+uniform sampler2D uLay; uniform float uAsp, uT; uniform int nB; uniform vec4 uB[3]; uniform vec4 uBp[3]; uniform vec3 uBc[3]; uniform int nO; uniform vec4 uO[6]; uniform vec3 uOc[6];
+${NOISE}
+void main(){
+  vec2 p = vec2(uv.x * uAsp, uv.y); vec3 e = pow(texture(uLay, uv).rgb, vec3(1.6)) * 5.;
+  for (int i = 0; i < nB; i++) { vec2 a = uB[i].xy, b = uB[i].zw, d = b - a; float L = length(d) + 1e-5; d /= L; vec2 n = vec2(-d.y, d.x), q = p - a;
+    float x = dot(q, d), y = dot(q, n), w = uBp[i].x, head = uBp[i].y * L, I = uBp[i].z, sd = uBp[i].w;
+    if (x < -w * 3. || x > head + w * 3.) continue;
+    float cap = max(0., max(-x, x - head)), taper = mix(.55, 1., smoothstep(0., w * 5., x));
+    y += (vn(vec2(x * 9. - uT * 34., sd)) - .5) * w * .5;
+    float r = length(vec2(y, cap)) / (w * taper), fl = fbm(vec2(x * 7. - uT * 26., y / w * .8 + sd));
+    float core = exp(-r * r * 9.) * 5., body = exp(-r * r * 1.6) * (.45 + 1.9 * fl * fl), halo = exp(-r * 1.15) * .16;
+    float h1_ = sin(x * 34. - uT * 60. + sd), h2_ = sin(x * 34. - uT * 60. + sd + 3.14159);
+    float st = exp(-pow((y / w - h1_ * .95) * 6., 2.)) + exp(-pow((y / w - h2_ * .95) * 6., 2.));
+    e += (mix(uBc[i], vec3(1.), .82) * core + uBc[i] * (body * 2.2 + halo + st * 1.1 * step(0., x) * step(x, head))) * I; }
+  for (int i = 0; i < nO; i++) { vec2 d = p - uO[i].xy; float r = length(d) / uO[i].z, a = atan(d.y, d.x);
+    float ray = pow(vn(vec2(a * 4.5 + uO[i].x * 40., uT * 9.)), 3.) * exp(-r * .9);
+    e += (vec3(1.) * exp(-r*r*7.) * 4. + uOc[i] * (exp(-r*r*1.3) * 1.5 + exp(-r * 1.4) * .25 + ray * 1.3)) * uO[i].w; }
+  oC = vec4(e, 0.); oE = vec4(e, 0.); }`;
+
+// Particles, instanced quads. kind 0 light streak, 1 smoke puff, 2 solid chip. Premultiplied: light has alpha 0 (adds), matter covers.
+export const PVS = `#version 300 es
+in vec2 q; in vec4 a0; in vec4 a1; in vec4 a2; uniform float uAsp; out vec2 k; flat out vec4 col; flat out vec2 ks; flat out float ang;
+void main(){ k = q * 2. - 1.; col = a1; ks = a2.yz; ang = a2.x; float c = cos(a2.x), s = sin(a2.x); vec2 o = k * a0.zw; vec2 p = a0.xy + vec2(o.x*c - o.y*s, o.x*s + o.y*c);
+  gl_Position = vec4(p.x / uAsp * 2. - 1., 1. - p.y * 2., 0., 1.); }`;
+export const PFS = `#version 300 es
+precision highp float; in vec2 k; flat in vec4 col; flat in vec2 ks; flat in float ang; layout(location=0) out vec4 oC; layout(location=1) out vec4 oE;
+${NOISE}
+void main(){
+  if (ks.x < .5) { float r = length(k); float f = max(0., 1. - r); f = f*f*(1. + 3.*exp(-dot(k,k)*8.)); vec3 c = col.rgb * col.a * f; oC = vec4(c, 0.); oE = vec4(c, 0.); }
+  else if (ks.x < 1.5) { float r = length(k), n = fbm(k * 1.9 + ks.y * 37.), m = fbm(k * 4.2 + ks.y * 11.);
+    float a = smoothstep(1., .15, r + (n - .5) * 1.1) * col.a * (.55 + .7 * m); a = clamp(a, 0., 1.);
+    float c = cos(ang), s = sin(ang); float up = -(k.x * s + k.y * c);                                  // lit from above
+    oC = vec4(col.rgb * (.62 + .4 * up + .5 * (n - .45)) * a, a); oE = vec4(0., 0., 0., a); }
+  else { float e = max(abs(k.x), abs(k.y)), a = smoothstep(1., .75, e) * col.a; oC = vec4(col.rgb * a, a); oE = vec4(0., 0., 0., a); } }`;
+
+export const BLUR = `#version 300 es
+precision highp float; in vec2 uv; out vec4 o; uniform sampler2D uX; uniform vec2 uD;
+void main(){ vec2 v = vec2(uv.x, 1. - uv.y); vec3 c = texture(uX, v).rgb * .2270;
+  c += (texture(uX, v + uD * 1.3846).rgb + texture(uX, v - uD * 1.3846).rgb) * .3162; c += (texture(uX, v + uD * 3.2308).rgb + texture(uX, v - uD * 3.2308).rgb) * .0703; o = vec4(c, 1.); }`;
+
+// Bloom + camera shake + grade + grain. With no effect on screen and no grade the footage passes through unchanged.
+export const FINAL = `#version 300 es
+precision highp float; in vec2 uv; out vec4 o; uniform sampler2D uS, b0, b1, b2, b3, b4; uniform float uAsp, uGlow, uFrame, uGrain, uVig, uBars, uFlash, uCA; uniform vec4 uSh; uniform vec3 uLift, uGain; uniform vec2 uSC;
+float h(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+void main(){
+  vec2 q = uv - .5; q.x *= uAsp; float c = cos(uSh.z), s = sin(uSh.z); q = mat2(c, s, -s, c) * q / uSh.w; q.x /= uAsp; q += .5 + uSh.xy; vec2 v = clamp(vec2(q.x, 1. - q.y), .001, .999);
+  vec3 x = texture(uS, v).rgb; if (uCA > 0.) { vec2 d = (v - .5) * uCA; x.r = texture(uS, v + d).r; x.b = texture(uS, v - d).b; }
+  x += (texture(b0, v).rgb * .35 + texture(b1, v).rgb * .28 + texture(b2, v).rgb * .24 + texture(b3, v).rgb * .2 + texture(b4, v).rgb * .16) * uGlow;
+  x = x * (1. + uFlash * 5.) + uFlash * .06;   // a flash is mostly exposure, so shadows stay dark
+  float m = max(x.r, max(x.g, x.b)); if (m > 1.) x = mix(x / m, vec3(1.), 1. - exp(-(m - 1.) * .45));      // too bright → towards white, hue kept
+  vec3 g = pow(max(x, 0.), vec3(1. / 2.2)); float l = dot(g, vec3(.2126,.7152,.0722));
+  g = g * uGain + uLift * (1. - l); g = mix(vec3(l), g, uSC.x); g = mix(g, g*g*(3. - 2.*g), uSC.y);
+  vec2 w = uv - .5; g *= 1. - uVig * smoothstep(.3, .85, length(w * vec2(1.15, 1.)));
+  g += (h(floor(uv * vec2(1920., 1080.)) + uFrame * 7.13) - .5) * uGrain;
+  if (uBars > 0. && abs(w.y) > .5 * uAsp / uBars) g = vec3(0.);
+  o = vec4(g, 1.); }`;

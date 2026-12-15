@@ -1,0 +1,85 @@
+"""Sound for core/vfx: python core/vfx/mix.py <project> -> <project>/mix.wav
+The clip's own sound at its own level, plus one synthesized sound per effect in vfx.json ("sound": false on an effect mutes it,
+"volume" scales it; "sound" at the top level scales them all, 0 = none)."""
+import json, os, sys
+import numpy as np, soundfile as sf
+HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join(HERE, '..', 'audio'))
+import sfx as S
+from sfx import SR, t_, env_exp, noise, norm, lp, hp, bp
+P = sys.argv[1]; J = lambda n: os.path.join(P, n)
+clip, cfg = json.load(open(J('clip.json'))), json.load(open(J('vfx.json'), encoding='utf-8'))
+N = int(round(clip['frames'] / clip['fps'] * SR)); fx = np.zeros((N, 2)); src = np.zeros((N, 2))
+if os.path.exists(J('source.wav')):
+    y, sr = sf.read(J('source.wav'), always_2d=True); assert sr == SR
+    y = np.repeat(y, 2, 1) if y.shape[1] == 1 else y[:, :2]; src[:min(N, len(y))] = y[:N]
+
+
+def fade(x, a, b):
+    n = len(x); e = np.ones(n); a, b = max(1, int(a * SR)), max(1, int(b * SR)); e[:a] *= np.linspace(0, 1, a)[:n]; e[-b:] *= np.linspace(1, 0, b)[-n:]; return x * e
+
+
+def boom(d=1.6, f=52):
+    tt = t_(d); return norm(np.sin(2 * np.pi * np.cumsum(f * (1 + 1.6 * np.exp(-tt * 18))) / SR) * env_exp(d, .38) + .7 * lp(noise(d), 500) * env_exp(d, .16) + .25 * hp(noise(d), 1500) * env_exp(d, .03))
+
+
+def hum(d, f, wob=5):
+    tt = t_(d); return norm(sum(a * np.sin(2 * np.pi * f * m * tt + 1.2 * np.sin(2 * np.pi * wob * tt + m)) for m, a in [(1, 1), (1.5, .5), (2.01, .5), (3.02, .28), (5.03, .12)]))
+
+
+def put(x, t, v, pan):
+    S.add(fx, x * v, t, 1.0, float(np.clip(pan, -.7, .7)))
+
+
+def pan_of(p):
+    x = p[0][1] if isinstance(p[0], list) else p[0]; return (x - .5) * 1.2
+
+
+def blast(e, v):
+    ch, d, t, pf, pt = e.get('charge', .7), e.get('dur', 1.2), e['t'], pan_of(e['from']), pan_of(e['to'])
+    if ch > .05:
+        tt = t_(ch); put(fade(norm(np.sin(2 * np.pi * np.cumsum(180 + 900 * (tt / ch) ** 2) / SR) * .5 + bp(noise(ch), 1500, 6000) * .25) * (tt / ch) ** 2, .02, .01), t - ch, .28 * v, pf)
+    tt = t_(d); beam = hum(d, 96, 31) * .6 + bp(noise(d), 900, 5200) * (.6 + .4 * np.sin(2 * np.pi * 43 * tt)) * .7
+    put(fade(norm(beam), .01, .2), t, .4 * v, pf); put(boom(), t + .1, .85 * v, pt); put(S.crash(), t + .13, .2 * v, pt)
+
+
+def lightning(e, v):
+    d, t, p, rng = e.get('dur', 2), e['t'], pan_of(e['at']), np.random.default_rng(e.get('seed', 3))
+    if e.get('strike', True):
+        c = norm(hp(noise(.35), 900) * env_exp(.35, .045)); put(c, t, .75 * v, p)
+        r = norm(lp(S.brown(2.8), 260) * env_exp(2.8, .8)); put(fade(r, .02, .6), t + .04, .75 * v, p)
+    z = np.zeros(int(d * SR))
+    for _ in range(int(d * 26)):
+        k, s = .02 + rng.random() * .06, int(rng.random() * (d - .1) * SR); x = hp(noise(k), 1800) * env_exp(k, k * .4) * (.3 + rng.random()); z[s:s + len(x)] += x[:len(z) - s]
+    put(fade(norm(z + .22 * np.sign(np.sin(2 * np.pi * 100 * t_(d))[:len(z)]) * np.abs(z).max() * .35), .02, .3), t, .26 * v, p)
+
+
+def portal(e, v):
+    d, t, p = e.get('dur', 4), e['t'], pan_of(e['at']); tt = t_(d)
+    put(S.whoosh(1.1), t, .5 * v, p); put(fade(hum(d, 62, .7) * .8 + .12 * norm(bp(noise(d), 500, 2600)) * (1 + .5 * np.sin(2 * np.pi * 1.4 * tt)), .6, .4), t, .34 * v, p)
+    w = S.whoosh(.6)[::-1]; put(w, t + d - .6, .4 * v, p); put(S.thump(1, 60), t + d - .07, .4 * v, p)
+
+
+def slam(e, v):
+    p, t = pan_of(e['at']), e['t']; put(boom(2.2, 40), t, 1.0 * v, p); put(S.crash(), t + .02, .4 * v, p); put(fade(S.rumble(1.8)[::-1], .02, .5), t + .05, .45 * v, p)
+    rng = np.random.default_rng(5)
+    for _ in range(22): put(S.clack(.5 + rng.random() * .5), t + .35 + rng.random() ** 1.5 * 1.5, .07 * v * rng.random(), p + rng.random() - .5)
+
+
+def disintegrate(e, v):
+    d, t = e.get('dur', 2.5) + 1, e['t']; tt = t_(d); env = np.sin(np.pi * np.clip(tt / d, 0, 1)) ** .7
+    grain = np.repeat(np.random.default_rng(9).random(len(tt) // 240 + 1) ** 3, 240)[:len(tt)]
+    put(fade(norm(bp(noise(d), 1800, 7500) * (.25 + grain) + .5 * bp(noise(d), 250, 900) * .6) * env, .05, .5), t, .34 * v, 0); put(fade(hum(d, 70, .9) * env, .1, .6), t, .16 * v, 0)
+
+
+def shake(e, v): put(S.rumble(max(.5, e.get('dur', .6)))[::-1], e['t'], .4 * v, 0)
+
+
+FN = dict(blast=blast, lightning=lightning, portal=portal, slam=slam, disintegrate=disintegrate, shake=shake)
+for e in cfg.get('effects', []):
+    if e.get('sound') is not False: FN[e['type']](e, e.get('volume', 1))
+fx *= .55 * cfg.get('sound', 1)
+mix = src + fx
+pk = np.abs(mix).max()
+if pk > .89: mix = np.stack([S.limit(mix[:, c], .89) for c in (0, 1)], 1)
+sf.write(J('mix.wav'), np.clip(mix, -1, 1).astype(np.float32), SR, subtype='FLOAT')
+print(f"mix.wav {N / SR:.2f} s, {len(cfg.get('effects', []))} effects, clip sound: {'yes' if src.any() else 'none'}, peak before limiting {pk:.2f}")

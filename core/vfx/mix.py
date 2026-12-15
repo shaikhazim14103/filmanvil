@@ -71,10 +71,49 @@ def disintegrate(e, v):
     put(fade(norm(bp(noise(d), 1800, 7500) * (.25 + grain) + .5 * bp(noise(d), 250, 900) * .6) * env, .05, .5), t, .34 * v, 0); put(fade(hum(d, 70, .9) * env, .1, .6), t, .16 * v, 0)
 
 
+def forcefield(e, v):
+    d, t, p = e.get('dur', 4), e['t'], pan_of(e['at']); tt = t_(d)
+    put(fade(hum(d, 110, .5) * (.75 + .25 * np.sin(2 * np.pi * 3 * tt)), .35, .4), t, .2 * v, p); n = .6; x = t_(n); put(fade(norm(np.sin(2 * np.pi * np.cumsum(140 + 700 * (x / n) ** 2) / SR)), .02, .2), t, .25 * v, p)
+    for h in e.get('hits', []):
+        x = t_(1.1); put(norm(sum(np.sin(2 * np.pi * f * x) * env_exp(1.1, k) for f, k in [(420, .3), (633, .22), (1187, .15), (1904, .08)]) + 1.2 * noise(1.1) * env_exp(1.1, .02)), h[0], .5 * v, (h[1] - .5) * 1.2); put(S.thump(1, 62), h[0], .6 * v, p)
+
+
+def teleport(e, v):
+    t, T, a, b = e['t'], .2 + e.get('gap', .25), (e['box'][0] + e['box'][2] - 1) * .6, pan_of(e['to']); jumps = [(t, a, 1), (t + T, b, 0)]
+    if e.get('dur') is not None: jumps += [(t + e['dur'], b, 1), (t + e['dur'] + T, a, 0)]
+    for at, p, out in jumps:
+        n = .32; x = t_(n); f = 300 * (9 ** (x / n if out else 1 - x / n)); z = norm(np.sin(2 * np.pi * np.cumsum(f) / SR + 2 * np.sin(2 * np.pi * 61 * x)) + .6 * bp(noise(n), 1500, 7000)) * ((x / n) ** 1.2 if out else env_exp(n, .12))
+        put(fade(z, .004, .03), at, .42 * v, p); put(boom(.9, 60), at + (.18 if out else 0), .5 * v, p)
+
+
+def speed(e, v):
+    d, t, rng = e.get('dur', 2), e['t'], np.random.default_rng(7); put(fade(S.whoosh(d), .05, .1), t, .6 * v, 0); z = np.zeros(int(d * SR))
+    for _ in range(int(d * 34)):
+        k, s = .015 + rng.random() * .04, int(rng.random() * (d - .08) * SR); x = hp(noise(k), 2200) * env_exp(k, k * .4) * (.3 + rng.random()); z[s:s + len(x)] += x[:len(z) - s]
+    put(fade(norm(z), .05, .2), t, .25 * v, 0); put(fade(norm(lp(S.brown(d), 160)), .1, .3), t, .45 * v, 0)
+
+
+def hologram(e, v):
+    d, t, p = e.get('dur', 4), e['t'], pan_of(e['at'])
+    for i, f in enumerate([880, 1320, 1760]): x = t_(.07); put(fade(np.sin(2 * np.pi * f * x), .004, .03), t + .06 * i, .22 * v, p)
+    put(fade(hum(d, 220, 6) * .5 + .2 * norm(hp(noise(d), 5000)), .2, .2), t, .07 * v, p)
+    for i in range(len(e.get('lines', 'abc')) * 4): x = t_(.02); put(fade(np.sin(2 * np.pi * (2400 + 300 * (i % 3)) * x), .002, .01), t + .45 + i * .055, .07 * v, p)
+
+
+def magic(e, v):
+    d, t, p, rng = e.get('dur', 3), e['t'], pan_of(e['at']), np.random.default_rng(11); put(fade(hum(d, 98, .4) * .7, .5, .5), t, .24 * v, p); put(S.whoosh(.9), t, .4 * v, p)
+    for i in range(int(d * 7)):
+        f = [523, 659, 784, 988, 1175, 1568][rng.integers(6)] * (1 + (i % 2)); x = t_(.7); put(np.sin(2 * np.pi * f * x) * env_exp(.7, .16), t + .1 + i / 7, .08 * v, p + rng.random() - .5)
+
+
+def flame(e, v):
+    d, t, p = e.get('dur', 3), e['t'], pan_of(e['at']); put(fade(S.whoosh(.5), .01, .1), t, .45 * v, p); put(S.roar(max(1.1, d)), t, .4 * v, p)
+
+
 def shake(e, v): put(S.rumble(max(.5, e.get('dur', .6)))[::-1], e['t'], .4 * v, 0)
 
 
-FN = dict(blast=blast, lightning=lightning, portal=portal, slam=slam, disintegrate=disintegrate, shake=shake)
+FN = dict(blast=blast, lightning=lightning, portal=portal, slam=slam, disintegrate=disintegrate, shake=shake, forcefield=forcefield, teleport=teleport, speed=speed, hologram=hologram, magic=magic, flame=flame)
 for e in cfg.get('effects', []):
     if e.get('sound') is not False: FN[e['type']](e, e.get('volume', 1))
 fx *= .55 * cfg.get('sound', 1)

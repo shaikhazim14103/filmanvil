@@ -17,6 +17,9 @@ uniform int nW; uniform vec4 uW[6]; uniform vec2 uWs[6];
 uniform int nP; uniform vec4 uP[2]; uniform vec4 uPc[2];
 uniform int nD; uniform vec4 uBox; uniform vec4 uDis; uniform vec3 uDc;
 uniform int nL; uniform vec4 uL[12]; uniform vec3 uLc[12];
+uniform int nF; uniform vec4 uFd[2]; uniform vec4 uFc[2]; uniform int nH; uniform vec4 uH[8];             // force fields (x, y, radius, opening; colour, ground) and hits on them (x, y, age, field)
+uniform int nT; uniform vec4 uTb, uTo, uTa, uTz; uniform vec3 uTc;                                          // teleport: box; offset, scale, gone; the two copies (squeeze, white, alpha)
+uniform int nE; uniform sampler2D uE0, uE1, uE2, uE3, uE4; uniform vec4 uEc; uniform float uTh;              // speed: past frames
 ${NOISE}
 vec3 lin(vec3 c){ return pow(c, vec3(2.2)); }
 vec2 toUv(vec2 p){ return clamp(vec2(p.x / uAsp, p.y), .001, .999); }
@@ -26,8 +29,19 @@ vec3 space(vec2 q, float r, vec3 tint){                       // what a portal s
   for (int i = 0; i < 3; i++) { vec2 g = q * (16. + float(i) * 13.) - vec2(uT * .12 * float(i+1), 0.); vec2 id = floor(g), f = fract(g) - .5;
     float s = h1(id + float(i) * 17.); if (s > .86) c += vec3(1.1,1.15,1.3) * smoothstep(.14, .0, length(f - (vec2(h1(id+3.), h1(id+7.)) - .5) * .6)) * (s - .8) * 6.; }
   return c; }
+float subj(vec3 f, vec3 pl){ return smoothstep(uTh, uTh + .1, length(f - pl)); }
+void copy(inout vec3 c, inout vec3 em, vec2 p, vec2 off, float sc, vec4 k){                                // the person, cut out by comparing with the empty plate, drawn somewhere else
+  if (k.z <= 0.) return; vec2 A = vec2(uTa.w, uTb.w), s = A + (p - A - off) / (sc * vec2(k.x, 1. + (1. - k.x) * .35));
+  vec2 b = (s - uTb.xy) / (uTb.zw - uTb.xy); if (b.x < 0. || b.x > 1. || b.y < 0. || b.y > 1.) return;
+  vec3 f = texture(uF, toUv(s)).rgb; float m = subj(f, texture(uPlate, toUv(s)).rgb) * k.z * smoothstep(0., .03, min(min(b.x, 1.-b.x), min(b.y, 1.-b.y)));
+  k.y *= 1. - smoothstep(.2, .3, abs(s.x - uTa.w) / (uTb.w - uTb.y)) * smoothstep(.6, .75, b.y);                // the shadow on the ground doesn't light up
+  c = mix(c, mix(lin(f), uTc * .6, k.y), m); em += (uTc * 1.6 + .5) * k.y * m; }
+vec3 echo(sampler2D s, vec2 p, float a){ vec3 f = texture(s, toUv(p)).rgb; return uEc.rgb * (.12 + 1.5 * dot(lin(f), vec3(.3,.5,.2))) * subj(f, texture(uPlate, toUv(p)).rgb) * a; }
+float hexEdge(vec2 p){ vec2 s = vec2(1., 1.7320508); vec4 hc = floor(vec4(p, p - vec2(.5, 1.)) / s.xyxy) + .5; vec4 h = vec4(p - hc.xy * s, p - (hc.zw + .5) * s);
+  vec2 g = abs(dot(h.xy, h.xy) < dot(h.zw, h.zw) ? h.xy : h.zw); return .5 - max(dot(g, s * .5), g.x); }
 void main(){
   vec2 p = vec2(uv.x * uAsp, uv.y); vec3 em = vec3(0.);
+  for (int i = 0; i < nF; i++) { vec2 d = p - uFd[i].xy; float r = length(d) / uFd[i].z; if (r < 1. && (uFc[i].a <= 0. || p.y < uFc[i].a)) p -= d * .09 * pow(r, 5.) * uFd[i].w; }   // glass-like edge
   for (int i = 0; i < nW; i++) { vec2 d = (p - uW[i].xy) / vec2(1., uWs[i].x); float r = length(d) + 1e-5, k = (r - uW[i].z) / uWs[i].y;
     p -= d / r * vec2(1., uWs[i].x) * uW[i].w * exp(-k*k); }
   for (int i = 0; i < nP; i++) { vec2 d = p - uP[i].xy; float r = length(d) + 1e-5, R = uP[i].z;   // space bends around the rim
@@ -41,6 +55,11 @@ void main(){
       float edge = smoothstep(rel - .075, rel - .006, uDis.x) * (1. - gone);
       em += uDc * edge * edge * m * in_ * uDis.z * (.35 + 1.3 * vn(p * 190. + uT * 9.));
       c = mix(c * (1. - .55 * edge * m * in_), lin(pl), gone * in_); } }
+  if (nT > 0) { vec2 b = (p - uTb.xy) / (uTb.zw - uTb.xy); float e = min(min(b.x, 1.-b.x), min(b.y, 1.-b.y));
+    c = mix(c, lin(texture(uPlate, toUv(p)).rgb), smoothstep(0., .04, e) * uTo.w);
+    copy(c, em, p, vec2(0.), 1., uTa); copy(c, em, p, uTo.xy, uTo.z, uTz); }
+  if (nE > 0) { vec3 g = echo(uE0, p, 1.) + echo(uE1, p, .75) + echo(uE2, p, .52) + echo(uE3, p, .34) + echo(uE4, p, .2);
+    em += g * uEc.a * (1. - .9 * subj(f, texture(uPlate, toUv(p)).rgb)); }
   c *= 1. - texture(uDark, toUv(p)).a;
   vec3 lit = vec3(0.);
   for (int i = 0; i < nL; i++) { float d = length(p - uL[i].xy) / uL[i].z; lit += uLc[i] * uL[i].w / (1. + d*d*4.) * exp(-d*.9); }
@@ -61,15 +80,24 @@ void main(){
     float rim = exp(-abs(e) * 34.) * (1.2 + 2.6 * s) + exp(-abs(e + .05 * (s - .5) * 4.) * 70.) * 3. * z + exp(-abs(e) * 8.) * .5 * smoothstep(.4, .75, z);
     vec3 col = mix(uPc[i].rgb, vec3(1.), clamp(exp(-abs(e) * 80.) * .75, 0., 1.));
     em += col * rim * uPc[i].a; }
+  for (int i = 0; i < nF; i++) { vec2 d = (vec2(uv.x * uAsp, uv.y) - uFd[i].xy) / uFd[i].z; float r = length(d), op = uFd[i].w, g = uFc[i].a;
+    if (r > 1.12) continue; float z = sqrt(max(0., 1. - r*r)), vis = 1., rimG = 0.;
+    if (g > 0.) { float gy = (g - uFd[i].y) / uFd[i].z, k = sqrt(max(0., 1. - gy*gy)), low = gy + .16 * sqrt(max(0., k*k - d.x*d.x)); vis = smoothstep(.012, -.012, d.y - low); rimG = exp(-abs(d.y - low) * 60.) * step(abs(d.x), k); }
+    float h = .5 - d.y * .5, cut = op * 1.25, rev = smoothstep(cut, cut - .06, h), band = exp(-abs(h - cut + .03) * 30.) * step(op, .999);   // grows up from the ground
+    float e = hexEdge(d / (z + .55) * 7.), line = smoothstep(.07, .01, e), fr = pow(1. - z, 2.6), pat = .5 + .5 * sin(h * 22. - uT * 3.), edge = exp(-abs(r - .985) * 55.);
+    float I = line * (.05 + .13 * pat * pat + .3 * fr) + fr * .5 * step(r, 1.) + edge * 1.5 + .012, w = 0.; vec3 n = vec3(d, z);
+    for (int j = 0; j < nH; j++) { if (int(uH[j].w) != i) continue; vec2 q = (uH[j].xy - uFd[i].xy) / uFd[i].z; q *= min(1., .93 / (length(q) + 1e-4)); vec3 hn = vec3(q, sqrt(1. - dot(q, q)));
+      float a = uH[j].z, s = distance(n, hn), ring = exp(-pow((s - a * 1.7) * 6.5, 2.)) * exp(-a * 2.1); w += ring * (.35 + 3.2 * line) + exp(-s*s*9.) * exp(-a * 5.) * (1.2 + 3. * line); }
+    em += (uFc[i].rgb * (I + w + band * (.6 + 1.6 * line)) + vec3(1.) * (w * line * .35 + edge * .12)) * rev * vis * step(r, 1.1) + uFc[i].rgb * rimG * 1.3 * min(1., op * 3.); }
   oC = vec4(c + em, 1.); oE = vec4(em, 1.); }`;
 
 // Beams and the 2D light layer (lightning, glowing cracks), added on top
 export const LIGHT = `#version 300 es
 precision highp float; in vec2 uv; layout(location=0) out vec4 oC; layout(location=1) out vec4 oE;
-uniform sampler2D uLay; uniform float uAsp, uT; uniform int nB; uniform vec4 uB[3]; uniform vec4 uBp[3]; uniform vec3 uBc[3]; uniform int nO; uniform vec4 uO[6]; uniform vec3 uOc[6];
+uniform sampler2D uLay; uniform float uAsp, uT; uniform int nB; uniform vec4 uB[3]; uniform vec4 uBp[3]; uniform vec3 uBc[3]; uniform int nO; uniform vec4 uO[6]; uniform vec3 uOc[6]; uniform int nK; uniform vec4 uK[4]; uniform vec4 uKc[4];
 ${NOISE}
 void main(){
-  vec2 p = vec2(uv.x * uAsp, uv.y); vec3 e = pow(texture(uLay, uv).rgb, vec3(1.6)) * 5.;
+  vec2 p = vec2(uv.x * uAsp, uv.y); float cov = 0.; vec3 e = pow(texture(uLay, uv).rgb, vec3(1.6)) * 5.;
   for (int i = 0; i < nB; i++) { vec2 a = uB[i].xy, b = uB[i].zw, d = b - a; float L = length(d) + 1e-5; d /= L; vec2 n = vec2(-d.y, d.x), q = p - a;
     float x = dot(q, d), y = dot(q, n), w = uBp[i].x, head = uBp[i].y * L, I = uBp[i].z, sd = uBp[i].w;
     if (x < -w * 3. || x > head + w * 3.) continue;
@@ -80,10 +108,16 @@ void main(){
     float h1_ = sin(x * 34. - uT * 60. + sd), h2_ = sin(x * 34. - uT * 60. + sd + 3.14159);
     float st = exp(-pow((y / w - h1_ * .95) * 6., 2.)) + exp(-pow((y / w - h2_ * .95) * 6., 2.));
     e += (mix(uBc[i], vec3(1.), .82) * core + uBc[i] * (body * 2.2 + halo + st * 1.1 * step(0., x) * step(x, head))) * I; }
+  for (int i = 0; i < nK; i++) { vec2 q = (p - uK[i].xy) / uK[i].zw; float y = -q.y, sd = uK[i].x * 3. + float(i) * 11.; if (y < -.2 || y > 1.5 || abs(q.x) > 1.6) continue;   // fire
+    float x = q.x + (fbm(vec2(y * 1.7 - uT * 2.3, sd)) - .48) * 1.3 * max(0., y), wd = .5 * sqrt(clamp((y + .14) * 5., 0., 1.)) * pow(clamp(1.15 - y, 0., 1.), .75) + .001;
+    float n = fbm(vec2(q.x * 2.6 + sd, y * 2.1 - uT * 3.1)), n2 = fbm(vec2(q.x * 6. - sd, y * 4. - uT * 5.));
+    float fl = clamp((1. - abs(x) / wd) * 1.2 + (n - .5) * (1. + 2.4 * y) + (n2 - .5) * .7 - y * .35, 0., 1.4); fl *= smoothstep(-.16, .02, y);
+    vec3 body = pow(uKc[i].rgb, vec3(.72)), hot = pow(uKc[i].rgb + .002, vec3(.3)); cov = max(cov, smoothstep(.05, .6, fl) * .9 * min(1., uKc[i].a));   // fire covers what is behind it, so it keeps its colour on a bright sky
+    e += (body * (fl * .5 + fl * fl) + hot * pow(fl, 3.) * .8) * uKc[i].a; }
   for (int i = 0; i < nO; i++) { vec2 d = p - uO[i].xy; float r = length(d) / uO[i].z, a = atan(d.y, d.x);
     float ray = pow(vn(vec2(a * 4.5 + uO[i].x * 40., uT * 9.)), 3.) * exp(-r * .9);
     e += (vec3(1.) * exp(-r*r*7.) * 4. + uOc[i] * (exp(-r*r*1.3) * 1.5 + exp(-r * 1.4) * .25 + ray * 1.3)) * uO[i].w; }
-  oC = vec4(e, 0.); oE = vec4(e, 0.); }`;
+  oC = vec4(e, cov); oE = vec4(e, cov); }`;
 
 // Particles, instanced quads. kind 0 light streak, 1 smoke puff, 2 solid chip. Premultiplied: light has alpha 0 (adds), matter covers.
 export const PVS = `#version 300 es

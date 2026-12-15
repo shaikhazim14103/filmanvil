@@ -46,7 +46,7 @@ gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 
 ['a0', 'a1', 'a2'].forEach((n, i) => { const l = gl.getAttribLocation(pPart.p, n); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, i < 2 ? 4 : 3, gl.FLOAT, false, 44, i * 16); gl.vertexAttribDivisor(l, 1); });
 const tS = tex(W, H, gl.RGBA16F), tE = tex(W, H, gl.RGBA16F), fS = fbo(tS, tE);
 const LV = [1, 2, 3, 4, 5].map(i => { const w = Math.max(2, W >> i), h = Math.max(2, H >> i), a = tex(w, h, gl.RGBA16F), b = tex(w, h, gl.RGBA16F); return { w, h, a, b, fa: fbo(a), fb: fbo(b) }; });
-const tF = tex(2, 2), tPlate = tex(2, 2), tRel = tex(2, 2), tIn = tex(2, 2), tLay = tex(2, 2), tDark = tex(2, 2);
+const tEch = [0, 1, 2, 3, 4].map(() => tex(2, 2)); const tF = tex(2, 2), tPlate = tex(2, 2), tRel = tex(2, 2), tIn = tex(2, 2), tLay = tex(2, 2), tDark = tex(2, 2);
 const lay = document.createElement('canvas'), dark = document.createElement('canvas'); lay.width = dark.width = W; lay.height = dark.height = H;
 const gL = lay.getContext('2d'), gD = dark.getContext('2d');
 
@@ -159,10 +159,84 @@ const FX = {
       if (q.k > .8) part(S, x, y, .0035, .0035, 0, e.rgb, (1 - f) ** 2 * 3.5, 0); }
   },
 
+  // Force field. at, size (radius), dur, hits [[time, x, y], …], ground (the height where it meets the floor: makes it a dome)
+  forcefield(e, u, t, S) {
+    const d = e.dur ?? 4, c = e.rgb, at = key(e.at, t), R = e.size ?? .3, k = e.strength ?? 1; if (u < 0 || u > d) return;
+    const op = ss(seg(u, 0, .55)) * (1 - ss(seg(u, d - .45, d))), i = S.f.length; if (i > 1) return;
+    S.f.push([at[0], at[1], R, op, c.map(v => v * k), e.ground ?? 0]); light(S, [at[0], e.ground ?? at[1]], R * 1.5, .45 * op * k, c);
+    for (const [j, h] of (e.hits ?? []).entries()) { const a = t - h[0], x = h[1] * ASP, y = h[2]; if (a < 0 || a > 1.8) continue;
+      if (S.h.length < 8) S.h.push([x, y, a, i]); const f = Math.exp(-a * 8); light(S, [x, y], .5, 2 * f * k, c); shake(S, .012 * f * k); S.flash += .06 * f * k;
+      const th0 = Math.atan2(y - at[1], x - at[0]); for (let n = 0; n < 60; n++) { const m = n + j * 70, life = .25 + e.rnd(m) * .5; if (a > life) continue; const th = th0 + (e.rnd(m + 400) - .5) * 2.8, v = .25 + .9 * e.rnd(m + 800), q = 1 - a / life;
+        part(S, x + Math.cos(th) * v * a * .7, y + Math.sin(th) * v * a * .7 + .8 * a * a, .012, .0019, Math.atan2(Math.sin(th) * v + 1.6 * a, Math.cos(th) * v), [lerp(c[0], 1, .4), lerp(c[1], 1, .4), lerp(c[2], 1, .4)], q * 6, 0); } }
+  },
+
+  // Teleport. box around the person, to [x, y] where their feet land, plate (the same view without them), gap (seconds away), scale (size there), dur (then they jump back; default: they stay)
+  teleport(e, u, t, S) {
+    if (u < 0) return; const b = e.box, gap = e.gap ?? .25, k = e.strength ?? 1, c = e.rgb, A = [e.mid, b[3]], B = [e.to[0] * ASP, e.to[1]], sc = e.scale ?? 1, hh = (b[3] - b[1]) * .5;
+    const leave = v => v < 0 ? [1, 0, 1, 0] : v < .2 ? [lerp(1, .05, ss(v / .2)), seg(v, 0, .09), 1, 0] : [1, 0, 0, 0], come = v => v < 0 ? [1, 0, 0, 0] : [lerp(.05, 1, eo(seg(v, 0, .16))), 1 - seg(v, .04, .42), 1, 0];
+    const T1 = .2 + gap, v = e.dur == null ? -9 : u - e.dur; if (v > T1 + 2.2) return;
+    const a = v < T1 ? leave(u) : come(v - T1), z = v < 0 ? come(u - T1) : leave(v); S.tp = { e, a, z, box: [b[0] * ASP, b[1], b[2] * ASP, b[3]], to: [B[0] - A[0], B[1] - A[1], sc, v < T1 + .42 ? 1 : 0] };
+    for (const [w, P, s, out, sd] of [[u, A, 1, 1, 0], [u - T1, B, sc, 0, 200], [v, B, sc, 1, 400], [v - T1, A, 1, 0, 600]]) { if (w < 0 || w > 2.2) continue; const h = hh * s, m = [P[0], P[1] - h], R = e.rnd, f = Math.exp(-Math.pow((w - (out ? .16 : .03)) * 9, 2));
+      S.o.push([m[0], m[1], h * .5, f * k, c]); light(S, m, .6, 2.6 * f * k, c); S.flash += .09 * f * k; shake(S, .007 * f * k);
+      if (w > .1 && w < .6) S.w.push([m[0], m[1], .02 + .5 * eo((w - .1) / .5), .014 * (1 - (w - .1) / .5), 1, .04]);
+      for (let i = 0; i < 26; i++) { const x = m[0] + (R(i + sd) - .5) * h * .55, l = h * (.5 + R(i + sd + 50)) * Math.max(0, 1 - w * 2.6), y = m[1] + (R(i + sd + 80) - .5) * h * 1.3 - w * h * 1.5; part(S, x, y, l, .0022, 1.5708, c, f * 2 + 2.5 * Math.max(0, .35 - w), 0); }
+      for (let i = 0; i < 70; i++) { const life = .4 + R(i + sd + 110) * .9, q = w - .08; if (q < 0 || q > life) continue; const th = R(i + sd + 190) * 6.283, r = h * (.2 + R(i + sd + 270) * 1.1) * (1 - Math.exp(-q * 4)); part(S, m[0] + Math.cos(th) * r * .8, m[1] + Math.sin(th) * r * 1.1 - q * q * .05, .0045, .0024, th, c, (1 - q / life) * 5, 0); }
+      for (let i = 0; i < 34; i++) { const life = .8 + R(i + sd + 300) * 1.2, q = w - .06; if (q < 0 || q > life) continue; const g = q / life, th = R(i + sd + 340) * 6.283, r = h * .55 * (1 - Math.exp(-q * 3)) * R(i + sd + 380), z2 = h * (.2 + .42 * Math.sqrt(g)); part(S, m[0] + Math.cos(th) * r, m[1] + (R(i + sd + 420) - .5) * h * 1.5 - .04 * g, z2, z2, th + g, e.smokeRgb, .5 * seg(q, 0, .06) * (1 - g) ** 1.6, 1, R(i + sd + 460)); } }
+  },
+
+  // Super speed. The person runs through the picture; plate = the same view without them. trail (seconds of afterimages), dur
+  speed(e, u, t, S) {
+    const d = e.dur ?? 2, k = (e.strength ?? 1) * env(u, d, .1, .3); if (u < 0 || u > d || k <= 0) return; const tr = e.trail ?? .4, c = e.rgb;
+    S.ec = { e, k, times: [1, 2, 3, 4, 5].map(i => Math.max(e.t, t - tr * i / 5)) };
+    const now = S.where[0], path = S.where.filter(Boolean); if (!now || path.length < 3) return; const last = path[path.length - 1], run = Math.hypot(now[0] - last[0], now[1] - last[1]); if (run < .03) return;
+    const rnd = mulberry(e.seed * 533 + Math.floor(t * 20) * 17), h = now[2]; light(S, now, .5, 1.1 * k, c);
+    for (let i = 0; i < 5; i++) { const o = (rnd() - .5) * h * .85; for (let j = 1; j < path.length; j++) if (rnd() < 1.1 - j * .14) { const a = path[j - 1], b = path[j], q = (rnd() - .5) * h * .18; bolt(gL, [a[0], a[1] + o], [b[0], b[1] + o + q], rnd, .13, .0026 * k * (1 - j / 7), e.color, j < 3 ? 1 : 0); } }
+    const dir = Math.atan2(now[1] - last[1], now[0] - last[0]); for (let i = 0; i < 60; i++) { const g = rnd(), p = path[Math.floor(g * (path.length - .01))]; part(S, p[0] + (rnd() - .5) * h * .3, p[1] + (rnd() - .5) * h, .02 + .05 * rnd(), .0016, dir, c, (1 - g) * 3 * k, 0); }
+  },
+
+  // Hologram screen. at (its middle), size (height), dur, title, lines ["…"], tilt (−1…1, turns it to the side)
+  hologram(e, u, t, S) {
+    const d = e.dur ?? 4, at = key(e.at, t), h = e.size ?? .3, w = h * 1.55, k = (e.strength ?? 1) * env(u, d, .12, .2); if (u < 0 || u > d) return; const op = eo(seg(u, 0, .35)) * (1 - ss(seg(u, d - .25, d))), tl = e.tilt ?? .25, g = gL;
+    const fk = (.86 + .14 * vnoise(t * 22 + e.seed)) * (vnoise(t * 7 + 40) > .93 ? .55 : 1), A = v => { g.globalAlpha = clamp(v * k * fk); }; light(S, at, h * 1.6, .7 * k, e.rgb);
+    g.save(); g.transform(px(h) * (1 - Math.abs(tl) * .3), px(h) * tl * .22, 0, px(h) * Math.max(.02, op), px(at[0]), px(at[1])); const W2 = w / h / 2; g.strokeStyle = g.fillStyle = e.color; g.lineCap = 'butt';
+    const line = (x0, y0, x1, y1) => { g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); }, arc = (x, y, r, a, b) => { g.beginPath(); g.arc(x, y, r, a, b); g.stroke(); };
+    A(.07); g.fillRect(-W2, -.5, W2 * 2, 1); A(.06); for (let i = 0; i < 40; i++) g.fillRect(-W2, -.5 + ((i / 40 + t * .05) % 1), W2 * 2, .006);
+    A(.34); g.lineWidth = .006; g.strokeRect(-W2, -.5, W2 * 2, 1); A(.8); g.lineWidth = .014; for (const x of [-1, 1]) for (const y of [-1, 1]) { line(x * W2, y * .5, x * (W2 - .12), y * .5); line(x * W2, y * .5, x * W2, y * .38); }
+    const cx = -W2 + .36, cy = .04; g.lineWidth = .01; A(.6); for (const [r, s, n] of [[.25, .9, 3], [.2, -1.5, 2], [.14, 2.4, 4]]) for (let i = 0; i < n; i++) arc(cx, cy, r, t * s + i / n * 6.283, t * s + (i + .62) / n * 6.283);
+    A(.5); g.lineWidth = .006; for (let i = 0; i < 48; i++) { const a = i / 48 * 6.283, q = i % 4 ? .28 : .27; line(cx + Math.cos(a) * q, cy + Math.sin(a) * q, cx + Math.cos(a) * .3, cy + Math.sin(a) * .3); } A(.75); const sw = t * 1.9; g.beginPath(); g.moveTo(cx, cy); g.arc(cx, cy, .12, sw, sw + .9); g.fill();
+    g.textBaseline = 'middle'; const type = (s, x, y, from) => { const n = Math.floor(Math.max(0, u - from) * 32); if (n > 0) { g.save(); g.translate(x, y); g.scale(.01, .01); g.fillText(s.slice(0, n), 0, 0); g.restore(); } };
+    g.fillStyle = '#dff8ff'; A(.42); g.font = '700 10px Consolas, Menlo, monospace'; type(e.title ?? 'SCANNING', -W2 + .07, -.4, .2); A(.4); g.lineWidth = .005; line(-W2 + .07, -.33, W2 - .07, -.33);
+    g.font = '700 8px Consolas, Menlo, monospace'; A(.38); (e.lines ?? ['POWER   98%', 'SHIELD  READY', 'TARGET  LOCKED']).slice(0, 4).forEach((s, i) => type(s, -.02, -.22 + i * .115, .45 + i * .22)); g.fillStyle = e.color;
+    for (let i = 0; i < 16; i++) { const v = .03 + .13 * vnoise(t * 3 + i * 5.3); A(.6); g.fillRect(.03 + i * .042, .42 - v, .026, v); } g.restore(); g.globalAlpha = 1;
+  },
+
+  // Magic circle. at (its middle), size (radius), dur, flat (1 faces the camera, about 0.26 lies on the ground)
+  magic(e, u, t, S) {
+    const d = e.dur ?? 3, at = key(e.at, t), R = e.size ?? .25, fl = e.flat ?? 1, k = (e.strength ?? 1) * env(u, d, .15, .4); if (u < 0 || u > d) return; const c = e.rgb, op = eo(seg(u, 0, .8)), g = gL, end = seg(u, d - .4, d);
+    light(S, at, R * 2.4, 1.1 * k, c); if (u < .5) S.w.push([at[0], at[1], R * (.2 + 1.4 * eo(u / .5)), .012 * (1 - u / .5), fl, .05]);
+    g.save(); g.transform(px(R) * (1 + .35 * end), 0, 0, px(R) * fl * (1 + .35 * end), px(at[0]), px(at[1])); g.strokeStyle = e.color; g.lineCap = g.lineJoin = 'round';
+    const pass = (lw, al) => { g.globalAlpha = clamp(al * k); g.lineWidth = lw; const ring = (r, dir, from) => { const a = op * 6.283 * dir; g.beginPath(); g.arc(0, 0, r, from, from + a, dir < 0); g.stroke(); };
+      ring(1, 1, t * .4); ring(.93, -1, -t * .4); ring(.7, 1, t * .9); ring(.34, -1, -t * 1.2); ring(.28, 1, t);
+      const star = (n, s, r, rot) => { g.beginPath(); const m = n * op; for (let i = 0; i <= m; i++) { const a = rot + i * s / n * 6.283; i ? g.lineTo(Math.cos(a) * r, Math.sin(a) * r) : g.moveTo(Math.cos(a) * r, Math.sin(a) * r); } g.stroke(); }; star(7, 3, .7, t * .5); star(4, 1, .34, -t * .9);
+      for (const [i, q] of e.runes.entries()) { if (i / e.runes.length > op) break; const a = i / e.runes.length * 6.283 - t * .35; g.save(); g.rotate(a); g.translate(0, -.815); g.scale(.062, .075); g.lineWidth = lw / .068; g.beginPath(); for (const [x0, y0, x1, y1] of q) { g.moveTo(x0, y0); g.lineTo(x1, y1); } g.stroke(); g.restore(); }
+      for (let i = 0; i < 7; i++) { const a = t * .5 + i / 7 * 6.283; g.beginPath(); g.arc(Math.cos(a) * .7, Math.sin(a) * .7, .055 * op, 0, 6.283); g.stroke(); } };
+    pass(.05, .16); pass(.016, .75); g.restore(); g.globalAlpha = 1;
+    for (let i = 0; i < 120; i++) { const ph = (e.rnd(i) + u * (.35 + e.rnd(i + 130) * .5)) % 1, a = e.rnd(i + 260) * 6.283 + u * .8, r = R * Math.sqrt(e.rnd(i + 390)) * (fl > .6 ? 1 + ph * .25 : 1); part(S, at[0] + Math.cos(a) * r, at[1] + Math.sin(a) * r * fl - ph * R * (fl > .6 ? .25 : 1.5), .004, .003, 0, [lerp(c[0], 1, .3), lerp(c[1], 1, .3), lerp(c[2], 1, .3)], Math.sin(ph * 3.14) * 4 * k, 0); }
+  },
+
+  // Flame. at (its foot), size (height), width (default half of size), dur. Keyframe "at" to keep it on a hand
+  flame(e, u, t, S) {
+    const d = e.dur ?? 3, at = key(e.at, t), h = e.size ?? .2, w = e.width ?? h * .55, c = e.rgb, g = eo(seg(u, 0, .3)) * (1 - ss(seg(u, d - .35, d))), k = e.strength ?? 1; if (u < 0 || u > d || g < .01) return;
+    if (S.k.length < 4) S.k.push([at[0], at[1], w, h * (.35 + .65 * g), c, g * k]); light(S, [at[0], at[1] - h * .35], h * 2.6, (1 + .5 * vnoise(t * 11 + e.seed)) * g * k, c);
+    if (u < .3) S.flash += .04 * Math.exp(-u * 14) * k;
+    for (let i = 0; i < 46; i++) { const sp = .5 + e.rnd(i) * .7, n = (e.rnd(i + 60) + u * sp) % 1, x = at[0] + (e.rnd(i + 120) - .5) * w * .7 + (vnoise(n * 4 + i * 3.1) - .5) * h * .5 * n; part(S, x, at[1] - n * h * 1.9, .0045, .0017, -1.57, [lerp(c[0], 1, .25), lerp(c[1], 1, .25), c[2]], (1 - n) * 4 * g * k * seg(n, 0, .1), 0); }
+    if (e.smoke !== false) for (let i = 0; i < 12; i++) { const n = (e.rnd(i + 200) + u * .45) % 1; part(S, at[0] + (e.rnd(i + 230) - .5) * w * .5, at[1] - h * (.9 + n * 1.3), h * (.14 + .25 * n), h * (.14 + .25 * n), i + n, [.03, .03, .032], .22 * g * Math.sin(n * 3.14), 1, e.rnd(i + 260)); }
+  },
+
   // Camera shake alone. dur, strength
   shake(e, u, t, S) { const d = e.dur ?? .6; if (u >= 0 && u <= d) shake(S, .02 * (e.strength ?? 1) * (1 - u / d) ** 1.5); },
 };
-const COLOR = { blast: '#4fb4ff', lightning: '#8f7bff', portal: '#35e0c8', slam: '#ff9a3d', disintegrate: '#ff7a2e', shake: '#ffffff' };
+const COLOR = { blast: '#4fb4ff', lightning: '#8f7bff', portal: '#35e0c8', slam: '#ff9a3d', disintegrate: '#ff7a2e', shake: '#ffffff', forcefield: '#3aa8ff', teleport: '#7a6bff', speed: '#ffc23a', hologram: '#3fd0ff', magic: '#ffa02e', flame: '#ff6a1e' };
 const GRADE = {   // lift, gain, saturation, contrast
   none: [[0, 0, 0], [1, 1, 1], 1, 0], cinematic: [[-.012, .004, .022], [1.03, 1, .95], 1.04, .3], cold: [[0, .006, .03], [.94, .99, 1.07], .9, .2],
   warm: [[.016, .006, -.01], [1.06, 1.01, .92], 1.04, .15], night: [[-.01, 0, .035], [.48, .58, .82], .62, .1], bleak: [[.01, .01, .012], [.98, 1, 1], .45, .4],
@@ -172,10 +246,12 @@ const GRADE = {   // lift, gain, saturation, contrast
 const fx = list.effects || [];
 for (const [i, e] of fx.entries()) {
   if (!FX[e.type]) throw new Error(`vfx.json: unknown effect "${e.type}" (known: ${Object.keys(FX).join(', ')})`);
-  for (const [k, types] of [['t', Object.keys(FX)], ['from', ['blast']], ['to', ['blast']], ['at', ['lightning', 'portal', 'slam']], ['box', ['disintegrate']], ['plate', ['disintegrate']]])
-    if (types.includes(e.type) && e[k] == null) throw new Error(`vfx.json: effect ${i + 1} (${e.type}) needs "${k}"`);
+  for (const [k, types] of [['t', Object.keys(FX)], ['from', ['blast']], ['to', ['blast']], ['at', ['lightning', 'portal', 'slam', 'forcefield', 'hologram', 'magic', 'flame']], ['box', ['disintegrate', 'teleport']], ['to', ['teleport']], ['plate', ['disintegrate', 'teleport', 'speed']]])
+    if (types.includes(e.type) && (e[k] ??= k === 'plate' ? list.plate : undefined) == null) throw new Error(`vfx.json: effect ${i + 1} (${e.type}) needs "${k}"`);
   e.seed ??= i + 1; e.color ??= COLOR[e.type]; e.rgb = rgb(e.color);
   const tab = Float32Array.from({ length: 2048 }, mulberry(e.seed * 7919 + 5)); e.rnd = n => tab[n & 2047];
+  if (e.type === 'teleport') e.smokeRgb = rgb(e.smoke ?? '#4a4e68');
+  if (e.type === 'magic') { const r = mulberry(e.seed * 61), G = [-1, 0, 1]; e.runes = Array.from({ length: 22 }, () => Array.from({ length: 3 + Math.floor(r() * 2) }, () => [0, 0, 0, 0].map((_, j) => G[Math.floor(r() * 3)] * (j % 2 ? 1 : .7)))); }   // made-up signs
   if (e.type === 'slam') {
     e.dustRgb = rgb(e.dust ?? '#a39a8c'); e.cracks = []; const r = mulberry(e.seed * 131);
     const grow = (x, y, a, L, w, delay, dep) => { const pts = [[x, y]]; const n = Math.ceil(L / .022); for (let k = 0; k < n; k++) { a += (r() - .5) * .95; x += Math.cos(a) * .022; y += Math.sin(a) * .022; pts.push([x, y]); if (dep && r() < .2) grow(x, y, a + (r() < .5 ? -1 : 1) * (.5 + r() * .5), L * (1 - k / n) * .55, w * .6, delay + k / n * .5, dep - 1); } e.cracks.push({ pts, w, delay }); };
@@ -183,9 +259,25 @@ for (const [i, e] of fx.entries()) {
   }
 }
 if (fx.filter(e => e.type === 'disintegrate').length > 1) throw new Error('vfx.json: one disintegrate per clip');
-const D = fx.find(e => e.type === 'disintegrate');
+if (fx.filter(e => e.type === 'teleport').length > 1) throw new Error('vfx.json: one teleport per clip (use "dur" to jump back)');
+const D = fx.find(e => e.type === 'disintegrate'), TP = fx.find(e => e.type === 'teleport'), plates = [...new Set(fx.filter(e => e.plate != null).map(e => e.plate))];
+if (plates.length > 1) throw new Error(`vfx.json: use the same "plate" for every effect of a clip (found ${plates.join(', ')})`);
+const plate = plates.length ? await image(typeof plates[0] === 'number' ? frameSrc(plates[0]) : plates[0]) : null; if (plate) up(tPlate, plate);
+// where the person is in a frame: middle and height of what differs from the plate (small picture, remembered per frame)
+const sm = document.createElement('canvas'); sm.width = 160; sm.height = Math.max(8, Math.round(160 / ASP)); const gS = sm.getContext('2d', { willReadFrequently: true });
+const small = im => { gS.drawImage(im, 0, 0, sm.width, sm.height); return gS.getImageData(0, 0, sm.width, sm.height).data; }, smPlate = plate && small(plate), seen = new Map();
+async function where(t) {
+  const s = frameSrc(t); if (seen.has(s)) return seen.get(s); const a = small(await image(s)), ys = []; let x = 0, y = 0, n = 0;
+  for (let i = 0; i < a.length; i += 4) if (Math.hypot(a[i] - smPlate[i], a[i + 1] - smPlate[i + 1], a[i + 2] - smPlate[i + 2]) > 70) { const q = i / 4; x += q % sm.width; const r = Math.floor(q / sm.width); y += r; ys.push(r); n++; }
+  const at = n < 12 ? null : [x / n / sm.width * ASP, y / n / sm.height, Math.max(.05, (ys[Math.floor(n * .97)] - ys[Math.floor(n * .03)]) / sm.height)]; seen.set(s, at); return at;
+}
+if (TP) {   // the person's own middle: the box usually holds their shadow too, so only its upper part counts
+  const a = small(await image(frameSrc(TP.t))), b = TP.box, xs = []; for (let y = Math.floor(b[1] * sm.height); y < lerp(b[1], b[3], .6) * sm.height; y++) for (let x = Math.floor(b[0] * sm.width); x < b[2] * sm.width; x++) { const i = (y * sm.width + x) * 4; if (Math.hypot(a[i] - smPlate[i], a[i + 1] - smPlate[i + 1], a[i + 2] - smPlate[i + 2]) > 34) xs.push(x); }
+  if (xs.length < 4) throw new Error(`teleport: no person found in the box at ${TP.t} s (frame and plate look the same there). Check "box", "t" and "plate"`);
+  xs.sort((p, q) => p - q); TP.mid = (xs[xs.length >> 1] + .5) / sm.width * ASP;
+}
 if (D) {
-  const plate = await image(typeof D.plate === 'number' ? frameSrc(D.plate) : D.plate), src = await image(frameSrc(D.t)); up(tPlate, plate);
+  const src = await image(frameSrc(D.t));
   const rd = im => { const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0, W, H); return g.getImageData(0, 0, W, H).data; };
   const A = rd(src), B = rd(plate), w = D.wind ?? [.35, -.22], n = 256, m = new Float32Array(n * n), [x0, y0, x1, y1] = D.box;
   const diff = i => Math.hypot(A[i] - B[i], A[i + 1] - B[i + 1], A[i + 2] - B[i + 2]) / 255, th = D.threshold ?? .13, r = mulberry(D.seed * 37);
@@ -210,18 +302,25 @@ const grade = GRADE[list.grade ?? 'none']; if (!grade) throw new Error(`vfx.json
 let shown = '';
 async function render(t) {
   const src = frameSrc(t); if (src !== shown) { up(tF, await image(src)); shown = src; }
-  const S = { w: [], port: [], l: [], o: [], b: [], p: [[], [], []], shake: 0, flash: 0, dis: null };
+  const S = { w: [], port: [], l: [], o: [], b: [], p: [[], [], []], shake: 0, flash: 0, dis: null, f: [], h: [], k: [], tp: null, ec: null, where: [] };
+  const raw = /[?&]raw/.test(location.search), sp = fx.find(e => e.type === 'speed' && t >= e.t && t <= e.t + (e.dur ?? 2));
+  if (sp && !raw) for (let i = 0; i < 6; i++) S.where.push(await where(Math.max(sp.t, t - (sp.trail ?? .4) * i / 5)));
   gL.globalCompositeOperation = 'source-over'; gL.globalAlpha = 1; gL.fillStyle = '#000'; gL.fillRect(0, 0, W, H); gL.globalCompositeOperation = 'lighter'; gD.clearRect(0, 0, W, H);
-  if (!/[?&]raw/.test(location.search)) for (const e of fx) FX[e.type](e, t - e.t, t, S);
+  if (!raw) for (const e of fx) FX[e.type](e, t - e.t, t, S);
+  if (S.ec) for (const [i, x] of S.ec.times.entries()) up(tEch[i], await image(frameSrc(x)));
   up(tLay, lay); up(tDark, dark);
   const arr = (P, n, a, f) => { if (a.length) gl[f](P.u(n), new Float32Array(a.flat())); };
   gl.viewport(0, 0, W, H); gl.bindFramebuffer(gl.FRAMEBUFFER, fS); gl.disable(gl.BLEND); gl.bindVertexArray(vaoQ);
-  let P = pBase; gl.useProgram(P.p); [['uF', tF], ['uPlate', tPlate], ['uRel', tRel], ['uIn', tIn], ['uDark', tDark]].forEach(([n, x], i) => bind(P, n, x, i));
+  let P = pBase; gl.useProgram(P.p); [['uF', tF], ['uPlate', tPlate], ['uRel', tRel], ['uIn', tIn], ['uDark', tDark], ...tEch.map((x, i) => ['uE' + i, x])].forEach(([n, x], i) => bind(P, n, x, i));
   gl.uniform1f(P.u('uAsp'), ASP); gl.uniform1f(P.u('uT'), t); gl.uniform1f(P.u('uInAsp'), inAsp);
   S.w = S.w.slice(0, 6); S.port = S.port.slice(0, 2); S.b = S.b.slice(0, 3); S.o = S.o.slice(0, 6);
   gl.uniform1i(P.u('nW'), S.w.length); arr(P, 'uW', S.w.map(a => a.slice(0, 4)), 'uniform4fv'); arr(P, 'uWs', S.w.map(a => a.slice(4)), 'uniform2fv');
   gl.uniform1i(P.u('nP'), S.port.length); arr(P, 'uP', S.port.map(a => a.slice(0, 4)), 'uniform4fv'); arr(P, 'uPc', S.port.map(a => [...a[4], a[5]]), 'uniform4fv');
   gl.uniform1i(P.u('nL'), S.l.length); arr(P, 'uL', S.l.map(a => a.slice(0, 4)), 'uniform4fv'); arr(P, 'uLc', S.l.map(a => a[4]), 'uniform3fv');
+  gl.uniform1i(P.u('nF'), S.f.length); arr(P, 'uFd', S.f.map(a => a.slice(0, 4)), 'uniform4fv'); arr(P, 'uFc', S.f.map(a => [...a[4], a[5]]), 'uniform4fv'); gl.uniform1i(P.u('nH'), S.h.length); arr(P, 'uH', S.h, 'uniform4fv');
+  gl.uniform1f(P.u('uTh'), (S.tp?.e ?? S.ec?.e)?.threshold ?? .13); gl.uniform1i(P.u('nT'), S.tp ? 1 : 0); gl.uniform1i(P.u('nE'), S.ec ? 5 : 0);
+  if (S.tp) { gl.uniform4f(P.u('uTb'), ...S.tp.box); gl.uniform4f(P.u('uTo'), ...S.tp.to); gl.uniform4f(P.u('uTa'), ...S.tp.a.slice(0, 3), TP.mid); gl.uniform4f(P.u('uTz'), ...S.tp.z); gl.uniform3f(P.u('uTc'), ...TP.rgb); }
+  if (S.ec) gl.uniform4f(P.u('uEc'), ...S.ec.e.rgb, S.ec.k);
   gl.uniform1i(P.u('nD'), S.dis ? 1 : 0); if (S.dis) { gl.uniform4f(P.u('uBox'), ...S.dis.box); gl.uniform4f(P.u('uDis'), S.dis.prog, D.threshold ?? .13, 2.6 * (D.strength ?? 1), 0); gl.uniform3f(P.u('uDc'), ...D.rgb); }
   gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
@@ -229,7 +328,7 @@ async function render(t) {
   drawP(S.p[1]); drawP(S.p[2]);   // smoke, then solid pieces, then light on top
   P = pLight; gl.useProgram(P.p); gl.bindVertexArray(vaoQ); bind(P, 'uLay', tLay, 0); gl.uniform1f(P.u('uAsp'), ASP); gl.uniform1f(P.u('uT'), t);
   gl.uniform1i(P.u('nB'), S.b.length); arr(P, 'uB', S.b.map(a => a.slice(0, 4)), 'uniform4fv'); arr(P, 'uBp', S.b.map(a => a.slice(4, 8)), 'uniform4fv'); arr(P, 'uBc', S.b.map(a => a[8]), 'uniform3fv');
-  gl.uniform1i(P.u('nO'), S.o.length); arr(P, 'uO', S.o.map(a => a.slice(0, 4)), 'uniform4fv'); arr(P, 'uOc', S.o.map(a => a[4]), 'uniform3fv'); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  gl.uniform1i(P.u('nO'), S.o.length); arr(P, 'uO', S.o.map(a => a.slice(0, 4)), 'uniform4fv'); arr(P, 'uOc', S.o.map(a => a[4]), 'uniform3fv'); gl.uniform1i(P.u('nK'), S.k.length); arr(P, 'uK', S.k.map(a => a.slice(0, 4)), 'uniform4fv'); arr(P, 'uKc', S.k.map(a => [...a[4], a[5]]), 'uniform4fv'); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   drawP(S.p[0]);
   gl.disable(gl.BLEND); gl.bindVertexArray(vaoQ); gl.useProgram(pBlur.p); let from = tE, fw = W, fh = H;
   for (const v of LV) { gl.viewport(0, 0, v.w, v.h); gl.bindFramebuffer(gl.FRAMEBUFFER, v.fa); bind(pBlur, 'uX', from, 0); gl.uniform2f(pBlur.u('uD'), 1.5 / fw, 0); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);

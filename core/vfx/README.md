@@ -6,6 +6,7 @@ Put effects on a recorded clip, or on a finished film. The original file is only
 node tools/vfx.mjs new <clip> films/<name> [--from s] [--to s] [--max 1920]   # take the clip in
 node tools/vfx.mjs look films/<name> 1 2.5 4 --raw                            # position grid: yellow every 0.1, red at 0.5
 node tools/vfx.mjs look films/<name> 1 2.5 4                                  # the same times with effects → look.jpg
+node tools/vfx.mjs cut films/<name> [--how ai|green|empty]                     # only to change the background or put effects behind the person → check cut.jpg
 node tools/vfx.mjs render films/<name> [--workers 2]                          # → films/<name>/<clip>-vfx.mp4
 ```
 
@@ -43,6 +44,40 @@ Positions are fractions of the frame, `[across, down]`. To follow something that
 Every effect also takes `color` ("#rrggbb"), `strength` (1), `seed`, `volume` (1) and `sound: false`.
 Whole clip: `plate` (instead of repeating it on each effect), `grade` (`none`, `cinematic`, `cold`, `warm`, `night`, `bleak`), `glow` (1), `vignette` (0), `grain` (0), `bars` (e.g. 2.39), `sound` (1; 0 = only the clip's own sound).
 
+## Background
+
+First cut the person out, and check the edges in `cut.jpg` (the person over magenta):
+
+| `--how` | Needs | Good to know |
+|---|---|---|
+| `ai` (default) | any clip of a person; once: `sh tools/fetch.sh cutout` (15 MB model, GPL-3.0, kept out of git) | runs on the processor; hair, fingers and fast movement are the weak spots; people only |
+| `green` | an evenly lit green or blue screen | the sharpest edges; `--key "#rrggbb"` when the colour isn't found; nothing green (or blue) on the person |
+| `empty` | a tripod and `--plate` (a time in the clip without the person, or a picture) | some of the person's old shadow can stay |
+
+Then in `vfx.json`:
+
+```json
+"background": { "replace": "D:/pictures/desert.jpg", "ground": 0.73 }
+```
+
+| Key | What it does |
+|---|---|
+| `replace` | a picture, a video (a Framecraft film too; it loops when it is shorter; its sound isn't used) or a colour "#rrggbb" |
+| `blur` | 0 to 1 |
+| `look` | background only: `dark`, `night`, `bw`, `cold`, `warm`, `bright` |
+| `ground` | the height of the person's feet: lays their shadow on the new ground. `shadow` strength (0.55), `lean` to the side (0.5) |
+| `match` | how far the person's colours move towards the new background (0.35) |
+| `person` | how much of `look` the person takes too (0.5 for `night` and `dark`, else 0) |
+| `zoom`, `shift` | crop of the new picture: 1 = fills the frame, [-0.5…0.5, -0.5…0.5] |
+| `start` | where a background video begins, seconds |
+| `from`, `to`, `fade` | only between these times, with a fade (0.4 s; 0 = a cut) |
+
+`background` can be a list of these with different `from`/`to`, to jump from place to place.
+
+`"behind": true` on an effect puts it behind the person (not for `teleport`, `disintegrate`, `speed`, `shake`). Those three also can't share a clip with a background change: render the background first, then take that film in as a new clip.
+
+The new background doesn't follow a moving camera, so use a tripod. Pick one whose light comes from the same side as on the person.
+
 ## Filming for it
 
 - Use a tripod. Effects stay where you put them; a moving camera needs keyframes.
@@ -52,7 +87,7 @@ Whole clip: `plate` (instead of repeating it on each effect), `grade` (`none`, `
 
 ## Limits
 
-- Effects are drawn over the picture, so they can't pass behind a person.
+- Effects are drawn over the person unless they have `"behind": true`.
 - At most 6 shockwaves, 3 beams, 2 portals, 2 force fields and 4 flames on screen at once; all portals share one `inside` picture.
 - `teleport` copies the person with their shadow; clothes the same colour as the background can come out with holes (lower `threshold`).
 - HDR phone video isn't converted, so its colours may look flat: record in SDR.

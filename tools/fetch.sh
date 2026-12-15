@@ -7,8 +7,9 @@ cd "$(dirname "$0")/.."
 LIBS="freepats karoryfer salamander vcsl vsco2ce"
 usage() {
   cat <<USAGE
-usage: sh tools/fetch.sh voice | hdri | instruments <lib> | instruments all
+usage: sh tools/fetch.sh voice | cutout | hdri | instruments <lib> | instruments all
   voice              Kokoro TTS model (English, offline) → core/tts/
+  cutout             Robust Video Matting, cuts people out of video for tools/vfx.mjs (15 MB, GPL-3.0, from its authors' GitHub) → core/vfx/models/
   hdri               Poly Haven HDRIs → core/assets/polyhaven/
   instruments <lib>  one sample library → core/audio/instruments/  (libs: $LIBS)
   instruments all    every sample library (about 1.4 GB)
@@ -16,6 +17,14 @@ USAGE
   exit 1
 }
 case "$1" in
+  cutout)   # not in our release: it has its own licence, so it comes from its authors and stays out of git
+    F=core/vfx/models/rvm_mobilenetv3_fp32.onnx; SUM=88d4531297118f595bf2fd60f6f566aec2e559393802d1f436c380f0cbbd2828
+    sum() { if command -v sha256sum >/dev/null; then sha256sum < "$1"; else shasum -a 256 < "$1"; fi | cut -d' ' -f1; }
+    if [ -f "$F" ] && [ "$(sum "$F")" = "$SUM" ]; then echo "✓ cutout is already installed"; exit 0; fi
+    mkdir -p core/vfx/models
+    curl -sSL --fail --retry 3 -C - -o "$F.part" https://github.com/PeterL1n/RobustVideoMatting/releases/download/v1.0.0/rvm_mobilenetv3_fp32.onnx || { echo "✗ download failed; run the same command again to resume"; exit 1; }
+    [ "$(sum "$F.part")" = "$SUM" ] || { rm -f "$F.part"; echo "✗ the download is damaged; run the same command again"; exit 1; }
+    mv "$F.part" "$F"; echo "✓ cutout → core/vfx/models/"; exit 0 ;;
   voice|hdri) PACKS=$1 ;;
   instruments)
     case " $LIBS all " in *" $2 "*) ;; *) usage ;; esac

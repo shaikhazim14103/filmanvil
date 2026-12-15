@@ -12,7 +12,8 @@ float fbm(vec2 p){ float a = .5, s = 0.; for (int i = 0; i < 5; i++) { s += a * 
 // Footage + everything that changes it: shockwaves, portal, disintegration, cracks, light falling on the scene
 export const BASE = `#version 300 es
 precision highp float; in vec2 uv; layout(location=0) out vec4 oC; layout(location=1) out vec4 oE;
-uniform sampler2D uF, uPlate, uRel, uIn, uDark; uniform float uAsp, uT, uInAsp;
+uniform sampler2D uF, uPlate, uRel, uIn, uDark, uEm; uniform int uPre;   // uPre: uF is an already drawn layer (linear light, upside down), uEm the light in it
+ uniform float uAsp, uT, uInAsp;
 uniform int nW; uniform vec4 uW[6]; uniform vec2 uWs[6];
 uniform int nP; uniform vec4 uP[2]; uniform vec4 uPc[2];
 uniform int nD; uniform vec4 uBox; uniform vec4 uDis; uniform vec3 uDc;
@@ -46,7 +47,8 @@ void main(){
     p -= d / r * vec2(1., uWs[i].x) * uW[i].w * exp(-k*k); }
   for (int i = 0; i < nP; i++) { vec2 d = p - uP[i].xy; float r = length(d) + 1e-5, R = uP[i].z;   // space bends around the rim
     if (R > .001) p += vec2(-d.y, d.x) / r * .035 * R / .2 * exp(-pow((r - R * 1.05) / (R * .28 + .001), 2.)); }
-  vec3 f = texture(uF, toUv(p)).rgb, c = lin(f);
+  vec2 tu = toUv(p); vec3 f, c, e0 = vec3(0.);
+  if (uPre > 0) { tu.y = 1. - tu.y; c = texture(uF, tu).rgb; f = pow(clamp(c, 0., 1.), vec3(1. / 2.2)); if (uPre > 1) e0 = texture(uEm, tu).rgb; } else { f = texture(uF, tu).rgb; c = lin(f); }
   if (nD > 0) { vec2 b = (p - uBox.xy) / (uBox.zw - uBox.xy);
     if (b.x > 0. && b.x < 1. && b.y > 0. && b.y < 1.) {
       float e = min(min(b.x, 1.-b.x), min(b.y, 1.-b.y)), in_ = smoothstep(0., .04, e);
@@ -89,7 +91,33 @@ void main(){
     for (int j = 0; j < nH; j++) { if (int(uH[j].w) != i) continue; vec2 q = (uH[j].xy - uFd[i].xy) / uFd[i].z; q *= min(1., .93 / (length(q) + 1e-4)); vec3 hn = vec3(q, sqrt(1. - dot(q, q)));
       float a = uH[j].z, s = distance(n, hn), ring = exp(-pow((s - a * 1.7) * 6.5, 2.)) * exp(-a * 2.1); w += ring * (.35 + 3.2 * line) + exp(-s*s*9.) * exp(-a * 5.) * (1.2 + 3. * line); }
     em += (uFc[i].rgb * (I + w + band * (.6 + 1.6 * line)) + vec3(1.) * (w * line * .35 + edge * .12)) * rev * vis * step(r, 1.1) + uFc[i].rgb * rimG * 1.3 * min(1., op * 3.); }
-  oC = vec4(c + em, 1.); oE = vec4(em, 1.); }`;
+  oC = vec4(c + em, 1.); oE = vec4(em + e0, 1.); }`;
+
+// Background 1: the scene without the person (premultiplied, with a hole where they stand), or the new picture
+export const BGP = `#version 300 es
+precision highp float; in vec2 uv; out vec4 o; uniform sampler2D uF, uMk, uBg; uniform float uK; uniform vec4 uFit; uniform vec2 uPx;
+void main(){ float a = 0.; for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) a = max(a, texture(uMk, uv + vec2(i, j) * uPx * 3.).r);
+  float w = 1. - smoothstep(.02, .3, a); vec2 b = (uv - .5) * uFit.xy + .5 + uFit.zw; o = mix(vec4(pow(texture(uF, uv).rgb, vec3(2.2)) * w, w), vec4(pow(texture(uBg, b).rgb, vec3(2.2)), 1.), uK); }`;
+// Background 2: fill the hole from its surroundings, blur, look, the person's shadow
+export const BGM = `#version 300 es
+precision highp float; in vec2 uv; layout(location=0) out vec4 oC; layout(location=1) out vec4 oE; uniform sampler2D uP, uMk; uniform vec2 uPx; uniform float uBlur, uSat; uniform vec3 uGn; uniform vec4 uShd;
+vec4 fill(vec2 v){ vec4 s = vec4(0.); for (int l = 0; l < 10; l++) s += (1. - s.a) * textureLod(uP, v, float(l)); return s / max(s.a, 1e-4); }
+void main(){ vec2 v = vec2(uv.x, 1. - uv.y); vec3 c = fill(v).rgb;
+  if (uBlur > .5) { vec4 s = vec4(0.); float lod = log2(max(1., uBlur * .2));
+    for (int i = 0; i < 56; i++) { float k = float(i) + .5, r = sqrt(k / 56.), a = k * 2.39996; vec4 x = textureLod(uP, v + vec2(cos(a), sin(a)) * r * uBlur * uPx, lod); float l = dot(x.rgb, vec3(.2,.7,.1)); s += x * (1. + 5. * l * l); }
+    float h = s.a / 56.; c = mix(c, s.rgb / max(s.a, 1e-4), smoothstep(.02, .25, h) * min(1., uBlur * .5)); }
+  c = mix(vec3(dot(c, vec3(.2126,.7152,.0722))), c, uSat) * uGn;
+  if (uShd.y > 0.) { float h = (uShd.x - uv.y) / uShd.w, m;                                             // the person's outline laid down on the ground, softer with distance
+    if (h > 0.) m = textureLod(uMk, vec2(uv.x - h * uShd.z * uPx.x / uPx.y, uShd.x - h), 2.5 + h * 5.).r * exp(-h * 1.1) * step(h, uShd.x); else m = textureLod(uMk, vec2(uv.x, uShd.x - .012), 4.).r * exp(h * uShd.w * 70.);
+    c *= 1. - uShd.y * m; }
+  oC = vec4(c, 1.); oE = vec4(0., 0., 0., 1.); }`;
+// The person, laid over the background and the effects behind them; lit by both
+export const PERSON = `#version 300 es
+precision highp float; in vec2 uv; layout(location=0) out vec4 oC; layout(location=1) out vec4 oE; uniform sampler2D uFg, uMk, uBk; uniform vec3 uMt; uniform float uAsp, uWrap; uniform int nL; uniform vec4 uL[12]; uniform vec3 uLc[12];
+void main(){ float a = texture(uMk, uv).r; vec3 c = pow(texture(uFg, uv).rgb, vec3(2.2)) * uMt; vec2 p = vec2(uv.x * uAsp, uv.y); float rim = 1. - smoothstep(.35, 1., textureLod(uMk, uv, 3.5).r); vec3 lit = vec3(0.);
+  for (int i = 0; i < nL; i++) { float d = length(p - uL[i].xy) / uL[i].z; lit += uLc[i] * uL[i].w / (1. + d*d*4.) * exp(-d*.9); }                                    // light from behind catches the outline most
+  c += (c + .01) * lit * (.22 + 1.1 * rim); c += textureLod(uBk, vec2(uv.x, 1. - uv.y), 5.).rgb * rim * uWrap;
+  oC = vec4(c * a, a); oE = vec4(0., 0., 0., a); }`;
 
 // Beams and the 2D light layer (lightning, glowing cracks), added on top
 export const LIGHT = `#version 300 es

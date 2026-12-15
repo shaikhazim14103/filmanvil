@@ -2,7 +2,7 @@
 // Everything is a pure function of t: random numbers come from the effect's seed, so parallel render workers agree on every frame.
 // Add an effect: write FX.<name> = (e, u, t, S) below (u = seconds since e.t) and a sound of the same name in core/vfx/mix.py.
 import { clamp, lerp, seg, ss, eo, mulberry, vnoise } from '/core/lib.js';
-import { VS, BASE, LIGHT, PVS, PFS, BLUR, FINAL } from './shaders.js';
+import { VS, BGP, BGM, PERSON, BASE, LIGHT, PVS, PFS, BLUR, FINAL } from './shaders.js';
 
 const json = async u => { const r = await fetch(u); if (!r.ok) throw new Error(`${u}: ${r.status}`); return r.json(); };
 const image = async src => { const i = new Image(); i.src = src; try { await i.decode(); } catch { throw new Error(`cannot load picture ${src}`); } return i; };
@@ -47,6 +47,9 @@ gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 
 const tS = tex(W, H, gl.RGBA16F), tE = tex(W, H, gl.RGBA16F), fS = fbo(tS, tE);
 const LV = [1, 2, 3, 4, 5].map(i => { const w = Math.max(2, W >> i), h = Math.max(2, H >> i), a = tex(w, h, gl.RGBA16F), b = tex(w, h, gl.RGBA16F); return { w, h, a, b, fa: fbo(a), fb: fbo(b) }; });
 const tEch = [0, 1, 2, 3, 4].map(() => tex(2, 2)); const tF = tex(2, 2), tPlate = tex(2, 2), tRel = tex(2, 2), tIn = tex(2, 2), tLay = tex(2, 2), tDark = tex(2, 2);
+const pBgp = prog(VS, BGP), pBgm = prog(VS, BGM), pPer = prog(VS, PERSON), mips = t => { gl.bindTexture(gl.TEXTURE_2D, t); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.generateMipmap(gl.TEXTURE_2D); return t; };
+const use = list.background != null || (list.effects ?? []).some(e => e.behind), big = (...a) => use ? tex(W, H, ...a) : tex(2, 2, ...a);   // the layers cost memory: only when needed
+const tP = mips(big(gl.RGBA16F)), tB = mips(big(gl.RGBA16F)), tB2 = big(gl.RGBA16F), tS1 = big(gl.RGBA16F), tE1 = big(gl.RGBA16F), fP = fbo(tP), fB = fbo(tB, tB2), f1 = fbo(tS1, tE1), tMk = mips(tex(2, 2)), tFg = tex(2, 2), tBg = tex(2, 2); let bgNow = null;
 const lay = document.createElement('canvas'), dark = document.createElement('canvas'); lay.width = dark.width = W; lay.height = dark.height = H;
 const gL = lay.getContext('2d'), gD = dark.getContext('2d');
 
@@ -242,6 +245,8 @@ const GRADE = {   // lift, gain, saturation, contrast
   warm: [[.016, .006, -.01], [1.06, 1.01, .92], 1.04, .15], night: [[-.01, 0, .035], [.48, .58, .82], .62, .1], bleak: [[.01, .01, .012], [.98, 1, 1], .45, .4],
 };
 
+const LOOK = { none: [[1, 1, 1], 1], dark: [[.22, .23, .27], .8], night: [[.1, .15, .32], .55], bw: [[1, 1, 1], 0], cold: [[.75, .92, 1.25], .75], warm: [[1.25, 1, .68], 1.05], bright: [[1.7, 1.7, 1.7], .9] };   // background only: gain, saturation
+
 // ---------- one-time set-up ----------
 const fx = list.effects || [];
 for (const [i, e] of fx.entries()) {
@@ -294,25 +299,40 @@ if (D) {
     D.bits.push({ x: x / H, y: y / H, r: k * .97 + .015, s: r(), k: r(), c: [A[i], A[i + 1], A[i + 2]].map(v => Math.pow(v / 255, 2.2)) }); }
   console.log(`disintegrate: ${D.bits.length} pieces`);
 }
+// the background: one entry, or a list of entries with from/to
+const bgs = [list.background ?? []].flat(), cut = use ? await json('cut.json').catch(() => { throw new Error('the person is not cut out yet: node tools/vfx.mjs cut <project>'); }) : null;
+const off = fx.find(e => ['teleport', 'disintegrate', 'speed', 'shake'].includes(e.type) && (e.behind || (use && e.type !== 'shake')));
+if (off) throw new Error(`vfx.json: ${off.type} can't be used ${off.behind ? 'behind the person' : 'together with a background change or an effect behind the person. Do it in two rounds: render the background first, then take that film in as a new clip for ' + off.type}`);
+const mean = im => { const c = document.createElement('canvas'); c.width = c.height = 16; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0, 16, 16); const d = g.getImageData(0, 0, 16, 16).data; return [0, 1, 2].map(i => { let s = 0; for (let j = i; j < d.length; j += 4) s += Math.pow(d[j] / 255, 2.2); return s / 256 + .004; }); };
+for (const [i, b] of bgs.entries()) {
+  if (!LOOK[b.look ?? 'none']) throw new Error(`vfx.json: unknown background look "${b.look}" (known: ${Object.keys(LOOK).join(', ')})`);
+  if (b.look == null && b.blur == null && b.replace == null) throw new Error('vfx.json: a background needs "replace", "blur" or "look"');
+  if (!b.replace) continue; let im, asp = 1;
+  if (b.replace[0] === '#') { b.flat = im = document.createElement('canvas'); im.width = im.height = 4; const g = im.getContext('2d'); g.fillStyle = b.replace; g.fillRect(0, 0, 4, 4); }
+  else { const m = await json(`bg/${i}/bg.json`); b.frames = m.frames; asp = m.w / m.h; b.src = t => `bg/${i}/${String(Math.floor(Math.max(0, t - (b.from ?? 0)) * FPS + 1e-3) % m.frames + 1).padStart(6, '0')}.jpg`; im = await image(b.src(b.from ?? 0)); }
+  const q = asp / ASP, zoom = Math.max(1, b.zoom ?? 1), fx_ = (q > 1 ? 1 / q : 1) / zoom, fy = (q < 1 ? q : 1) / zoom, sh = b.shift ?? [0, 0]; b.fit = [fx_, fy, clamp(sh[0], -.5, .5) * (1 - fx_), clamp(sh[1], -.5, .5) * (1 - fy)];   // fills the frame, never stretched
+  // relight the person a little: from the old surroundings' colour to the new one's (a green screen's own colour says nothing, so there only the new one counts)
+  const nw = mean(im), old = cut.how === 'green' ? [.2, .2, .2] : mean(await image(frameSrc(b.from ?? 0))), am = b.match ?? .35; b.match = nw.map((v, j) => clamp(Math.pow(v / old[j], am), .4, 1.7));
+}
 const inside = fx.find(e => e.type === 'portal' && e.inside); let inAsp = 0;
 if (inside) { const im = await image(inside.inside); up(tIn, im); inAsp = im.width / im.height; }
 const grade = GRADE[list.grade ?? 'none']; if (!grade) throw new Error(`vfx.json: unknown grade "${list.grade}" (known: ${Object.keys(GRADE).join(', ')})`);
 
 // ---------- frame ----------
 let shown = '';
-async function render(t) {
-  const src = frameSrc(t); if (src !== shown) { up(tF, await image(src)); shown = src; }
-  const S = { w: [], port: [], l: [], o: [], b: [], p: [[], [], []], shake: 0, flash: 0, dis: null, f: [], h: [], k: [], tp: null, ec: null, where: [] };
-  const raw = /[?&]raw/.test(location.search), sp = fx.find(e => e.type === 'speed' && t >= e.t && t <= e.t + (e.dur ?? 2));
-  if (sp && !raw) for (let i = 0; i < 6; i++) S.where.push(await where(Math.max(sp.t, t - (sp.trail ?? .4) * i / 5)));
+const newS = () => ( { w: [], port: [], l: [], o: [], b: [], p: [[], [], []], shake: 0, flash: 0, dis: null, f: [], h: [], k: [], tp: null, ec: null, where: [] });
+const arr = (P, n, a, f) => { if (a.length) gl[f](P.u(n), new Float32Array(a.flat())); };
+async function collect(t, S, list) {   // run the effects of one layer, filling S and the two drawing canvases
+  const sp = list.find(e => e.type === 'speed' && t >= e.t && t <= e.t + (e.dur ?? 2));
+  if (sp) for (let i = 0; i < 6; i++) S.where.push(await where(Math.max(sp.t, t - (sp.trail ?? .4) * i / 5)));
   gL.globalCompositeOperation = 'source-over'; gL.globalAlpha = 1; gL.fillStyle = '#000'; gL.fillRect(0, 0, W, H); gL.globalCompositeOperation = 'lighter'; gD.clearRect(0, 0, W, H);
-  if (!raw) for (const e of fx) FX[e.type](e, t - e.t, t, S);
+  for (const e of list) FX[e.type](e, t - e.t, t, S);
   if (S.ec) for (const [i, x] of S.ec.times.entries()) up(tEch[i], await image(frameSrc(x)));
-  up(tLay, lay); up(tDark, dark);
-  const arr = (P, n, a, f) => { if (a.length) gl[f](P.u(n), new Float32Array(a.flat())); };
-  gl.viewport(0, 0, W, H); gl.bindFramebuffer(gl.FRAMEBUFFER, fS); gl.disable(gl.BLEND); gl.bindVertexArray(vaoQ);
-  let P = pBase; gl.useProgram(P.p); [['uF', tF], ['uPlate', tPlate], ['uRel', tRel], ['uIn', tIn], ['uDark', tDark], ...tEch.map((x, i) => ['uE' + i, x])].forEach(([n, x], i) => bind(P, n, x, i));
-  gl.uniform1f(P.u('uAsp'), ASP); gl.uniform1f(P.u('uT'), t); gl.uniform1f(P.u('uInAsp'), inAsp);
+}
+function draw(t, S, from, pre, em, target) {   // one layer of effects over "from", into "target"
+  up(tLay, lay); up(tDark, dark); gl.viewport(0, 0, W, H); gl.bindFramebuffer(gl.FRAMEBUFFER, target); gl.disable(gl.BLEND); gl.bindVertexArray(vaoQ);
+  let P = pBase; gl.useProgram(P.p); [['uF', from], ['uEm', em], ['uPlate', tPlate], ['uRel', tRel], ['uIn', tIn], ['uDark', tDark], ...tEch.map((x, i) => ['uE' + i, x])].forEach(([n, x], i) => bind(P, n, x, i));
+  gl.uniform1f(P.u('uAsp'), ASP); gl.uniform1f(P.u('uT'), t); gl.uniform1f(P.u('uInAsp'), inAsp); gl.uniform1i(P.u('uPre'), pre);
   S.w = S.w.slice(0, 6); S.port = S.port.slice(0, 2); S.b = S.b.slice(0, 3); S.o = S.o.slice(0, 6);
   gl.uniform1i(P.u('nW'), S.w.length); arr(P, 'uW', S.w.map(a => a.slice(0, 4)), 'uniform4fv'); arr(P, 'uWs', S.w.map(a => a.slice(4)), 'uniform2fv');
   gl.uniform1i(P.u('nP'), S.port.length); arr(P, 'uP', S.port.map(a => a.slice(0, 4)), 'uniform4fv'); arr(P, 'uPc', S.port.map(a => [...a[4], a[5]]), 'uniform4fv');
@@ -329,11 +349,34 @@ async function render(t) {
   P = pLight; gl.useProgram(P.p); gl.bindVertexArray(vaoQ); bind(P, 'uLay', tLay, 0); gl.uniform1f(P.u('uAsp'), ASP); gl.uniform1f(P.u('uT'), t);
   gl.uniform1i(P.u('nB'), S.b.length); arr(P, 'uB', S.b.map(a => a.slice(0, 4)), 'uniform4fv'); arr(P, 'uBp', S.b.map(a => a.slice(4, 8)), 'uniform4fv'); arr(P, 'uBc', S.b.map(a => a[8]), 'uniform3fv');
   gl.uniform1i(P.u('nO'), S.o.length); arr(P, 'uO', S.o.map(a => a.slice(0, 4)), 'uniform4fv'); arr(P, 'uOc', S.o.map(a => a[4]), 'uniform3fv'); gl.uniform1i(P.u('nK'), S.k.length); arr(P, 'uK', S.k.map(a => a.slice(0, 4)), 'uniform4fv'); arr(P, 'uKc', S.k.map(a => [...a[4], a[5]]), 'uniform4fv'); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-  drawP(S.p[0]);
-  gl.disable(gl.BLEND); gl.bindVertexArray(vaoQ); gl.useProgram(pBlur.p); let from = tE, fw = W, fh = H;
+  drawP(S.p[0]); gl.disable(gl.BLEND);
+}
+// the background without the person, changed as asked, then the effects behind them, then the person
+async function backdrop(t, n, b, k, S) {
+  const pad = String(n).padStart(6, '0'), [mk, fg] = await Promise.all([image(`mask/${pad}.png`), image(`fg/${pad}.jpg`)]); up(tMk, mk); gl.generateMipmap(gl.TEXTURE_2D); up(tFg, fg);
+  const pass = (P, f) => { gl.disable(gl.BLEND); gl.bindVertexArray(vaoQ); gl.viewport(0, 0, W, H); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.useProgram(P.p); gl.uniform2f(P.u('uPx'), 1 / W, 1 / H); }, L = b ? LOOK[b.look ?? 'none'] : LOOK.none;
+  if (b?.frames) { const s = b.src(t); if (s !== b.shown) { up(tBg, await image(s)); bgNow = b; b.shown = s; } } else if (b?.flat && bgNow !== b) { up(tBg, b.flat); }
+  if (b) { for (const o of bgs) if (o !== b) o.shown = null; bgNow = b; }
+  let P = pBgp; pass(P, fP); bind(P, 'uF', tF, 0); bind(P, 'uMk', tMk, 1); bind(P, 'uBg', tBg, 2); gl.uniform1f(P.u('uK'), b?.replace ? k : 0); gl.uniform4f(P.u('uFit'), ...(b?.fit ?? [1, 1, 0, 0])); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tP); gl.generateMipmap(gl.TEXTURE_2D);
+  P = pBgm; pass(P, fB); bind(P, 'uP', tP, 0); bind(P, 'uMk', tMk, 1); gl.uniform1f(P.u('uBlur'), (b?.blur ?? 0) * k * .03 * H); gl.uniform1f(P.u('uSat'), lerp(1, L[1], k)); gl.uniform3f(P.u('uGn'), ...L[0].map(v => lerp(1, v, k)));
+  gl.uniform4f(P.u('uShd'), b?.ground ?? 0, b?.ground ? (b.shadow ?? .55) * k : 0, b?.lean ?? .5, .22); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tB); gl.generateMipmap(gl.TEXTURE_2D);
+  await collect(t, S, fx.filter(e => e.behind)); draw(t, S, tB, 1, tP, f1);
+  P = pPer; pass(P, f1); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); bind(P, 'uFg', tFg, 0); bind(P, 'uMk', tMk, 1); bind(P, 'uBk', tB, 2); gl.uniform1f(P.u('uAsp'), ASP); gl.uniform1f(P.u('uWrap'), b?.replace ? .3 * k : 0);
+  const pr = (b?.person ?? (['night', 'dark'].includes(b?.look) ? .5 : 0)) * k; gl.uniform3f(P.u('uMt'), ...[0, 1, 2].map(i => lerp(1, b?.match?.[i] ?? 1, k) * lerp(1, L[0][i], pr)));
+  gl.uniform1i(P.u('nL'), S.l.length); arr(P, 'uL', S.l.map(a => a.slice(0, 4)), 'uniform4fv'); arr(P, 'uLc', S.l.map(a => a[4]), 'uniform3fv'); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.disable(gl.BLEND);
+}
+const raw = /[?&]raw/.test(location.search);
+async function render(t) {
+  const src = frameSrc(t), num = +src.match(/(\d+)\.jpg$/)[1]; if (src !== shown) { up(tF, await image(src)); shown = src; }
+  const S = newS(), B = newS(), b = raw ? null : bgs.find(b => t >= (b.from ?? 0) && t < (b.to ?? 1e9)), fd = b?.fade ?? .4;
+  const k = b ? Math.min(b.from == null || !fd ? 1 : ss(seg(t, b.from, b.from + fd)), b.to == null || !fd ? 1 : 1 - ss(seg(t, b.to - fd, b.to))) : 0;
+  const layered = !raw && (k > 0 || fx.some(e => e.behind && t > e.t - 1 && t < e.t + (e.dur ?? 4) + 3)); if (layered) await backdrop(t, num, b, k, B);
+  await collect(t, S, raw ? [] : fx.filter(e => !e.behind)); draw(t, S, layered ? tS1 : tF, layered ? 2 : 0, layered ? tE1 : tP, fS); S.shake += B.shake; S.flash += B.flash;
+ gl.bindVertexArray(vaoQ); gl.useProgram(pBlur.p); let from = tE, fw = W, fh = H;
   for (const v of LV) { gl.viewport(0, 0, v.w, v.h); gl.bindFramebuffer(gl.FRAMEBUFFER, v.fa); bind(pBlur, 'uX', from, 0); gl.uniform2f(pBlur.u('uD'), 1.5 / fw, 0); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     gl.bindFramebuffer(gl.FRAMEBUFFER, v.fb); bind(pBlur, 'uX', v.a, 0); gl.uniform2f(pBlur.u('uD'), 0, 1 / v.h); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); from = v.b; fw = v.w; fh = v.h; }
-  gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, W, H); P = pFin; gl.useProgram(P.p); bind(P, 'uS', tS, 0); LV.forEach((v, i) => bind(P, 'b' + i, v.b, i + 1));
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, W, H); const P = pFin; gl.useProgram(P.p); bind(P, 'uS', tS, 0); LV.forEach((v, i) => bind(P, 'b' + i, v.b, i + 1));
   const a = Math.min(S.shake, .05), n = k => (vnoise(t * 13 + k) - .5) * 2, n2 = k => (vnoise(t * 29 + k) - .5);
   gl.uniform4f(P.u('uSh'), a * (n(1) + n2(5)) / ASP, a * (n(20) + n2(25)), a * .5 * n(40), 1 + a * 3.2); gl.uniform1f(P.u('uCA'), Math.min(.012, a * .3));
   gl.uniform1f(P.u('uAsp'), ASP); gl.uniform1f(P.u('uGlow'), list.glow ?? 1); gl.uniform1f(P.u('uFrame'), Math.round(t * FPS) % 997); gl.uniform1f(P.u('uGrain'), list.grain ?? 0); gl.uniform1f(P.u('uVig'), list.vignette ?? 0); gl.uniform1f(P.u('uBars'), list.bars ?? 0); gl.uniform1f(P.u('uFlash'), Math.min(S.flash, .5));

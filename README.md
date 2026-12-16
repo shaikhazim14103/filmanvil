@@ -2,37 +2,67 @@
 
 # Framecraft
 
-**A toolbox of film styles made in code, with an automated quality gate before delivery.**<br>
-Pick a style or make one
-from scratch, bring your story, and let your coding agent direct, build, *and check its own work*
-against explicit criteria instead of a free-form watch-through.
+**Movie effects on your own videos. Just tell your AI agent what you want.**
+
+Energy blasts, portals, force fields, new backgrounds, beat-synced edits.<br>
+Made with code, on your own computer. No AI video generator, no editing software.
+
+<img src="docs/effects.webp" width="800" alt="Five effects on one clip, with the original clip in the corner: an energy blast in front of a desert sunset, a portal behind the person, a force field, a magic circle and super speed">
+
+<sub>Every effect here was made by Framecraft. The test clip in the corner is computer-made too.</sub>
 
 </div>
 
-## The quality gate
+## Say it, get it
 
-Before a film is delivered, `node qa/scripts/gate.mjs <project>` runs
+> Here's `fight.mp4`. At 2 seconds, fire a blue energy blast from my hand. It hits the wall and the camera shakes.
 
-- the mechanical checks (reading-time, blank-frame, loudness), plus
-- a **spectral voice/music masking check** (catches a mix where levels
-  look fine on a meter but music still fights the voice in the same frequency band), and
-- an explicit, itemized **visual rubric** (`qa/VISUAL_RUBRIC.md`, derived from `DIRECTOR.md`
-  §8-§10) scored against generated contact sheets — not a single "watch it once and judge" pass.
+> Put me in the desert at sunset in `dance.mp4`, and open a portal behind me.
 
-`qa/FLAGSHIP_STYLES.md` lists the styles this has actually been run against so far; the rest of
-the 66-style library is unchanged and usable, just not yet validated against the new gate.
+> Cut these five clips to the beat of `song.mp3`, with big word-by-word captions.
 
-![All styles](docs/cover.jpg)
+Your agent finds the right spot in the picture, shows you stills and renders the video, sound effects included. Your original files are only read, never changed.
 
-Every film is directed, drawn, scored and mixed by an AI agent writing code:
+## Effects
 
-- 🎨 **Picture**: canvas and WebGL pages, rendered frame by frame
-- 🎵 **Music**: original scores from free sample libraries
-- 🎙️ **Voice**: text-to-speech narration
+| Effect | What you see |
+|---|---|
+| **Energy blast** | power gathers in a hand, then a beam hits its target |
+| **Lightning** | a strike from the sky, then arcs over the body |
+| **Portal** | a ring of light that opens onto another place |
+| **Ground slam** | shockwave, cracks and dust |
+| **Force field** | an energy shield that lights up where it's hit |
+| **Teleport** | gone here, there a moment later |
+| **Super speed** | afterimages and lightning behind a runner |
+| **Disintegrate** | a person turns into drifting pieces |
+| **Hologram** | a floating screen with your text |
+| **Magic circle** | facing the camera or flat on the ground |
+| **Flame** | fire on a hand or the ground |
+| **Camera shake** | on its own or with any hit |
 
-No video generation, no stock footage.
+**Background and light**
+
+- Cut a person out of a clip, with or without a green screen.
+- Swap the place behind them for a picture, a video or a colour, or just blur it or turn it to night.
+- The person takes on the light and colour of the new place, and can cast a shadow on its ground.
+- Many effects can go *behind* the person.
+
+All settings: [effects guide](core/vfx/README.md).
+
+## Clip editor
+
+Turn clips, photos and finished effects into one video:
+
+- **16 transitions**, from a plain dissolve to whip, glitch and burn
+- **7 caption styles**, word by word, timed to the speech
+- **Cuts on the beat** of your music, which gets quieter when someone speaks
+- upright, square or wide
+
+All settings: [clip editor guide](core/edit/README.md).
 
 ## How to use
+
+You need Node 20+, ffmpeg 7+, Python 3.11+ (or [uv](https://docs.astral.sh/uv/)) and a coding agent. The steps below use [Claude Code](https://claude.com/claude-code). Ubuntu 24.04 ships ffmpeg 6.1, which is too old: use a [static build](https://johnvansickle.com/ffmpeg/).
 
 ### Option 1: clone this repo
 
@@ -42,11 +72,9 @@ cd framecraft
 claude
 ```
 
-Films go into `films/<name>/` inside the repo (clone mode — see `AGENTS.md`).
+Then ask for what you want and give the path to your clip. The agent installs the rest. Everything it makes goes into `films/<name>/`.
 
 ### Option 2: install as a skill
-
-Run:
 
 ```sh
 claude plugin marketplace add shaikhazim14103/framecraft
@@ -54,18 +82,56 @@ claude plugin install framecraft@framecraft
 ```
 
 - On first use it downloads the guides, tools and style prompts to `~/framecraft`, shared by all your films.
-- Each film's project, from source to finished video, goes in the folder you started from.
+- Each project goes in the folder you started from.
 - For other agents, copy [`plugin/skills/framecraft/`](plugin/skills/framecraft/) into their skills folder.
 
-### Then just say what you want
+### Without an agent
+
+The tools are plain commands. From the repo folder, put an energy blast on a clip:
+
+```sh
+sh plugin/skills/framecraft/scripts/setup.sh deps          # once
+node tools/vfx.mjs new my-clip.mp4 films/blast             # take the clip in
+node tools/vfx.mjs look films/blast 1 2 3 --raw            # stills with a position grid
+```
+
+Write the effect in `films/blast/vfx.json`. Positions are fractions of the picture, across and down:
+
+```json
+{
+ "grade": "cinematic",
+ "effects": [{ "type": "blast", "t": 2.4, "from": [0.47, 0.49], "to": [0.83, 0.56] }]
+}
+```
+
+```sh
+node tools/vfx.mjs look films/blast 2 2.5 3                # check it
+node tools/vfx.mjs render films/blast                      # → films/blast/my-clip-vfx.mp4
+```
+
+Cutting people out without a green screen needs one extra model, downloaded once: `sh tools/fetch.sh cutout` (15 MB, GPL-3.0, kept out of this repo).
+
+### Film it right
+
+- **Use a tripod.** Effects stay where you put them, and a new background doesn't follow a moving camera.
+- **Film a few empty seconds** in the same take. Teleport, disintegrate and super speed need the view without the person.
+- **Soft, even light** works best with a new background. Hard shadows on a face can't be removed.
+- Hair, fingers and very fast movement are the hardest to cut out cleanly.
+- Some effects flash brightly. Take care with viewers who are sensitive to flashes.
+
+## Also inside: 66 film styles
+
+No footage? Framecraft can also make a whole film from an idea: watercolor, 1920s silent film, pixel RPG, satellite briefing and 62 more, with its own picture, music and narration.
+
+![All styles](docs/cover.jpg)
 
 > Make a 45-second film in the **watercolor** style about the coffee farm my family runs. Warm female narrator.
 
 > Make a 40-second **LiDAR Survey** film about the old quarry in the hills behind our town, from public laser-scan data.
 
-Name the style in English or Chinese; the [style index](styles/README.md) lists them all.
+Name the style in English or Chinese; the [style index](styles/README.md) lists them all, and the [gallery below](#the-styles) shows a frame of each.
 
-Not sure yet? With the skill installed, type `/framecraft:framecraft` and nothing else. It asks which language to use, then what you'd like to do: a film in a library style, [make a style your own](#make-a-style-your-own), or a film in a style you've saved.
+Not sure yet? With the skill installed, type `/framecraft:framecraft` and nothing else. It asks which language to use, then what you'd like to do.
 
 It asks you once, up front:
 
@@ -73,15 +139,14 @@ It asks you once, up front:
 - whether you have your own **voice, music or other material**;
 - whether you want to see a **storyboard** first. Say yes and it stops once to show you the key shots in the real style; otherwise it goes straight to the finished film.
 
-The agent reads three guides and works like a small studio:
+A film takes an agent about 30–60 minutes and a fair amount of tokens. The default is 1920×1080 at 24 fps; other sizes on request.
 
-| File | What it gives the agent |
-|---|---|
-| [`DIRECTOR.md`](DIRECTOR.md) | how to direct: story, sound, rhythm, camera, performance, self-checks |
-| [`TECHNIQUE.md`](TECHNIQUE.md) | how to build: frame-by-frame rendering, voice, music, mixing |
-| `styles/<style>/STYLE.md` | what the style looks and sounds like; the story is yours |
+Before delivery, each film goes through a [quality gate](qa/README.md): blank frames, reading time, loudness, music covering the voice, and a visual checklist. It has been tested on [12 of the 66 styles](qa/FLAGSHIP_STYLES.md) so far.
 
 ### Make a style your own
+
+<details>
+<summary>Change a library style, or start from a blank page</summary>
 
 Everyone wants something different: their own brand colours, logo, characters, the tone of their channel. Now you can change a library style into one that's only yours, or make one from a blank page that the library doesn't have.
 
@@ -116,13 +181,9 @@ Once kept, the style lives in `~/framecraft-my-styles/<name>/`, shaped like a li
 
 Library updates and reinstalling never touch them. When the base style is updated later, Claude mentions it once and asks whether to bring the useful fixes into your copy. The steps Claude follows are in [`MY-STYLES.md`](MY-STYLES.md).
 
-### Before you start
+</details>
 
-- A film takes an agent about 30–60 minutes and a fair amount of tokens.
-- You need Node 20+, ffmpeg 7+ and Python 3.11+ (or [uv](https://docs.astral.sh/uv/)); the agent installs the rest. Ubuntu 24.04 ships ffmpeg 6.1, which is too old: use a [static build](https://johnvansickle.com/ffmpeg/).
-- Default output 1920×1080, 24 fps; other sizes on request.
-
-### Update or uninstall
+## Update or uninstall
 
 Update, then restart Claude Code (the library in `~/framecraft` updates itself on the next film):
 
@@ -144,7 +205,8 @@ If a step stays stuck, see `MANUAL.md`'s FAQ, or just paste the error to Claude.
 
 ## The styles
 
-Click a frame for its `STYLE.md`.
+<details>
+<summary><b>Show all 66 styles</b> (click a frame for its <code>STYLE.md</code>)</summary>
 
 <!-- styles:start -->
 
@@ -331,9 +393,11 @@ Click a frame for its `STYLE.md`.
 </table>
 <!-- styles:end -->
 
+</details>
+
 ## Licence
 
-- **Code and docs**: MIT (see [`LICENSE`](LICENSE) and [`NOTICE.md`](NOTICE.md)).
+- **Code and docs**: MIT (see [`LICENSE`](LICENSE)). Framecraft builds on another open-source project; the credits are in [`NOTICE.md`](NOTICE.md).
 - **Demo films and their stills** (in `styles/`, the gallery and the Releases): [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). You may share, adapt and use them commercially; credit them as [`NOTICE.md`](NOTICE.md) says, and say if you changed them.
 - **Films you make with the library**: yours, no credit needed.
 - **Third-party assets in the demos**: they keep their own licences (see each demo's `CREDITS`).

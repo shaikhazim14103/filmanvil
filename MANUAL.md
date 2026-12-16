@@ -88,7 +88,7 @@ Nothing here needs you — this is the one step where you just wait.
 
 ## Step 6 — The quality gate (what's actually new here)
 
-This is the one thing this fork adds on top of upstream lemo-opuscar: before handing you the
+Before handing you the
 film, Claude runs `node qa/scripts/gate.mjs <project>`, which checks the finished film against
 explicit, numbered criteria instead of just watching it once and eyeballing it. Three kinds of
 checks:
@@ -143,7 +143,7 @@ for one film), that's a separate five-step process — see the **"Make a style y
 of `README.md` and the full detail in `MY-STYLES.md`. Short version: you describe what to change,
 Claude sorts it into safe-to-change / changes-the-style's-character / can't-change, you approve a
 summary before anything is drawn, then it proves the look with a side-by-side frame and a short
-demo film before saving it to `~/lemo-my-styles/`.
+demo film before saving it to `~/framecraft-my-styles/`.
 
 ## FAQ / troubleshooting
 

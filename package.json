@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Film styles for coding agents: each style ships a prompt and a demo film made entirely in code, on a shared toolkit, with an automated quality gate before delivery. Fork of lemo-opuscar.",
+  "description": "Film styles for coding agents: each style ships a prompt and a demo film made entirely in code, on a shared toolkit, with an automated quality gate before delivery.",
   "engines": { "node": ">=20" },
   "license": "MIT",
   "dependencies": {

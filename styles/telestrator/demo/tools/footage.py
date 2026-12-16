@@ -24,7 +24,7 @@ then download files directly from tile.loc.gov; many Library of Congress and Nat
 import argparse, json, os, re, subprocess, sys, time, urllib.parse, urllib.request
 from pathlib import Path
 
-UA = "lemo-opuscar/1.0 (https://github.com/lemomo-ai/lemo-opuscar)"
+UA = "film-asset-fetch/1.0"
 LOG = Path("SOURCES.jsonl")
 
 

@@ -3,21 +3,18 @@
 # Framecraft
 
 **A toolbox of film styles made in code, with an automated quality gate before delivery.**<br>
-A fork of [lemo-opuscar](https://github.com/lemomo-ai/lemo-opuscar) — pick a style or make one
+Pick a style or make one
 from scratch, bring your story, and let your coding agent direct, build, *and check its own work*
 against explicit criteria instead of a free-form watch-through.
 
 </div>
 
-## What's different from upstream
+## The quality gate
 
-Everything below — the style library, the rendering pipeline, the craft guides — is
-[lemo-opuscar](https://github.com/lemomo-ai/lemo-opuscar) by Lemomo, used under MIT (see
-[`NOTICE.md`](NOTICE.md)). The one thing this fork adds is **[`qa/`](qa/README.md)**: before a
-film is delivered, `node qa/scripts/gate.mjs <project>` runs
+Before a film is delivered, `node qa/scripts/gate.mjs <project>` runs
 
-- the mechanical checks upstream already has (reading-time, blank-frame, loudness), plus
-- a **spectral voice/music masking check** upstream doesn't have (catches a mix where levels
+- the mechanical checks (reading-time, blank-frame, loudness), plus
+- a **spectral voice/music masking check** (catches a mix where levels
   look fine on a meter but music still fights the voice in the same frequency band), and
 - an explicit, itemized **visual rubric** (`qa/VISUAL_RUBRIC.md`, derived from `DIRECTOR.md`
   §8-§10) scored against generated contact sheets — not a single "watch it once and judge" pass.
@@ -40,7 +37,7 @@ No video generation, no stock footage.
 ### Option 1: clone this repo
 
 ```sh
-git clone <this fork's URL> framecraft
+git clone https://github.com/shaikhazim14103/framecraft.git framecraft
 cd framecraft
 claude
 ```
@@ -49,12 +46,10 @@ Films go into `films/<name>/` inside the repo (clone mode — see `AGENTS.md`).
 
 ### Option 2: install as a skill
 
-Once this fork is pushed to your own GitHub repo, update `FRAMECRAFT_REPO` in
-[`plugin/skills/framecraft/scripts/setup.sh`](plugin/skills/framecraft/scripts/setup.sh) to point
-at it, then:
+Run:
 
 ```sh
-claude plugin marketplace add <your-org>/framecraft
+claude plugin marketplace add shaikhazim14103/framecraft
 claude plugin install framecraft@framecraft
 ```
 
@@ -88,11 +83,11 @@ The agent reads three guides and works like a small studio:
 
 ### Make a style your own
 
-Everyone wants something different: their own brand colours, logo, characters, the tone of their channel. Now you can change a library style into one that's only yours, or make one from a blank page that the library doesn't have. It's the same process I use to add a new style to the library.
+Everyone wants something different: their own brand colours, logo, characters, the tone of their channel. Now you can change a library style into one that's only yours, or make one from a blank page that the library doesn't have.
 
 <table><tr>
-<td width="50%" valign="top"><a href="https://github.com/lemomo-ai/lemo-opuscar/releases/download/films/swiss-motion.mp4"><img src="docs/my-style-before.jpg" alt="A library style: Swiss Motion Graphics"></a><br><b>A library style</b> · Swiss Motion Graphics<br><sub>A flat grid, one signal colour, every move on the beat.</sub></td>
-<td width="50%" valign="top"><a href="https://github.com/lemomo-ai/lemo-opuscar/releases/download/films/my-style-material-grid.mp4"><img src="docs/my-style-after.jpg" alt="My style: Material Grid"></a><br><b>My style</b> · Material Grid · ▶ 31 s demo film<br><sub>The Swiss grid, beat and type kept, the shapes made of clay, plastic, felt, glass and chrome: from above it reads as a poster, one tilt and it's a table of objects.</sub></td>
+<td width="50%" valign="top"><img src="docs/my-style-before.jpg" alt="A library style: Swiss Motion Graphics"><br><b>A library style</b> · Swiss Motion Graphics<br><sub>A flat grid, one signal colour, every move on the beat.</sub></td>
+<td width="50%" valign="top"><img src="docs/my-style-after.jpg" alt="My style: Material Grid"><br><b>My style</b> · Material Grid<br><sub>The Swiss grid, beat and type kept, the shapes made of clay, plastic, felt, glass and chrome: from above it reads as a poster, one tilt and it's a table of objects.</sub></td>
 </tr></table>
 
 **Two ways in.** Pick one after starting the skill, or say it in one line:
@@ -117,7 +112,7 @@ Everyone wants something different: their own brand colours, logo, characters, t
 4. **A 15–30 second demo film.** Every change is on screen, with music and sound effects. It checks the film and fixes it once before handing it over.
 5. **Keep it when you're happy.** It asks: keep it as my style, another round, or not now. Until you say yes, everything stays in that project's folder.
 
-Once kept, the style lives in `~/lemo-my-styles/<name>/`, shaped like a library style: the style prompt, what changed, the demo film and its source, so later films can reuse the techniques. Then name it like any other style: *"Make a 30-second film in my **Night Ukiyo-e** style about…"*. When you pick a style, your own are listed first.
+Once kept, the style lives in `~/framecraft-my-styles/<name>/`, shaped like a library style: the style prompt, what changed, the demo film and its source, so later films can reuse the techniques. Then name it like any other style: *"Make a 30-second film in my **Night Ukiyo-e** style about…"*. When you pick a style, your own are listed first.
 
 Library updates and reinstalling never touch them. When the base style is updated later, Claude mentions it once and asks whether to bring the useful fixes into your copy. The steps Claude follows are in [`MY-STYLES.md`](MY-STYLES.md).
 
@@ -143,7 +138,7 @@ Uninstall, then delete `~/framecraft`:
 claude plugin uninstall framecraft@framecraft
 ```
 
-Your own styles in `~/lemo-my-styles/` stay through updates and uninstalls; delete that folder yourself if you don't want them.
+Your own styles in `~/framecraft-my-styles/` stay through updates and uninstalls; delete that folder yourself if you don't want them.
 
 If a step stays stuck, see `MANUAL.md`'s FAQ, or just paste the error to Claude.
 
@@ -336,56 +331,12 @@ Click a frame for its `STYLE.md`.
 </table>
 <!-- styles:end -->
 
-## Star history
-
-<a href="https://www.star-history.com/#lemomo-ai/lemo-opuscar&Date">
- <picture>
-   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=lemomo-ai/lemo-opuscar&type=Date&theme=dark" />
-   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=lemomo-ai/lemo-opuscar&type=Date" />
-   <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=lemomo-ai/lemo-opuscar&type=Date" />
- </picture>
-</a>
-
-### Thank you for every star
-
-A thank-you film at each milestone, made in code like everything here.<br>
-Click a poster to watch on the <a href="https://lemomo-ai.github.io/lemo-opuscar/thanks/">thank-you page</a>.
-
-<table><tr>
-<td width="20%" valign="top"><a href="https://lemomo-ai.github.io/lemo-opuscar/thanks/#stars6000"><img src="docs/thanks/thanks-6000.jpg" alt="6,000 stars · The Quilt (50 s)"></a><br><sub>6,000 stars · The Quilt (50 s)</sub></td>
-<td width="20%" valign="top"><a href="https://lemomo-ai.github.io/lemo-opuscar/thanks/#stars3000"><img src="docs/thanks/thanks-3000.jpg" alt="3,000 stars · Class Photo (48 s)"></a><br><sub>3,000 stars · Class Photo (48 s)</sub></td>
-<td width="20%" valign="top"><a href="https://lemomo-ai.github.io/lemo-opuscar/thanks/#stars2000"><img src="docs/thanks/thanks-2000.jpg" alt="2000 stars · Refresh (50 s)"></a><br><sub>2,000 stars · Refresh (50 s)</sub></td>
-<td width="20%" valign="top"><a href="https://lemomo-ai.github.io/lemo-opuscar/thanks/#stars800"><img src="docs/thanks/thanks-800.jpg" alt="800 stars · Reverse Shot (39 s)"></a><br><sub>800 stars · Reverse Shot (39 s)</sub></td>
-<td width="20%" valign="top"><a href="https://lemomo-ai.github.io/lemo-opuscar/thanks/#stars300"><img src="docs/thanks/thanks-300.jpg" alt="300 stars · The Lamplighter (18 s)"></a><br><sub>300 stars · The Lamplighter (18 s)</sub></td>
-</tr></table>
-
 ## Licence
 
-Made by **LemoLab × Claude Opus 5.5**.
-
-- **Code and docs**: MIT.
-- **Demo films and their stills** (in `styles/`, the gallery and the Releases): [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). You may share, adapt and use them commercially; credit **LemoLab** with a link to this repository, and say if you changed them.
+- **Code and docs**: MIT (see [`LICENSE`](LICENSE) and [`NOTICE.md`](NOTICE.md)).
+- **Demo films and their stills** (in `styles/`, the gallery and the Releases): [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). You may share, adapt and use them commercially; credit them as [`NOTICE.md`](NOTICE.md) says, and say if you changed them.
 - **Films you make with the library**: yours, no credit needed.
 - **Third-party assets in the demos**: they keep their own licences (see each demo's `CREDITS`).
 - **Six voice tracks are not CC BY 4.0**: the narration in Chalkboard, Circuit Board, Desktop Flythrough, Isometric Picture Book and Printed Long Take (Microsoft Edge TTS, an online service) and in Broadcast News Package (Doubao TTS, under Volcengine's terms). They are excluded from the licence above. Don't reuse them; in your own films use Kokoro (the default) or a voice you have the right to use.
 
 You are responsible for the materials you use in your films.
-
-## More from LemoLab
-
-- 📸 **[lemo-wake](https://github.com/lemomo-ai/lemo-wake)**: one picture in, a seamless loop of about five seconds out.
-- 🍋 **[lemo-mod](https://github.com/lemomo-ai/lemo-mod)**: re-skin Claude Code with 21 styles, in the terminal and the desktop app.
-- 🟥 **[Stampy](https://github.com/lemomo-ai/lemo-stampy)**: a tiny Mac menu bar stamp that marks your copies "For XX use only".
-
----
-
-<div align="center">
-
-⭐ **Star this repo**<br>
-👀 **Watch → Custom → Releases** to hear about new versions<br>
-𝕏 Follow [@lemomo_ai](https://x.com/lemomo_ai)<br>
-✉️ Business enquiries: [lemomo.studio@gmail.com](mailto:lemomo.studio@gmail.com)
-
-<sub>LemoLab · by Lemomo</sub>
-
-</div>

@@ -10,7 +10,7 @@ Work in `styles/<slug>/` (lowercase letters, digits, hyphens; unique). Start fro
 |---|---|
 | `style.json` | the only metadata source: `slug`, `num`, `en`, `cn`, `category_en`, `category_cn`, `film`, `line`, `line_cn`, `uses`, `frame_sec`, `dur` |
 | `STYLE.md` | the style's invariants only: look, materials and rendering, colour logic, type, motion, camera grammar, sound palette, the medium's pitfalls, native moves, range of variation. No story, arc, beat table, durations or end card. Ends with a link to `DEMO.md` |
-| `DEMO.md` | opens with "One example among many. Don't reuse its story, arc, shots, props or timings." Then the demo's story and structure, shot list, score structure, palette and props, end card (the "LemoLab × Claude Opus 5.5" sign-off lives only here, as the library demo's), build notes and code entry points, and for a scene style the `content.json` fields |
+| `DEMO.md` | opens with "One example among many. Don't reuse its story, arc, shots, props or timings." Then the demo's story and structure, shot list, score structure, palette and props, end card (the "Made with Claude Opus 5.5" sign-off lives only here, as the library demo's), build notes and code entry points, and for a scene style the `content.json` fields |
 | `demo/` | the source, a one-command `build.sh` and `CREDITS` are committed, for agents to read. `TREATMENT.md`, `PRODUCTION_LOG.md`, fonts, audio, textures and models stay local (gitignored); `CREDITS` names every asset so it can be found again, and `build.sh` fetches the fonts first (for example `demo/tools/fonts.sh`: the same files, from URLs pinned to a commit or a version), so a fresh clone builds |
 | `demo/stills/` | stills the docs link (`styleframe.jpg` is the gallery card) |
 | `<slug>.mp4`, `<slug>.srt`, `poster.jpg` | the 1080p film, its subtitles when it is spoken, its poster |
@@ -41,7 +41,7 @@ Rules for library demos only (a user's film follows `DIRECTOR.md`, not these):
 2. `git status --short`, `git add -A`, commit.
 3. Push `main`, then watch CI (`gh run watch`): the gallery build fails when a card links a film that isn't on the `web` release.
 
-The Pages build (`build.py --site`) also writes the OPUSCAR 98 page (`opuscar98/`, from `styleboard/opuscar98.html`), `llms.txt` and `sitemap.xml`, and puts the canonical link, share-card tags and JSON-LD (upstream repo and author) in each page's head. They pick up the style count by themselves; the film's runtime is `FEATURE['dur']` in `build.py`.
+The Pages build (`build.py --site`) also writes `llms.txt` and `sitemap.xml`, and puts the canonical link, share-card tags and JSON-LD in the page's head. They pick up the style count by themselves.
 
 Don't push before the upload has finished, and don't commit `tools/assets.json` from a failed run.
 
@@ -55,6 +55,6 @@ The Claude plugin directory lists a self-contained build of the plugin, on the o
 
 After a release on `main` (new styles, changed guides or tools):
 
-1. `git worktree add ../lemo-opuscar-directory directory` (once; reuse it afterwards).
-2. `python3 tools/directory.py <version> --into ../lemo-opuscar-directory`, with a version above the branch's current `.claude-plugin/plugin.json` (new styles or features: 1.1.0; fixes only: 1.0.1). The directory treats each version number as a release, so the script refuses the same or a lower one; `--same-version` is only for fixing a version that was never published. It also stops when a guide changed so much that one of its edits no longer applies: update `EDITS` in the script.
-3. `claude plugin validate ../lemo-opuscar-directory`, then commit there (`Lemo-Opuscar <version>, plugin directory edition`) and push `directory`. The directory scans each push and publishes the new version.
+1. `git worktree add ../framecraft-directory directory` (once; reuse it afterwards).
+2. `python3 tools/directory.py <version> --into ../framecraft-directory`, with a version above the branch's current `.claude-plugin/plugin.json` (new styles or features: 1.1.0; fixes only: 1.0.1). The directory treats each version number as a release, so the script refuses the same or a lower one; `--same-version` is only for fixing a version that was never published. It also stops when a guide changed so much that one of its edits no longer applies: update `EDITS` in the script.
+3. `claude plugin validate ../framecraft-directory`, then commit there (`Framecraft <version>, plugin directory edition`) and push `directory`. The directory scans each push and publishes the new version.

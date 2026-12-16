@@ -1,6 +1,6 @@
 """List Commons category members (with 429 back-off): python3 -I tools/cat.py "Category:X" [file|subcat] """
 import json, sys, time, urllib.request, urllib.parse
-UA = "lemo-opuscar/1.0 (https://github.com/lemomo-ai/lemo-opuscar)"
+UA = "film-asset-fetch/1.0"
 def get(params):
     q = urllib.parse.urlencode({**params, "format": "json"})
     for k in range(6):

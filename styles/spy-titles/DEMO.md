@@ -11,7 +11,7 @@ A 30–60 second film: an agent chases a courier and a stolen key through sets b
 
 The graphic grammar of late-1950s / 1960s title design (Saul Bass's *North by Northwest*, *Anatomy of a Murder*, *Vertigo*; the 2002 homage by Kuntzel + Deygas for *Catch Me If You Can*): **flat, opaque inks on paper, hand-cut edges, abstraction down to silhouettes, and typography that is part of the picture's structure**. A title sequence is a story in itself: one goal, one chase, a few locations, one reveal — and the reveal is the title.
 
-It is **not** a gun-barrel opening, not a tiptoeing cartoon panther, not a copy of any real title's logo, lettering, characters or shots. The credits contain only fictional roles ("A LEMOLAB PICTURE", "STARRING THE AGENT", "MUSIC BY THE SAMPLER") — never real names.
+It is **not** a gun-barrel opening, not a tiptoeing cartoon panther, not a copy of any real title's logo, lettering, characters or shots. The credits contain only fictional roles ("A FRAMECRAFT PICTURE", "STARRING THE AGENT", "MUSIC BY THE SAMPLER") — never real names.
 
 Pick stories that are **a pursuit of something that turns out to be the film itself**. The demo used all five native powers, the strongest (the diagonal grid assembling the title) at the peak:
 
@@ -67,7 +67,7 @@ Adapting any topic: make the topic the **MacGuffin** and the title its destinati
 - **Subtitles**: a narrow paper strip (scissor-cut ends, tilted −1°) bottom-left at (96, 958), a small red keyhole glyph as the bullet, League Spartan 600 44 px. Cream strip with ink text on dark scenes; ink strip with cream text on cream scenes. Slides in 60 px from the left in 0.18 s. Display ≥ max(1.8 s, voice + 0.6 s).
 - **Credits live in the set**, never in the subtitle band. One line per location.
 - **Title**: custom cut glyphs; the MacGuffin's slot is a letter (here the I of CIPHER is a black "lock plate" with a red keyhole; the key's outline fills it).
-- **End card**: small title, "60s SPY TITLE SEQUENCE" in cut League Gothic, "LemoLab × Claude Opus 5.5" in red Spartan, tiny agent tipping his hat. Under the credit line, the licence credit for the MuldjordKit drums (CC BY 4.0). The LemoLab sign-off (and the "A LEMOLAB PICTURE" credit) belong to this library's demo only: a user's film carries no LemoLab credit and no copy of this card; its fictional credits name the user's own roles.
+- **End card**: small title, "60s SPY TITLE SEQUENCE" in cut League Gothic, "Made with Claude Opus 5.5" in red Spartan, tiny agent tipping his hat. Under the credit line, the licence credit for the MuldjordKit drums (CC BY 4.0). The library sign-off (and the "A FRAMECRAFT PICTURE" credit) belong to this library's demo only: a user's film carries no such credit and no copy of this card; its fictional credits name the user's own roles.
 
 ## Pitfalls
 

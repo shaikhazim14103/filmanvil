@@ -3,20 +3,18 @@
 # Framecraft
 
 **一套用代码做片的风格工具箱，交付前还会自动过一道质量关。**<br>
-基于 [lemo-opuscar](https://github.com/lemomo-ai/lemo-opuscar) 的分支——选一个风格，或者从头做一个，
+选一个风格，或者从头做一个，
 带上你的故事，让编程 agent 来当导演、来动手做，*还按明确的标准自己检查自己的活*，
 而不是随便看一遍就算完。
 
 </div>
 
-## 和上游有什么不一样
+## 质量关
 
-下面的一切——风格库、渲染管线、创作指南——都来自 Lemomo 的 [lemo-opuscar](https://github.com/lemomo-ai/lemo-opuscar)，
-按 MIT 协议使用（见 [`NOTICE.md`](NOTICE.md)）。这个分支加的唯一一样东西是 **[`qa/`](qa/README.md)**：
 片子交付前，`node qa/scripts/gate.mjs <project>` 会跑一遍
 
-- 上游已有的机械检查（阅读时长、黑场、响度），加上
-- 一个上游没有的**配音/音乐频谱遮蔽检查**（抓出那种电平表看着没问题、但音乐在同一个频段里还是和人声打架的混音），
+- 机械检查（阅读时长、黑场、响度），加上
+- 一个**配音/音乐频谱遮蔽检查**（抓出那种电平表看着没问题、但音乐在同一个频段里还是和人声打架的混音），
 - 还有一份逐项打分的**画面评分表**（`qa/VISUAL_RUBRIC.md`，从 `DIRECTOR.md` §8-§10 整理而来），
   对着自动生成的截图网格一条条打分——不再是"看一遍、凭感觉判断"。
 
@@ -90,8 +88,8 @@ agent 会读三份指南，像一个小工作室一样开工。<br>
 每个人想要的都不一样：有自己的品牌色、logo、IP 和账号调性。现在你可以把库里的风格改成只属于你的，或者从空白做一个库里没有的。走的就是我自己往库里加新风格的流程。
 
 <table><tr>
-<td width="50%" valign="top"><a href="https://github.com/lemomo-ai/lemo-opuscar/releases/download/films/swiss-motion.mp4"><img src="docs/my-style-before.jpg" alt="库里的风格：瑞士动态排版"></a><br><b>库里的风格</b> · 瑞士动态排版<br><sub>平面网格、一个信号色、动作卡着节拍。</sub></td>
-<td width="50%" valign="top"><a href="https://github.com/lemomo-ai/lemo-opuscar/releases/download/films/my-style-material-grid.mp4"><img src="docs/my-style-after.jpg" alt="我的风格：材质网格"></a><br><b>我的风格</b> · 材质网格 · ▶ 31 秒 demo 片<br><sub>留下瑞士排版的网格、节拍和字体，换成陶土、塑料、绒布、玻璃和铬的实物：俯视是一张海报，镜头一倾全是实物。</sub></td>
+<td width="50%" valign="top"><img src="docs/my-style-before.jpg" alt="库里的风格：瑞士动态排版"><br><b>库里的风格</b> · 瑞士动态排版<br><sub>平面网格、一个信号色、动作卡着节拍。</sub></td>
+<td width="50%" valign="top"><img src="docs/my-style-after.jpg" alt="我的风格：材质网格"><br><b>我的风格</b> · 材质网格 · ▶ 31 秒 demo 片<br><sub>留下瑞士排版的网格、节拍和字体，换成陶土、塑料、绒布、玻璃和铬的实物：俯视是一张海报，镜头一倾全是实物。</sub></td>
 </tr></table>
 
 **两个入口。** 启动 skill 后在入口里选，或者一句话直接说：
@@ -116,7 +114,7 @@ agent 会读三份指南，像一个小工作室一样开工。<br>
 4. **一支 15–30 秒的 demo 片。** 每一处改动都在画面里出现，配音乐和音效。它自己检查、修一轮再交给你。
 5. **满意了再固化。** 它问你：固化、再改一轮，还是先不固化。你点头之前，一切都只在这次的项目文件夹里。
 
-固化以后，风格存在 `~/lemo-my-styles/<名字>/`，和库里的风格同一个结构：风格说明、改了什么、demo 片和它的源码，以后做片能接着用这些技法。之后像用库里的风格一样叫它的名字：“用我的**夜浮世绘**风格做一支 30 秒的片子，讲……”。挑风格时，你自己的风格排在最前面。
+固化以后，风格存在 `~/framecraft-my-styles/<名字>/`，和库里的风格同一个结构：风格说明、改了什么、demo 片和它的源码，以后做片能接着用这些技法。之后像用库里的风格一样叫它的名字：“用我的**夜浮世绘**风格做一支 30 秒的片子，讲……”。挑风格时，你自己的风格排在最前面。
 
 库更新、重装 skill 都不会动它们。底子风格以后更新了，它会提一句，问你要不要把有用的修复同步过来。Claude 照着 [`MY-STYLES.md`](MY-STYLES.md) 一步步做。
 
@@ -142,7 +140,7 @@ claude plugin marketplace update framecraft && claude plugin update framecraft@f
 claude plugin uninstall framecraft@framecraft
 ```
 
-你自己的风格存在 `~/lemo-my-styles/`，更新和卸载都不会删；不要了就自己删掉这个文件夹。
+你自己的风格存在 `~/framecraft-my-styles/`，更新和卸载都不会删；不要了就自己删掉这个文件夹。
 
 一直卡住就看 [`MANUAL.md`](MANUAL.md) 的 FAQ，或者直接把报错贴给 Claude。
 
@@ -335,56 +333,12 @@ claude plugin uninstall framecraft@framecraft
 </table>
 <!-- styles:end -->
 
-## Star 增长
-
-<a href="https://www.star-history.com/#lemomo-ai/lemo-opuscar&Date">
- <picture>
-   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=lemomo-ai/lemo-opuscar&type=Date&theme=dark" />
-   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=lemomo-ai/lemo-opuscar&type=Date" />
-   <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=lemomo-ai/lemo-opuscar&type=Date" />
- </picture>
-</a>
-
-### 谢谢每一颗星
-
-每到一个里程碑做一支感谢片，和库里所有片子一样全部用代码做成。<br>
-点海报到<a href="https://lemomo-ai.github.io/lemo-opuscar/thanks/">感谢片页面</a>在线观看。
-
-<table><tr>
-<td width="20%" valign="top"><a href="https://lemomo-ai.github.io/lemo-opuscar/thanks/#stars6000"><img src="docs/thanks/thanks-6000.jpg" alt="6000 星 · 百家被（50 秒）"></a><br><sub>6000 星 · 百家被（50 秒）</sub></td>
-<td width="20%" valign="top"><a href="https://lemomo-ai.github.io/lemo-opuscar/thanks/#stars3000"><img src="docs/thanks/thanks-3000.jpg" alt="3000 星 · 全家福（48 秒）"></a><br><sub>3000 星 · 全家福（48 秒）</sub></td>
-<td width="20%" valign="top"><a href="https://lemomo-ai.github.io/lemo-opuscar/thanks/#stars2000"><img src="docs/thanks/thanks-2000.jpg" alt="2000 星 · 刷新（50 秒）"></a><br><sub>2000 星 · 刷新（50 秒）</sub></td>
-<td width="20%" valign="top"><a href="https://lemomo-ai.github.io/lemo-opuscar/thanks/#stars800"><img src="docs/thanks/thanks-800.jpg" alt="800 星 · 反打（39 秒）"></a><br><sub>800 星 · 反打（39 秒）</sub></td>
-<td width="20%" valign="top"><a href="https://lemomo-ai.github.io/lemo-opuscar/thanks/#stars300"><img src="docs/thanks/thanks-300.jpg" alt="300 星 · 点灯人（18 秒）"></a><br><sub>300 星 · 点灯人（18 秒）</sub></td>
-</tr></table>
-
 ## 授权
 
-**LemoLab × Claude Opus 5.5** 出品。
-
-- **代码和文档**：MIT 协议。
-- **样片视频及其静帧**（`styles/`、画廊页和 Releases 中的）：[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.zh-hans)。可以转载、改编和商用，须署名 **LemoLab** 并附本仓库链接，改动过的须注明。
+- **代码和文档**：MIT 协议（见 [`LICENSE`](LICENSE) 和 [`NOTICE.md`](NOTICE.md)）。
+- **样片视频及其静帧**（`styles/`、画廊页和 Releases 中的）：[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.zh-hans)。可以转载、改编和商用，须按 [`NOTICE.md`](NOTICE.md) 署名，改动过的须注明。
 - **你用本库做出的片子**：归你自己，无须署名。
 - **样片中的第三方素材**：沿用各自的授权，见各样片的 `CREDITS`。
 - **有六段配音不在 CC BY 4.0 范围内**：黑板粉笔（Chalkboard）、电路板（Circuit Board）、桌面穿梭（Desktop Flythrough）、等距绘本（Isometric Picture Book）、印刷长镜头（Printed Long Take）的旁白（微软 Edge TTS，在线服务），以及电视新闻包装（Broadcast News Package）的旁白（豆包 TTS，受火山引擎条款约束）。它们不适用上面的授权。请不要复用；你自己的片子请用 Kokoro（默认）或你有权使用的声音。
 
 你在自己片子里使用的素材由你负责。
-
-## LemoLab 的其他项目
-
-- 📸 **[lemo-wake](https://github.com/lemomo-ai/lemo-wake)**：一张图进去，一段约 5 秒、无缝循环的动图出来。
-- 🍋 **[lemo-mod](https://github.com/lemomo-ai/lemo-mod)**：给 Claude Code 换上 21 套风格，终端和桌面 App 都能用。
-- 🟥 **[小章 Stampy](https://github.com/lemomo-ai/lemo-stampy)**：Mac 菜单栏小工具，在预览里点一下，给复印件盖上「仅供××使用」。
-
----
-
-<div align="center">
-
-⭐ **点个星**<br>
-👀 **Watch → Custom → Releases**，有新版本会通知你<br>
-𝕏 关注 [@lemomo_ai](https://x.com/lemomo_ai)<br>
-✉️ 商业合作：[lemomo.studio@gmail.com](mailto:lemomo.studio@gmail.com)
-
-<sub>LemoLab · by Lemomo</sub>
-
-</div>

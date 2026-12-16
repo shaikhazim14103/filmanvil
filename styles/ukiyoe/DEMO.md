@@ -93,7 +93,7 @@ Voice: calm male storyteller, first person, 5 short lines (Kokoro `am_adam`, spe
 
 ## End card
 
-The whole scroll across the middle on dark indigo `#161a22`; title above, `UKIYO-E · a Lemo-Opuscar demo · LemoLab × Claude Opus 5.5` below, one seal (drawn `source-over`, not multiply, on the dark background). The "LemoLab × Claude Opus 5.5" sign-off belongs to this library's demo only; a user's film carries no LemoLab credit and no copy of this card.
+The whole scroll across the middle on dark indigo `#161a22`; title above, `UKIYO-E · a Framecraft demo · Made with Claude Opus 5.5` below, one seal (drawn `source-over`, not multiply, on the dark background). The "Made with Claude Opus 5.5" sign-off belongs to this library's demo only; a user's film carries no such credit and no copy of this card.
 
 ## Build notes
 

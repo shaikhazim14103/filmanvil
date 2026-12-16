@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lemo-Opuscar · {{N_ALL}} film styles for Claude Code, made in code</title>
+<title>Framecraft · {{N_ALL}} film styles for Claude Code, made in code</title>
 <meta name="description" content="{{DESC}}">
 {{HEAD_META}}
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -195,27 +195,7 @@ footer .sig{margin:0;font:600 13px/1 var(--caps);letter-spacing:.42em;color:var(
 footer .fine{margin:14px 0 0;font:italic 500 17px var(--serif);color:var(--soft)}
 footer .fine-cn{margin:6px 0 0;font:400 13px var(--cn);color:var(--dim)}
 
-/* ================= feature presentation: OPUSCAR 98 (the flagship film, above the nominees) ================= */
-.feature{position:relative;z-index:2;text-align:center;padding:64px 0 76px;
-  background:radial-gradient(1000px 520px at 50% 58%, rgba(212,176,100,.14), transparent 70%), linear-gradient(180deg,var(--stage),var(--black))}
-.feature .kicker{margin:0;font:600 13px/1 var(--caps);letter-spacing:.46em;color:var(--velvet-hi);text-transform:uppercase}
-.feature .kicker small{display:block;margin-top:10px;font:500 13px/1 var(--cn);letter-spacing:.3em;color:var(--soft)}
-.feature h2{margin:18px 0 0;font:900 clamp(44px,7.4vw,104px)/.95 var(--caps);letter-spacing:.06em;
-  background:var(--foil);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;
-  filter:drop-shadow(0 4px 0 rgba(0,0,0,.45)) drop-shadow(0 10px 40px rgba(212,176,100,.28));animation:foil 9s ease-in-out infinite alternate}
-.feature .sub{margin:14px 0 0;font:600 clamp(12px,1.5vw,15px)/1 var(--caps);letter-spacing:.34em;color:var(--gold-hi);text-transform:uppercase}
-.feature .frame{position:relative;max-width:1100px;margin:34px auto 0;padding:14px;background:linear-gradient(180deg,#1d160f,#0e0a07);
-  border:1px solid rgba(212,176,100,.6);box-shadow:0 0 0 6px rgba(212,176,100,.08),0 40px 90px -30px #000,0 0 120px rgba(212,176,100,.12)}
-.feature .frame::before{content:"";position:absolute;inset:6px;border:1px solid rgba(212,176,100,.2);pointer-events:none}
-.feature .screen{margin:0;aspect-ratio:16/9;cursor:pointer}
-.feature .play i{width:92px;height:92px}
-.feature .play i::before{border-width:15px 0 15px 25px;margin-left:7px}
-.feature .blurb{max-width:760px;margin:28px auto 0;font:italic 500 clamp(18px,2.1vw,23px)/1.45 var(--serif);color:var(--ink)}
-.feature .blurb-cn{max-width:680px;margin:10px auto 0;font:500 14.5px/1.75 var(--cn);color:var(--soft)}
-.feature .links{margin-top:22px}
-@media (max-width:720px){.feature{padding:44px 0 56px}.feature .frame{padding:8px}.feature .play i{width:70px;height:70px}}
-
-@media (prefers-reduced-motion:reduce){.beam,.wordmark,.feature h2{animation:none}.drape,.envelope{transition:none}}
+@media (prefers-reduced-motion:reduce){.beam,.wordmark{animation:none}.drape,.envelope{transition:none}}
 @media (max-width:720px){
   .wrap{padding:0 16px}
   .curtain{width:9vw}.beam{opacity:.35}
@@ -247,8 +227,8 @@ footer .fine-cn{margin:6px 0 0;font:400 13px var(--cn);color:var(--dim)}
   <div class="beam l"></div><div class="beam r"></div>
   <div class="rays"></div>
   <div class="marquee">
-    <p class="presents">LemoLab × Claude Opus 5.5 present</p>
-    <h1 class="wordmark"><small>Lemo</small>Opuscar</h1>
+    <p class="presents">Made with Claude Opus 5.5</p>
+    <h1 class="wordmark">Framecraft</h1>
     <p class="edition">The Nominees for Best Style · 2026</p>
     <p class="tagline">Every style is a reusable prompt, and a short film directed, drawn and scored entirely in code.</p>
     <p class="tagline-cn">每个风格是一份可复用的提示词，外加一支完全用代码导演、作画、配乐的短片。</p>
@@ -265,44 +245,19 @@ footer .fine-cn{margin:6px 0 0;font:400 13px var(--cn);color:var(--dim)}
 
 
 <nav class="tabs" id="tabs"><div class="wrap">
-  <button data-f="feature" class="feat">Feature · Opuscar 98<small>特别放映</small></button>
   <button data-f="all" class="on">All Categories<small>全部</small></button>
   {{TABS}}
 </div></nav>
-
-<section class="feature" id="opuscar98"><div class="wrap">
-  <p class="kicker">Feature Presentation<small>特别放映</small></p>
-  <h2>Opuscar 98</h2>
-  <p class="sub">98 Years of Best Picture · 1927 – 2025</p>
-  <div class="frame nominee-like" data-en="Opuscar 98" data-cn="98 年最佳影片" data-film="98 Years of Best Picture">
-    <div class="screen"><img class="still" src="{{FEATURE_POSTER}}" alt="Opuscar 98 — 98 Years of Best Picture">
-      <button class="play" type="button" data-src="{{FEATURE_SRC}}" data-poster="{{FEATURE_POSTER}}" aria-label="Play Opuscar 98"><i></i><span>{{FEATURE_DUR}}</span></button></div>
-  </div>
-  <p class="blurb">One Clawd walks through all 98 Best Picture winners, each one redrawn in a style that fits the film. Every frame, every note and every cut was written in code by Claude Opus 5.5.</p>
-  <p class="blurb-cn">一个 Clawd 走过 98 部最佳影片，每一部都换成贴合那部电影的画风。每一帧画面、每一个音符、每一刀剪辑，都是 Claude Opus 5.5 写代码做出来的。</p>
-  <nav class="links"><a class="watch" href="#opuscar98" data-feature>Watch the film</a><a href="opuscar98/">Film page</a><a href="opuscar98/#styles">The 98 styles · 风格大公开</a><a href="{{FEATURE_FULL}}" target="_blank" rel="noopener">Download · 1080p</a></nav>
-</div></section>
 
 <main><div class="wrap">
 {{SECTIONS}}
 </div></main>
 
 <footer>
-  <section class="more" aria-labelledby="more-h">
-    <h2 id="more-h">More from LemoLab<small>LemoLab 的其他项目</small></h2>
-    <div class="more-grid">
-      <a href="https://lemomo-ai.github.io/lemo-wake/" target="_blank" rel="noopener"><b>lemo-wake</b><span>One picture in, a seamless loop of about five seconds out.</span><small>一张图进去，一段约 5 秒、无缝循环的动图出来。</small></a>
-      <a href="https://lemomo-ai.github.io/lemo-mod/" target="_blank" rel="noopener"><b>lemo-mod</b><span>Re-skin Claude Code with 21 styles, in the terminal and the desktop app.</span><small>给 Claude Code 换上 21 套风格，终端和桌面 App 都能用。</small></a>
-      <a href="https://lemomo-ai.github.io/lemo-stampy/" target="_blank" rel="noopener"><b>Stampy · 小章</b><span>A tiny Mac menu bar stamp that marks your copies “For XX use only”.</span><small>Mac 菜单栏小工具，在预览里点一下，给复印件盖上「仅供××使用」。</small></a>
-    </div>
-    <p class="by">LemoLab · by Lemomo</p>
-  </section>
-  <p class="sig">LemoLab × Claude Opus 5.5</p>
+  <p class="sig">Made with Claude Opus 5.5</p>
   <p class="fine">Every frame on this page was rendered by the project's own code.</p>
   <p class="fine-cn">页面上的每一帧，都是本项目的代码自己渲染的。</p>
-  <p class="fine-cn"><a href="thanks/">★ Thank-you films · 感谢片</a></p>
   <a class="repo-link" href="{{REPO_URL}}" target="_blank" rel="noopener">github.com/{{REPO}}</a>
-  <p class="fine-cn">Official repository, by Lemomo (<a href="https://x.com/lemomo_ai" target="_blank" rel="noopener">@lemomo_ai</a>) · 官方仓库</p>
 </footer>
 
 <div class="room" id="room" role="dialog" aria-modal="true" aria-label="Screening room">
@@ -310,18 +265,16 @@ footer .fine-cn{margin:6px 0 0;font:400 13px var(--cn);color:var(--dim)}
   <button class="close" type="button">Close ✕</button>
   <div class="stage">
     <video controls playsinline></video>
-    <div class="envelope"><p>And the Opuscar goes to…</p><h4></h4><p class="f"></p></div>
+    <div class="envelope"><p>And the award goes to…</p><h4></h4><p class="f"></p></div>
   </div>
 </div>
 
 <script>
 const sections=[...document.querySelectorAll('.category')];
-const feature=document.getElementById('opuscar98');
 function show(f){
-  if(f==='feature'){ feature.scrollIntoView({behavior:'smooth'}); return; }   // the feature is always on the page; its tab just scrolls to it
   for(const s of sections) s.style.display=(f==='all'||s.id===f)?'':'none';
   document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.f===f));
-  try{localStorage.setItem('opuscar-cat',f)}catch(e){}
+  try{localStorage.setItem('framecraft-cat',f)}catch(e){}
 }
 document.getElementById('tabs').addEventListener('click',e=>{
   const b=e.target.closest('button'); if(!b)return;
@@ -329,14 +282,14 @@ document.getElementById('tabs').addEventListener('click',e=>{
   const top=document.querySelector('main').getBoundingClientRect().top+scrollY-60;
   if(scrollY>top) scrollTo({top});
 });
-let saved='all'; try{saved=localStorage.getItem('opuscar-cat')||'all'}catch(e){}
+let saved='all'; try{saved=localStorage.getItem('framecraft-cat')||'all'}catch(e){}
 show(document.querySelector(`#tabs button[data-f="${saved}"]`)?saved:'all');
 
 // GitHub star count on the header button; if the API can't be reached the button just has no number
 (function(){
   const el=document.querySelector('[data-stars]'); if(!el) return;
   const show=n=>{ el.querySelector('i').textContent=n>=1000?(n/1000).toFixed(1).replace(/\.0$/,'')+'k':String(n); el.hidden=false; };
-  const KEY='opuscar-stars';
+  const KEY='framecraft-stars';
   try{ const c=JSON.parse(sessionStorage.getItem(KEY)||'null'); if(c&&Date.now()-c.t<36e5){ show(c.n); return; } }catch(e){}
   fetch('https://api.github.com/repos/{{REPO}}').then(r=>r.ok?r.json():null).then(d=>{
     if(!d||typeof d.stargazers_count!=='number') return;
@@ -356,8 +309,6 @@ function screen(card,src,poster){
 }
 function closeRoom(){ vid.pause(); vid.removeAttribute('src'); vid.load(); room.classList.remove('on','open'); }
 document.addEventListener('click',e=>{
-  const feat=e.target.closest('.feature .frame,[data-feature]');
-  if(feat){ e.preventDefault(); const f=document.querySelector('.feature .frame'), b=f.querySelector('.play'); screen(f,b.dataset.src,b.dataset.poster); return; }
   const card=e.target.closest('.nominee'); if(!card)return;
   const btn=card.querySelector('.play'); if(!btn)return;
   if(e.target.closest('.play')||e.target.closest('[data-play]')||e.target.classList.contains('still')){

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the Claude plugin directory edition of Lemo-Opuscar from main.
+"""Build the Claude plugin directory edition of Framecraft from main.
 
     python3 tools/directory.py <version>                 build into .release/directory/
     python3 tools/directory.py <version> --into <dir>    then sync it into <dir> (a worktree of the `directory` branch);
@@ -14,9 +14,9 @@ import hashlib, json, os, re, shutil, subprocess, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, '.release', 'directory')
-LIB = 'skills/lemo-opuscar/library'          # where the bundled library sits inside the plugin
-REPO = 'https://github.com/lemomo-ai/lemo-opuscar'
-GALLERY = 'https://lemomo-ai.github.io/lemo-opuscar/'
+LIB = 'skills/framecraft/library'          # where the bundled library sits inside the plugin
+REPO = 'https://github.com/shaikhazim14103/framecraft'
+GALLERY = 'https://github.com/shaikhazim14103/framecraft'
 
 # what the library keeps (git pathspecs); core/assets/polyhaven models are only used by demo code, which isn't bundled
 KEEP = ['AGENTS.md', 'DIRECTOR.md', 'TECHNIQUE.md', 'MY-STYLES.md', 'LICENSE', 'package.json', 'package-lock.json',
@@ -28,9 +28,9 @@ DROP = ['core/assets/polyhaven/desk_lamp_arm_01/', 'core/assets/polyhaven/tea_se
         'core/assets/polyhaven/walnut_diff.jpg', 'core/assets/polyhaven/walnut_nor.jpg', 'core/assets/polyhaven/walnut_rough.jpg']
 # the pack on the "assets" release with the three walnut textures, unchanged from main (added to this edition's assets.json)
 TEXTURES = {'file': 'textures.tar', 'size': 7249920, 'sha256': 'a1cc326f704e1cb9ef87c38bc3906a934c432676bd8193a3ed0f33cfc5719ada'}
-ICON = 'opuscar-trophy.png'   # not icon.png: the portal matches a doc's word "icon" to a file called icon.png
+ICON = 'trophy.png'   # not icon.png: the portal matches a doc's word "icon" to a file called icon.png
 
-SETUP_OLD = 'plugin/skills/lemo-opuscar/scripts/setup.sh'
+SETUP_OLD = 'plugin/skills/framecraft/scripts/setup.sh'
 EDGE_CONSENT = ('it sends the narration text to Microsoft, so in this edition use it only when the user asks for it '
                 'and agrees to that')
 
@@ -64,7 +64,7 @@ EDITS = [
     ('core/README.md', '| `… setup.sh demo <slug>` | adds one style\'s demo source and poster (to read, not to render) |\n', ''),
     ('core/README.md', '| edge-tts (Microsoft), online; same outputs as `tts.py`.',
      '| edge-tts (Microsoft), online: sends the text to Microsoft, use it only with the user\'s consent; same outputs as `tts.py`.'),
-    ('core/README.md', '(default `~/lemo-opuscar`)', '(default `~/.lemo-opuscar`)'),
+    ('core/README.md', '(default `~/framecraft`)', '(default `~/.framecraft`)'),
     # the portal holds a doc that names bundled font files, as a script could run them: say which fonts, not which files
     ('core/fonts/OFL.md', 'The `f0`–`f7.woff2` files are **subsets**', 'The font files in this folder are **subsets**'),
     ('core/fonts/OFL.md', '| `f0.woff2` |', '| one file (see `fonts.css`) |'),
@@ -142,10 +142,10 @@ def build(version):
     # plugin files
     src = os.path.join(ROOT, 'tools', 'directory')
     styles = sum(1 for f in files if f.endswith('/STYLE.md'))
-    for name, rel in [('SKILL.md', 'skills/lemo-opuscar/SKILL.md'), ('README.md', 'README.md')]:
+    for name, rel in [('SKILL.md', 'skills/framecraft/SKILL.md'), ('README.md', 'README.md')]:
         write(rel, open(os.path.join(src, name), encoding='utf-8').read().replace('{STYLES}', str(styles)).replace('{VERSION}', version))
-    os.makedirs(os.path.join(OUT, 'skills/lemo-opuscar/scripts'), exist_ok=True)
-    shutil.copy2(os.path.join(src, 'setup.sh'), os.path.join(OUT, 'skills/lemo-opuscar/scripts/setup.sh'))
+    os.makedirs(os.path.join(OUT, 'skills/framecraft/scripts'), exist_ok=True)
+    shutil.copy2(os.path.join(src, 'setup.sh'), os.path.join(OUT, 'skills/framecraft/scripts/setup.sh'))
     shutil.copy2(os.path.join(src, 'SECURITY.md'), os.path.join(OUT, 'SECURITY.md'))
     shutil.copy2(os.path.join(ROOT, 'LICENSE'), os.path.join(OUT, 'LICENSE'))
     os.makedirs(os.path.join(OUT, '.claude-plugin'), exist_ok=True)
@@ -158,12 +158,12 @@ def build(version):
             p = os.path.join(d, n); h.update(os.path.relpath(p, OUT).encode()); h.update(open(p, 'rb').read())
     write(f'{LIB}/.edition', f'{version}-{h.hexdigest()[:12]}\n')
     plugin = {
-        'name': 'lemo-opuscar',
-        'displayName': 'Lemo-Opuscar',
+        'name': 'framecraft',
+        'displayName': 'Framecraft',
         'version': version,
         'description': f'{styles} film styles, each with a short film made entirely in code. Pick a style, bring your own story, '
                        'and let Claude direct the film. No video model, no stock footage.',
-        'author': {'name': 'Lemomo', 'url': 'https://github.com/lemomo-ai'},
+        'author': {'name': 'Framecraft', 'url': REPO},
         'homepage': REPO,
         'repository': REPO,
         'documentationUrl': f'{REPO}#how-to-use',                     # else the portal picks the first link in our README

@@ -1,8 +1,8 @@
 {
   "name": "framecraft",
   "owner": {
-    "name": "Framecraft (fork of lemo-opuscar by Lemomo)",
-    "url": "https://github.com/lemomo-ai/lemo-opuscar"
+    "name": "Framecraft",
+    "url": "https://github.com/shaikhazim14103/framecraft"
   },
   "metadata": {
     "description": "Framecraft skills: film styles for coding agents, with an automated quality gate before delivery."

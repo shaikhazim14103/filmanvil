@@ -15,3 +15,7 @@ objective, re-checkable criteria. See `qa/README.md`.
 
 Demo film videos, posters and other large binary assets are not vendored here;
 they are fetched from upstream's own distribution as needed, same as upstream.
+
+The clip editor (`core/edit/`, `tools/edit.mjs`), motion blur (`video.mjs --blur`) and text check
+(`core/render/textcheck.mjs`) were inspired by [HyperFrames](https://github.com/heygen-com/hyperframes)
+by HeyGen (Apache License 2.0). The code here is our own; none of theirs is included.

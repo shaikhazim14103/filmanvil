@@ -11,6 +11,7 @@ This repository is a library of film styles. Each style has a `styles/<slug>/STY
 | Building: install, pages, voice, music, mix | [`TECHNIQUE.md`](TECHNIQUE.md) |
 | Tool commands and flags | [`core/README.md`](core/README.md) |
 | Effects (VFX) or a new background on the user's own video clip or a finished film | [`core/vfx/README.md`](core/vfx/README.md) (no style or treatment needed) |
+| Editing the user's own clips into one video: cutting, transitions, captions, music, cuts on the beat | [`core/edit/README.md`](core/edit/README.md) (no style or treatment needed) |
 | The user wants to change a style and keep it as their own, or make their own style from a blank page, or names a style in `~/lemo-my-styles/` | [`MY-STYLES.md`](MY-STYLES.md) |
 | Adding a style to the library (owner only) | [`MAINTAINING.md`](MAINTAINING.md) |
 

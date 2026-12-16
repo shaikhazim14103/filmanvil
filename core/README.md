@@ -41,9 +41,10 @@ Styles with a kit so far: `dark-keynote`, `impasto`, `ink-wash`, `watercolor`. A
 | Command | What it does |
 |---|---|
 | `node core/render/still.mjs <demo> <t> [<t> …] [--range a:b:step] [--prefix t_] [--out dir]` | review stills as JPEGs (default `<demo>/stills/t_<t>.jpg`) |
-| `node core/render/video.mjs <demo> [--fps 24] [--workers 3] [--out <demo>/out/video.mp4]` | every frame to a video; up to 6 workers for a single render. Each parallel version needs its own `--out` |
+| `node core/render/video.mjs <demo> [--fps 24] [--workers 3] [--blur 8] [--shutter 180] [--out <demo>/out/video.mp4]` | every frame to a video; up to 6 workers for a single render. Each parallel version needs its own `--out`. `--blur N` adds real motion blur (N moments averaged per frame, N times as slow) |
 | `node core/render/events.mjs <demo> [--out <file>]` | export `{dur, ev}` to `<demo>/events.json` |
 | `node core/render/readcheck.mjs <demo> [--step 0.04] [--latin-cps 15] [--cjk-cps 4.5] [--pad 1.5] [--min 1.5]` | reading-time check (below) |
+| `node core/render/textcheck.mjs <demo> [--contrast 2.5] [--safe 0.03]` | finds on-screen text that overlaps or is cut off, and points out low contrast; needs `window.TEXTS` |
 | `.venv/bin/python core/render/sheet.py out.jpg img… [--cols 4] [--w 480]` | contact sheet |
 | `.venv/bin/python core/render/srt.py cues.json out.srt` | subtitles from `[{t0, t1, text}]` |
 | `sh core/render/mux.sh video.mp4 mix.wav out.mp4 [fps=24] [grain=2]` | mux and master (below) |
@@ -72,6 +73,7 @@ All four page tools take `--size WxH` (default `1920x1080`, even numbers) and `-
 | `core/three/post.js` | three.js post: physical depth of field, GTAO, bloom, colour grade, 2× supersampling |
 | `core/post/crt.js` | WebGL2 CRT / VHS pass over a 2D canvas |
 | `core/vfx/` + `tools/vfx.mjs` | effects on video clips: energy blast, lightning, portal, ground slam, disintegration, force field, teleport, super speed, hologram, magic circle, flame, shake, grades; background replace, blur and look ([guide](vfx/README.md)) |
+| `core/edit/` + `tools/edit.mjs` | cuts clips into one video: transitions, word-by-word captions, cuts on the beat, music under speech ([guide](edit/README.md)) |
 | `core/fonts/` | Fredoka, Lilita One, IM Fell English, ZCOOL KuaiLe (OFL, [`fonts/OFL.md`](fonts/OFL.md)) as subsets; ZCOOL holds only ≈ 200 characters |
 | `core/assets/polyhaven/` | CC0 HDRIs and models (`SOURCES.md`) |
 

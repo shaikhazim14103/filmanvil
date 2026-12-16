@@ -1,4 +1,6 @@
-// Render video: node core/render/video.mjs <demo> [--fps 24] [--workers 3] [--q 'k=v'] [--out <demo>/out/video.mp4] [--size 1920x1080]
+// Render video: node core/render/video.mjs <demo> [--fps 24] [--workers 3] [--q 'k=v'] [--out <demo>/out/video.mp4] [--size 1920x1080] [--blur 8] [--shutter 180]
+// --blur N: real motion blur. Each frame is the average, in linear light, of N moments spread over the time the shutter is open (--shutter, in degrees:
+// 180 = half the frame, as in film) and centred on the frame, so sound stays in step. Anything still stays sharp. N times as many screenshots, so N times as slow.
 // when several films are in production in parallel, use 3 workers (the default); a render on its own can go up to 6
 // each worker has its own browser; JPEG screenshots are piped to ffmpeg; the segments are joined losslessly at the end
 // with the environment variable RENDER_SLOTS (an integer) set, the machine runs at most that many full-film renders at once (slot.mjs); unset means no limit. Segment files go in a hidden directory next to --out, unique to each render, deleted when the render finishes (or fails, or is interrupted).
@@ -8,8 +10,10 @@ import fs from 'fs'; import path from 'path'; import { spawn, execFileSync } fro
 import { openDemo, closeServer, requireDemo, takeSize, GL_LOST_HELP, glLost } from './page.mjs';
 const args = process.argv.slice(2), { w: W, h: H } = takeSize(args), opt = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; };
 const dir = args[0]; requireDemo(dir);
-const FPS = +opt('--fps', 24), WK = +opt('--workers', 3), Q = opt('--q', '');
+const FPS = +opt('--fps', 24), WK = +opt('--workers', 3), Q = opt('--q', ''), BLUR = +opt('--blur', 1), SHUT = +opt('--shutter', 180);
 if (!(FPS > 0) || !Number.isInteger(WK) || WK < 1) { console.error('bad --fps / --workers: fps must be > 0, workers an integer ≥ 1'); process.exit(2); }
+if (!Number.isInteger(BLUR) || BLUR < 1 || BLUR > 32 || !(SHUT > 0 && SHUT <= 360)) { console.error('bad --blur / --shutter: blur is a whole number from 1 (off) to 32, shutter 1 to 360 degrees'); process.exit(2); }
+const SUB = BLUR > 1 ? ['-vf', `format=gbrp16le,lutrgb=r='65535*pow(val/65535,2.2)':g='65535*pow(val/65535,2.2)':b='65535*pow(val/65535,2.2)',tmix=frames=${BLUR},select='eq(mod(n,${BLUR}),${BLUR - 1})',setpts=N/(${FPS}*TB),lutrgb=r='65535*pow(val/65535,1/2.2)':g='65535*pow(val/65535,1/2.2)':b='65535*pow(val/65535,1/2.2)',scale=out_color_matrix=bt601:out_range=full,format=yuvj420p`, '-r', String(FPS)] : [];
 const out = path.resolve(opt('--out', path.join(dir, 'out', 'video.mp4')));
 const outDir = path.dirname(out), base = path.basename(out, path.extname(out));
 fs.mkdirSync(outDir, { recursive: true });
@@ -56,20 +60,23 @@ try { await Promise.all([...Array(WK)].map(async (_, w) => {
   const a = w * per, b = Math.min(TOTAL, a + per); if (a >= b) return;
   const { browser, page } = await openDemo(dir, { w: W, h: H, q: Q });
   // cwd set to the segment directory with relative filenames: that way ffmpeg won't read characters such as # ? in the path as protocol syntax
-  const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(FPS), '-c:v', 'mjpeg', '-i', '-',
-    '-c:v', 'libx264', '-preset', 'medium', '-crf', '14', '-pix_fmt', 'yuv420p', `seg_${w}.mp4`], { cwd: segDir, stdio: ['pipe', 'inherit', 'inherit'] });
+  const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(FPS * BLUR), '-c:v', 'mjpeg', '-i', '-', ...SUB,
+    '-c:v', 'libx264', '-preset', 'medium', '-crf', '14', '-pix_fmt', BLUR > 1 ? 'yuvj420p' : 'yuv420p', `seg_${w}.mp4`], { cwd: segDir, stdio: ['pipe', 'inherit', 'inherit'] });
   procs.add(ff); ff.on('close', () => procs.delete(ff));
   let dead = null;   // ffmpeg exited early (missing encoder, disk full…): its own error is already on stderr; here we just note it and stop feeding frames
   let done; const closed = new Promise(r => { done = r; }); ff.on('close', code => done(code));
   ff.on('error', e => { dead = e.code === 'ENOENT' ? 'ffmpeg is not installed (or not on PATH)' : e.message; done(-1); });
   ff.stdin.on('error', () => { dead ??= 'ffmpeg closed its input early'; });
   for (let f = a; f < b && !dead && !abort; f++) {
-    await page.evaluate(t => window.render(t), f / FPS);
+    for (let k = 0; k < BLUR && !dead; k++) {
+    await page.evaluate(t => window.render(t), BLUR > 1 ? Math.min(DUR, Math.max(0, (f + ((k + .5) / BLUR - .5) * SHUT / 360) / FPS)) : f / FPS);
     // default Playwright screenshot timeout (30s) is too short for a complex 3D frame under software
     // rendering (LEMO_ANGLE=swiftshader, used when the GPU is virtualized/unavailable - see glLost below)
     const buf = await page.screenshot({ type: 'jpeg', quality: 95, timeout: 120000 });
     if (dead) break;
     if (!ff.stdin.write(buf)) await Promise.race([new Promise(r => ff.stdin.once('drain', r)), closed]);
+    }
+    if (dead) break;
     if ((f - a) % 60 === 0) console.log(`w${w} ${f - a}/${b - a}  ${((Date.now() - t0) / 1000).toFixed(0)}s`);
     if ((f - a) % 60 === 59 || f === b - 1) { const lost = await glLost(page);   // see WATCH_GL_LOST in browser.mjs
       if (lost) { abort ??= `the WebGL context (${lost}) was lost during frames ${a}–${f} of worker ${w}: ${GL_LOST_HELP}`; break; } }

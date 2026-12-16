@@ -7,9 +7,9 @@
 Energy blasts, portals, force fields, new backgrounds, beat-synced edits.<br>
 Made with code, on your own computer. No AI video generator, no editing software.
 
-<img src="docs/effects.webp" width="800" alt="Five effects on one clip, with the original clip in the corner: an energy blast in front of a desert sunset, a portal behind the person, a force field, a magic circle and super speed">
+<img src="docs/effects.webp" width="800" alt="A hero and a robot villain fight on a rooftop, with the original clip in a small window: energy blast, force field, magic circle, ground slam, a jump to a lava world, lightning, and the villain turning to pieces">
 
-<sub>Every effect here was made by Framecraft. The test clip in the corner is computer-made too.</sub>
+<sub>Seven effects and a new background on one clip. The characters are original and computer-made; the small window shows the clip before Framecraft’s effects.</sub>
 
 </div>
 

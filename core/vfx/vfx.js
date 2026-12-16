@@ -304,15 +304,26 @@ const bgs = [list.background ?? []].flat(), cut = use ? await json('cut.json').c
 const off = fx.find(e => ['teleport', 'disintegrate', 'speed', 'shake'].includes(e.type) && (e.behind || (use && e.type !== 'shake')));
 if (off) throw new Error(`vfx.json: ${off.type} can't be used ${off.behind ? 'behind the person' : 'together with a background change or an effect behind the person. Do it in two rounds: render the background first, then take that film in as a new clip for ' + off.type}`);
 const mean = im => { const c = document.createElement('canvas'); c.width = c.height = 16; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0, 16, 16); const d = g.getImageData(0, 0, 16, 16).data; return [0, 1, 2].map(i => { let s = 0; for (let j = i; j < d.length; j += 4) s += Math.pow(d[j] / 255, 2.2); return s / 256 + .004; }); };
+async function personLight(times) {   // the person's average colour over a few frames, null when nobody is in them
+  const c = document.createElement('canvas'); c.width = 96; c.height = 54; const g = c.getContext('2d', { willReadFrequently: true }), px = async u => { g.drawImage(await image(u), 0, 0, 96, 54); return g.getImageData(0, 0, 96, 54).data; }, s = [0, 0, 0]; let n = 0;
+  for (const t of times) { const k = frameSrc(t).match(/(\d+)\.jpg$/)[1], m = await px(`mask/${k}.png`), f = await px(`fg/${k}.jpg`); for (let j = 0; j < m.length; j += 4) if (m[j] > 200) { n++; for (let q = 0; q < 3; q++) s[q] += Math.pow(f[j + q] / 255, 2.2); } }
+  return n > 40 ? s.map(v => v / n + .002) : null;
+}
 for (const [i, b] of bgs.entries()) {
   if (!LOOK[b.look ?? 'none']) throw new Error(`vfx.json: unknown background look "${b.look}" (known: ${Object.keys(LOOK).join(', ')})`);
   if (b.look == null && b.blur == null && b.replace == null) throw new Error('vfx.json: a background needs "replace", "blur" or "look"');
+  b.relight = clamp(b.relight === true ? .7 : b.relight === false ? 0 : b.relight ?? (b.replace ? .7 : 0), 0, 1.5); if (!Number.isFinite(b.relight)) throw new Error('vfx.json: background "relight" is a number, 0 (off) to 1.5');
+  if (b.sun && !(Array.isArray(b.sun.at) && b.sun.at.length === 2 && b.sun.at.every(Number.isFinite))) throw new Error('vfx.json: background "sun" needs "at": [across, down], where the light comes from (it may lie outside the frame, like [1.3, 0.1])');
   if (!b.replace) continue; let im, asp = 1;
   if (b.replace[0] === '#') { b.flat = im = document.createElement('canvas'); im.width = im.height = 4; const g = im.getContext('2d'); g.fillStyle = b.replace; g.fillRect(0, 0, 4, 4); }
   else { const m = await json(`bg/${i}/bg.json`); b.frames = m.frames; asp = m.w / m.h; b.src = t => `bg/${i}/${String(Math.floor(Math.max(0, t - (b.from ?? 0)) * FPS + 1e-3) % m.frames + 1).padStart(6, '0')}.jpg`; im = await image(b.src(b.from ?? 0)); }
   const q = asp / ASP, zoom = Math.max(1, b.zoom ?? 1), fx_ = (q > 1 ? 1 / q : 1) / zoom, fy = (q < 1 ? q : 1) / zoom, sh = b.shift ?? [0, 0]; b.fit = [fx_, fy, clamp(sh[0], -.5, .5) * (1 - fx_), clamp(sh[1], -.5, .5) * (1 - fy)];   // fills the frame, never stretched
   // relight the person a little: from the old surroundings' colour to the new one's (a green screen's own colour says nothing, so there only the new one counts)
-  const nw = mean(im), old = cut.how === 'green' ? [.2, .2, .2] : mean(await image(frameSrc(b.from ?? 0))), am = b.match ?? .35; b.match = nw.map((v, j) => clamp(Math.pow(v / old[j], am), .4, 1.7));
+  const nw = mean(im), old = cut.how === 'green' ? [.2, .2, .2] : mean(await image(frameSrc(b.from ?? 0))), am = b.match ?? .35 + .2 * Math.min(1, b.relight); b.match = nw.map((v, j) => clamp(Math.pow(v / old[j], am), .4 - .15 * Math.min(1, b.relight), 1.7));
+  if (b.relight) {   // how bright the person is themself against the new place: someone filmed in good light is turned down for a dark one
+    const own = await personLight([0, .25, .5, .75].map(q => (b.from ?? 0) + q * (Math.min(b.to ?? DUR, DUR) - (b.from ?? 0)))), Y = v => .25 * v[0] + .65 * v[1] + .1 * v[2];
+    if (own) { const g = clamp(Math.pow((1.05 * Y(nw) + .006) / Y(own.map((v, j) => v * b.match[j])), .75 * Math.min(1, b.relight)), .38, 1.15); b.match = b.match.map(v => v * g); }
+  }
 }
 const inside = fx.find(e => e.type === 'portal' && e.inside); let inAsp = 0;
 if (inside) { const im = await image(inside.inside); up(tIn, im); inAsp = im.width / im.height; }
@@ -363,6 +374,7 @@ async function backdrop(t, n, b, k, S) {
   gl.uniform4f(P.u('uShd'), b?.ground ?? 0, b?.ground ? (b.shadow ?? .55) * k : 0, b?.lean ?? .5, .22); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tB); gl.generateMipmap(gl.TEXTURE_2D);
   await collect(t, S, fx.filter(e => e.behind)); draw(t, S, tB, 1, tP, f1);
   P = pPer; pass(P, f1); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); bind(P, 'uFg', tFg, 0); bind(P, 'uMk', tMk, 1); bind(P, 'uBk', tB, 2); gl.uniform1f(P.u('uAsp'), ASP); gl.uniform1f(P.u('uWrap'), b?.replace ? .3 * k : 0);
+  gl.uniform1f(P.u('uRl'), (b?.relight ?? 0) * k); gl.uniform4f(P.u('uSun'), ...(b?.sun?.at ?? [0, 0]), (b?.sun ? b.sun.strength ?? 1 : 0) * k, 0); gl.uniform3f(P.u('uSunC'), ...rgb(b?.sun?.color ?? '#ffd9a8'));
   const pr = (b?.person ?? (['night', 'dark'].includes(b?.look) ? .5 : 0)) * k; gl.uniform3f(P.u('uMt'), ...[0, 1, 2].map(i => lerp(1, b?.match?.[i] ?? 1, k) * lerp(1, L[0][i], pr)));
   gl.uniform1i(P.u('nL'), S.l.length); arr(P, 'uL', S.l.map(a => a.slice(0, 4)), 'uniform4fv'); arr(P, 'uLc', S.l.map(a => a[4]), 'uniform3fv'); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.disable(gl.BLEND);
 }

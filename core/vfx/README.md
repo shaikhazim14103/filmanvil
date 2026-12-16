@@ -66,7 +66,9 @@ Then in `vfx.json`:
 | `blur` | 0 to 1 |
 | `look` | background only: `dark`, `night`, `bw`, `cold`, `warm`, `bright` |
 | `ground` | the height of the person's feet: lays their shadow on the new ground. `shadow` strength (0.55), `lean` to the side (0.5) |
-| `match` | how far the person's colours move towards the new background (0.35) |
+| `relight` | lights the person with the new place: each side of the body takes the brightness and colour of the part of the background it faces, and the whole person gets darker in a dark place. On by itself with `replace` (0.7); 0 = off, up to 1.5. For `look` or `blur` it is off unless you set it |
+| `sun` | one more light that isn't in the picture: `{ "at": [1.3, 0.1], "color": "#ffb060", "strength": 1 }`. `at` is where it comes from and may lie outside the frame |
+| `match` | how far the person's colours as a whole move towards the new background (0.35; 0.49 with the usual `relight`) |
 | `person` | how much of `look` the person takes too (0.5 for `night` and `dark`, else 0) |
 | `zoom`, `shift` | crop of the new picture: 1 = fills the frame, [-0.5…0.5, -0.5…0.5] |
 | `start` | where a background video begins, seconds |
@@ -76,7 +78,7 @@ Then in `vfx.json`:
 
 `"behind": true` on an effect puts it behind the person (not for `teleport`, `disintegrate`, `speed`, `shake`). Those three also can't share a clip with a background change: render the background first, then take that film in as a new clip.
 
-The new background doesn't follow a moving camera, so use a tripod. Pick one whose light comes from the same side as on the person.
+The new background doesn't follow a moving camera, so use a tripod. Pick one whose light comes from the same side as on the person: `relight` adds the new light, but it can't take away hard shadows already on a face. It guesses the body's shape from the outline, so it works best with soft, even light in the clip.
 
 ## Filming for it
 

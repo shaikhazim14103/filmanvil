@@ -113,8 +113,22 @@ void main(){ vec2 v = vec2(uv.x, 1. - uv.y); vec3 c = fill(v).rgb;
   oC = vec4(c, 1.); oE = vec4(0., 0., 0., 1.); }`;
 // The person, laid over the background and the effects behind them; lit by both
 export const PERSON = `#version 300 es
-precision highp float; in vec2 uv; layout(location=0) out vec4 oC; layout(location=1) out vec4 oE; uniform sampler2D uFg, uMk, uBk; uniform vec3 uMt; uniform float uAsp, uWrap; uniform int nL; uniform vec4 uL[12]; uniform vec3 uLc[12];
-void main(){ float a = texture(uMk, uv).r; vec3 c = pow(texture(uFg, uv).rgb, vec3(2.2)) * uMt; vec2 p = vec2(uv.x * uAsp, uv.y); float rim = 1. - smoothstep(.35, 1., textureLod(uMk, uv, 3.5).r); vec3 lit = vec3(0.);
+precision highp float; in vec2 uv; layout(location=0) out vec4 oC; layout(location=1) out vec4 oE; uniform sampler2D uFg, uMk, uBk; uniform vec3 uMt; uniform float uAsp, uWrap; uniform int nL; uniform vec4 uL[12]; uniform vec3 uLc[12]; uniform float uRl; uniform vec4 uSun; uniform vec3 uSunC;
+float lum(vec2 v){ return sqrt(dot(textureLod(uFg, v, 0.).rgb, vec3(.3,.59,.11))); }
+// The person's shape is guessed from their outline (round at the edges, flat in the middle) and from light and dark in the picture (folds, faces).
+// Each point then takes its light from the part of the new background it faces, compared with the background's own average.
+vec3 relight(vec3 c, float rim){ vec2 S = vec2(textureSize(uMk, 0)), g = vec2(0.), A = vec2(uAsp, 1.); float R[3] = float[3](.014, .04, .095), w[3] = float[3](.25, .35, .4);
+  for (int j = 0; j < 3; j++) for (int i = 0; i < 14; i++) { float an = (float(i) + float(j) * .33) * .448799; vec2 d = vec2(cos(an), sin(an)); g += d * textureLod(uMk, uv + d * R[j] / A, log2(max(1., R[j] * S.y * .5))).r * w[j]; }
+  vec2 n = -g * .2244, e = vec2(.005, 0.); vec2 f = vec2(lum(uv + e.xy / A) - lum(uv - e.xy / A), lum(uv + e.yx) - lum(uv - e.yx)); n -= clamp(f * .9, -.3, .3); n /= max(1., length(n) * 1.05);
+  vec2 B = vec2(textureSize(uBk, 0)), q = vec2(uv.x, 1. - uv.y), o = vec2(n.x, -n.y) / A; vec3 E = vec3(0.); float l = log2(B.y * .14);
+  for (int i = 0; i < 9; i++) { vec2 k = vec2(i % 3 - 1, i / 3 - 1) * .07 / A; E += textureLod(uBk, q + o * .2 + k, l).rgb * .5 + textureLod(uBk, q + o * .5 + k * 1.6, l + .7).rgb * .5; } E /= 9.;
+  vec3 M = textureLod(uBk, vec2(.5), 12.).rgb, Y = vec3(.25,.65,.1); float t = smoothstep(.1, .75, length(n)); E = mix(mix(M, E, .4) * .85, E, t);      // what faces the camera gets the place's general light
+  float y = dot(E, Y) + .004, v = clamp(pow(y / (dot(M, Y) + .004), 1.15), .35, 2.6); vec3 r = v * mix(vec3(1.), clamp((E + .004) / y, .0, 3.), .25 + .3 * t);            // brightness and tint apart: tint is the light's own colour
+  c *= mix(vec3(1.), r, uRl);
+  c += E * rim * smoothstep(.25, .9, length(n)) * uRl * .6;
+  if (uSun.z > 0.) { vec2 d = uSun.xy * A - uv * A; float L = max(0., dot(n, d / max(length(d), 1e-4)) + .25 * sqrt(max(0., 1. - dot(n, n)))); c = c * (1. - .35 * min(uSun.z, 1.)) + (c * 2.2 + .12 * rim * L) * uSunC * L * uSun.z; }
+  return c; }
+void main(){ float a = texture(uMk, uv).r; vec3 c = pow(texture(uFg, uv).rgb, vec3(2.2)) * uMt; vec2 p = vec2(uv.x * uAsp, uv.y); float rim = 1. - smoothstep(.35, 1., textureLod(uMk, uv, 3.5).r); vec3 lit = vec3(0.); if (uRl > 0. || uSun.z > 0.) c = relight(c, rim);
   for (int i = 0; i < nL; i++) { float d = length(p - uL[i].xy) / uL[i].z; lit += uLc[i] * uL[i].w / (1. + d*d*4.) * exp(-d*.9); }                                    // light from behind catches the outline most
   c += (c + .01) * lit * (.22 + 1.1 * rim); c += textureLod(uBk, vec2(uv.x, 1. - uv.y), 5.).rgb * rim * uWrap;
   oC = vec4(c * a, a); oE = vec4(0., 0., 0., a); }`;

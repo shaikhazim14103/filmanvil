@@ -180,11 +180,11 @@ const FX = {
     const T1 = .2 + gap, v = e.dur == null ? -9 : u - e.dur; if (v > T1 + 2.2) return;
     const a = v < T1 ? leave(u) : come(v - T1), z = v < 0 ? come(u - T1) : leave(v); S.tp = { e, a, z, box: [b[0] * ASP, b[1], b[2] * ASP, b[3]], to: [B[0] - A[0], B[1] - A[1], sc, v < T1 + .42 ? 1 : 0] };
     for (const [w, P, s, out, sd] of [[u, A, 1, 1, 0], [u - T1, B, sc, 0, 200], [v, B, sc, 1, 400], [v - T1, A, 1, 0, 600]]) { if (w < 0 || w > 2.2) continue; const h = hh * s, m = [P[0], P[1] - h], R = e.rnd, f = Math.exp(-Math.pow((w - (out ? .16 : .03)) * 9, 2));
-      S.o.push([m[0], m[1], h * .5, f * k, c]); light(S, m, .6, 2.6 * f * k, c); S.flash += .09 * f * k; shake(S, .007 * f * k);
+      S.o.push([m[0], m[1], Math.min(.13, h * .5), f * k, c]); light(S, m, .6, 2.6 * f * k, c); S.flash += .09 * f * k; shake(S, .007 * f * k);
       if (w > .1 && w < .6) S.w.push([m[0], m[1], .02 + .5 * eo((w - .1) / .5), .014 * (1 - (w - .1) / .5), 1, .04]);
       for (let i = 0; i < 26; i++) { const x = m[0] + (R(i + sd) - .5) * h * .55, l = h * (.5 + R(i + sd + 50)) * Math.max(0, 1 - w * 2.6), y = m[1] + (R(i + sd + 80) - .5) * h * 1.3 - w * h * 1.5; part(S, x, y, l, .0022, 1.5708, c, f * 2 + 2.5 * Math.max(0, .35 - w), 0); }
       for (let i = 0; i < 70; i++) { const life = .4 + R(i + sd + 110) * .9, q = w - .08; if (q < 0 || q > life) continue; const th = R(i + sd + 190) * 6.283, r = h * (.2 + R(i + sd + 270) * 1.1) * (1 - Math.exp(-q * 4)); part(S, m[0] + Math.cos(th) * r * .8, m[1] + Math.sin(th) * r * 1.1 - q * q * .05, .0045, .0024, th, c, (1 - q / life) * 5, 0); }
-      for (let i = 0; i < 34; i++) { const life = .8 + R(i + sd + 300) * 1.2, q = w - .06; if (q < 0 || q > life) continue; const g = q / life, th = R(i + sd + 340) * 6.283, r = h * .55 * (1 - Math.exp(-q * 3)) * R(i + sd + 380), z2 = h * (.2 + .42 * Math.sqrt(g)); part(S, m[0] + Math.cos(th) * r, m[1] + (R(i + sd + 420) - .5) * h * 1.5 - .04 * g, z2, z2, th + g, e.smokeRgb, .5 * seg(q, 0, .06) * (1 - g) ** 1.6, 1, R(i + sd + 460)); } }
+      for (let i = 0; i < 34; i++) { const life = .8 + R(i + sd + 300) * 1.2, q = w - .06; if (q < 0 || q > life) continue; const g = q / life, th = R(i + sd + 340) * 6.283, r = h * .55 * (1 - Math.exp(-q * 3)) * R(i + sd + 380), z2 = h * (.2 + .42 * Math.sqrt(g)); part(S, m[0] + Math.cos(th) * r, m[1] + (R(i + sd + 420) - .5) * h * 1.5 - .04 * g, z2, z2, th + g, e.smokeRgb, .5 * Math.min(1, k) * seg(q, 0, .06) * (1 - g) ** 1.6, 1, R(i + sd + 460)); } }
   },
 
   // Super speed. The person runs through the picture; plate = the same view without them. trail (seconds of afterimages), dur
@@ -331,7 +331,7 @@ async function collect(t, S, list) {   // run the effects of one layer, filling 
 }
 function draw(t, S, from, pre, em, target) {   // one layer of effects over "from", into "target"
   up(tLay, lay); up(tDark, dark); gl.viewport(0, 0, W, H); gl.bindFramebuffer(gl.FRAMEBUFFER, target); gl.disable(gl.BLEND); gl.bindVertexArray(vaoQ);
-  let P = pBase; gl.useProgram(P.p); [['uF', from], ['uEm', em], ['uPlate', tPlate], ['uRel', tRel], ['uIn', tIn], ['uDark', tDark], ...tEch.map((x, i) => ['uE' + i, x])].forEach(([n, x], i) => bind(P, n, x, i));
+  let P = pBase; gl.useProgram(P.p); [['uF', from], ['uEm', em], ['uMk', tMk], ['uPlate', tPlate], ['uRel', tRel], ['uIn', tIn], ['uDark', tDark], ...tEch.map((x, i) => ['uE' + i, x])].forEach(([n, x], i) => bind(P, n, x, i));
   gl.uniform1f(P.u('uAsp'), ASP); gl.uniform1f(P.u('uT'), t); gl.uniform1f(P.u('uInAsp'), inAsp); gl.uniform1i(P.u('uPre'), pre);
   S.w = S.w.slice(0, 6); S.port = S.port.slice(0, 2); S.b = S.b.slice(0, 3); S.o = S.o.slice(0, 6);
   gl.uniform1i(P.u('nW'), S.w.length); arr(P, 'uW', S.w.map(a => a.slice(0, 4)), 'uniform4fv'); arr(P, 'uWs', S.w.map(a => a.slice(4)), 'uniform2fv');
@@ -339,7 +339,7 @@ function draw(t, S, from, pre, em, target) {   // one layer of effects over "fro
   gl.uniform1i(P.u('nL'), S.l.length); arr(P, 'uL', S.l.map(a => a.slice(0, 4)), 'uniform4fv'); arr(P, 'uLc', S.l.map(a => a[4]), 'uniform3fv');
   gl.uniform1i(P.u('nF'), S.f.length); arr(P, 'uFd', S.f.map(a => a.slice(0, 4)), 'uniform4fv'); arr(P, 'uFc', S.f.map(a => [...a[4], a[5]]), 'uniform4fv'); gl.uniform1i(P.u('nH'), S.h.length); arr(P, 'uH', S.h, 'uniform4fv');
   gl.uniform1f(P.u('uTh'), (S.tp?.e ?? S.ec?.e)?.threshold ?? .13); gl.uniform1i(P.u('nT'), S.tp ? 1 : 0); gl.uniform1i(P.u('nE'), S.ec ? 5 : 0);
-  if (S.tp) { gl.uniform4f(P.u('uTb'), ...S.tp.box); gl.uniform4f(P.u('uTo'), ...S.tp.to); gl.uniform4f(P.u('uTa'), ...S.tp.a.slice(0, 3), TP.mid); gl.uniform4f(P.u('uTz'), ...S.tp.z); gl.uniform3f(P.u('uTc'), ...TP.rgb); }
+  gl.uniform1i(P.u('uMask'), TP?.cut ? 1 : 0); if (S.tp) { gl.uniform4f(P.u('uTb'), ...S.tp.box); gl.uniform4f(P.u('uTo'), ...S.tp.to); gl.uniform4f(P.u('uTa'), ...S.tp.a.slice(0, 3), TP.mid); gl.uniform4f(P.u('uTz'), ...S.tp.z); gl.uniform3f(P.u('uTc'), ...TP.rgb); }
   if (S.ec) gl.uniform4f(P.u('uEc'), ...S.ec.e.rgb, S.ec.k);
   gl.uniform1i(P.u('nD'), S.dis ? 1 : 0); if (S.dis) { gl.uniform4f(P.u('uBox'), ...S.dis.box); gl.uniform4f(P.u('uDis'), S.dis.prog, D.threshold ?? .13, 2.6 * (D.strength ?? 1), 0); gl.uniform3f(P.u('uDc'), ...D.rgb); }
   gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
@@ -372,6 +372,7 @@ async function render(t) {
   const S = newS(), B = newS(), b = raw ? null : bgs.find(b => t >= (b.from ?? 0) && t < (b.to ?? 1e9)), fd = b?.fade ?? .4;
   const k = b ? Math.min(b.from == null || !fd ? 1 : ss(seg(t, b.from, b.from + fd)), b.to == null || !fd ? 1 : 1 - ss(seg(t, b.to - fd, b.to))) : 0;
   const layered = !raw && (k > 0 || fx.some(e => e.behind && t > e.t - 1 && t < e.t + (e.dur ?? 4) + 3)); if (layered) await backdrop(t, num, b, k, B);
+  if (!raw && TP?.cut) { up(tMk, await image(`mask/${String(num).padStart(6, '0')}.png`)); gl.generateMipmap(gl.TEXTURE_2D); }
   await collect(t, S, raw ? [] : fx.filter(e => !e.behind)); draw(t, S, layered ? tS1 : tF, layered ? 2 : 0, layered ? tE1 : tP, fS); S.shake += B.shake; S.flash += B.flash;
  gl.bindVertexArray(vaoQ); gl.useProgram(pBlur.p); let from = tE, fw = W, fh = H;
   for (const v of LV) { gl.viewport(0, 0, v.w, v.h); gl.bindFramebuffer(gl.FRAMEBUFFER, v.fa); bind(pBlur, 'uX', from, 0); gl.uniform2f(pBlur.u('uD'), 1.5 / fw, 0); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);

@@ -34,7 +34,7 @@ Positions are fractions of the frame, `[across, down]`. To follow something that
 | `slam`: shockwave, cracks, dust | `t`, `at` (the point on the ground) | `size` (1), `dur` cracks stay (3), `flat` how flat the ground looks (0.26), `dust` colour |
 | `disintegrate`: turns to drifting pieces | `t`, `box` [left, top, right, bottom], `plate` | `dur` (2.5), `wind` ([0.35, -0.22]), `grain` piece size (1), `threshold` (0.13) |
 | `forcefield`: see-through energy shield | `t`, `at` | `size` radius (0.3), `dur` (4), `ground` height where it meets the floor (makes it a dome), `hits` [[time, x, y], …] on its surface |
-| `teleport`: gone here, appears there | `t`, `box`, `to` (where the feet land), `plate` | `gap` seconds away (0.25), `scale` size there (1), `dur` then they jump back (they stay), `smoke` colour |
+| `teleport`: gone here, appears there | `t`, `box`, `to` (where the feet land), `plate` | `gap` seconds away (0.25), `scale` size there (1), `dur` then they jump back (they stay), `smoke` colour, `cut: true` uses the outline from the `cut` step (better for dark clothes) |
 | `speed`: afterimages and lightning behind a runner | `t`, `plate` | `dur` (2), `trail` seconds (0.4) |
 | `hologram`: floating screen | `t`, `at` | `size` height (0.3), `dur` (4), `title`, `lines` (up to 4), `tilt` −1…1 (0.25) |
 | `magic`: magic circle | `t`, `at` | `size` radius (0.25), `flat` 1 facing the camera, 0.26 on the ground (1), `dur` (3) |
@@ -50,7 +50,7 @@ First cut the person out, and check the edges in `cut.jpg` (the person over mage
 
 | `--how` | Needs | Good to know |
 |---|---|---|
-| `ai` (default) | any clip of a person; once: `sh tools/fetch.sh cutout` (15 MB model, GPL-3.0, kept out of git) | runs on the processor; hair, fingers and fast movement are the weak spots; people only |
+| `ai` (default) | any clip of a person; once: `sh tools/fetch.sh cutout` (15 MB model, GPL-3.0, kept out of git) | two careful sweeps, about 0.7 s a frame on a 6-core PC (`--fast`: 0.2 s, rougher). Parts missing: lower `--high` (0.6). Haze left around the person: raise `--low` (0.14). Hair, fingers and fast movement are the weak spots; people only. Keep the clip's real size in mind: enlarging a small clip 2× before `new` gives sharper effects |
 | `green` | an evenly lit green or blue screen | the sharpest edges; `--key "#rrggbb"` when the colour isn't found; nothing green (or blue) on the person |
 | `empty` | a tripod and `--plate` (a time in the clip without the person, or a picture) | some of the person's old shadow can stay |
 

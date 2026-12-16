@@ -1,7 +1,8 @@
-"""Cut the person out of every frame: python core/vfx/cut.py <project> [--how ai|green|empty] [--key "#00b140"] [--plate seconds|picture]
+"""Cut the person out of every frame: python core/vfx/cut.py <project> [--how ai|green|empty] [--key "#00b140"] [--plate seconds|picture] [--fast] [--low .14] [--high .6]
 Writes <project>/mask/ (white = person), <project>/fg/ (the person with the old background's colour taken off the edges),
 cut.json, and cut.jpg: the person over magenta at six times, to check the edges.
 ai     Robust Video Matting on the CPU (model: sh tools/fetch.sh cutout). Works on any clip of a person.
+       Runs the clip twice at fine detail; --fast runs it once, coarser. Parts missing: lower --high. Haze around the person: raise --low.
 green  green or blue screen. The colour is read from the edges of the first frame unless --key gives it.
 empty  compares with the same view without the person (--plate: a time in the clip, or a picture). Needs a tripod."""
 import argparse, json, os, shutil, sys, time
@@ -9,7 +10,7 @@ from concurrent.futures import ThreadPoolExecutor
 import numpy as np
 from PIL import Image
 from scipy import ndimage as nd
-ap = argparse.ArgumentParser(); ap.add_argument('project'); ap.add_argument('--how', default='ai', choices=['ai', 'green', 'empty']); ap.add_argument('--key'); ap.add_argument('--plate')
+ap = argparse.ArgumentParser(); ap.add_argument('project'); ap.add_argument('--how', default='ai', choices=['ai', 'green', 'empty']); ap.add_argument('--key'); ap.add_argument('--plate'); ap.add_argument('--fast', action='store_true'); ap.add_argument('--low', type=float, default=.14); ap.add_argument('--high', type=float, default=.6)
 a = ap.parse_args(); P = a.project; J = lambda *n: os.path.join(P, *n); clip = json.load(open(J('clip.json'))); N, W, H = clip['frames'], clip['w'], clip['h']
 fr = lambda i: J('frames', f'{i:06d}.jpg'); rd = lambda p: np.asarray(Image.open(p).convert('RGB'), np.float32) / 255
 ss = lambda x, lo, hi: (lambda v: v * v * (3 - 2 * v))(np.clip((x - lo) / (hi - lo), 0, 1)); cover = np.zeros(N + 1)
@@ -54,11 +55,21 @@ def ai():
     m = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'models', 'rvm_mobilenetv3_fp32.onnx')
     if not os.path.exists(m): sys.exit('ai: the cut-out model is not installed (15 MB, free, GPL-3.0). Get it with: sh tools/fetch.sh cutout')
     import onnxruntime as ort
-    s = ort.InferenceSession(m, providers=['CPUExecutionProvider']); r = [np.zeros((1, 1, 1, 1), np.float32)] * 4; ratio = np.array([min(1, 512 / max(W, H))], np.float32); t0 = time.time()
-    for i in [1] * 6 + list(range(1, N + 1)):                                     # the model remembers earlier frames: let it settle on the first one
-        x = rd(fr(i)); f, al, *r = s.run(None, {'src': x.transpose(2, 0, 1)[None], 'r1i': r[0], 'r2i': r[1], 'r3i': r[2], 'r4i': r[3], 'downsample_ratio': ratio}); al = al[0, 0]
-        save(i, al, np.where((al > .02)[..., None], f[0].transpose(1, 2, 0), x))
-        if i % 100 == 0: print(f'{i}/{N}  {time.time() - t0:.0f}s', flush=True)
+    s = ort.InferenceSession(m, providers=['CPUExecutionProvider']); t0 = time.time()
+    ratio = np.array([min(1, (512 if a.fast else 850) / max(W, H))], np.float32)
+    def sweep(order, use, k0):                                                     # the model remembers earlier frames: let it settle on the first one
+        r = [np.zeros((1, 1, 1, 1), np.float32)] * 4
+        for k, i in enumerate([order[0]] * 6 + order):
+            x = rd(fr(i)); f, al, *r = s.run(None, {'src': x.transpose(2, 0, 1)[None], 'r1i': r[0], 'r2i': r[1], 'r3i': r[2], 'r4i': r[3], 'downsample_ratio': ratio}); use(i, x, f[0].transpose(1, 2, 0), al[0, 0])
+            if k % 100 == 99: print(f'{k0 + k}/{N * (1 if a.fast else 2)}  {time.time() - t0:.0f}s', flush=True)
+    F = list(range(1, N + 1))
+    if a.fast: sweep(F, lambda i, x, f, al: save(i, al, np.where((al > .02)[..., None], f, x)), 0); return None, {}
+    # twice, forwards and backwards: what one sweep misses (dark hair on a dark wall) the other often has. Then half-seen parts are made solid and haze is dropped
+    tmp = J('mask', 'back'); os.makedirs(tmp); sweep(F[::-1], lambda i, x, f, al: np.save(os.path.join(tmp, str(i)), (al * 255).astype(np.uint8)), 0)
+    def both(i, x, f, al):
+        b = np.load(os.path.join(tmp, f'{i}.npy')).astype(np.float32) / 255; al = ss(.5 * np.maximum(al, b) + .25 * (al + b), a.low, a.high); e = al[..., None]
+        save(i, al, np.where(e > .97, x, np.where(e > .02, f, x)))
+    sweep(F, both, N); shutil.rmtree(tmp)
     return None, {}
 
 

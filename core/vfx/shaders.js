@@ -19,7 +19,7 @@ uniform int nP; uniform vec4 uP[2]; uniform vec4 uPc[2];
 uniform int nD; uniform vec4 uBox; uniform vec4 uDis; uniform vec3 uDc;
 uniform int nL; uniform vec4 uL[12]; uniform vec3 uLc[12];
 uniform int nF; uniform vec4 uFd[2]; uniform vec4 uFc[2]; uniform int nH; uniform vec4 uH[8];             // force fields (x, y, radius, opening; colour, ground) and hits on them (x, y, age, field)
-uniform int nT; uniform vec4 uTb, uTo, uTa, uTz; uniform vec3 uTc;                                          // teleport: box; offset, scale, gone; the two copies (squeeze, white, alpha)
+uniform sampler2D uMk; uniform int uMask; uniform int nT; uniform vec4 uTb, uTo, uTa, uTz; uniform vec3 uTc;                                          // teleport: box; offset, scale, gone; the two copies (squeeze, white, alpha)
 uniform int nE; uniform sampler2D uE0, uE1, uE2, uE3, uE4; uniform vec4 uEc; uniform float uTh;              // speed: past frames
 ${NOISE}
 vec3 lin(vec3 c){ return pow(c, vec3(2.2)); }
@@ -34,7 +34,7 @@ float subj(vec3 f, vec3 pl){ return smoothstep(uTh, uTh + .1, length(f - pl)); }
 void copy(inout vec3 c, inout vec3 em, vec2 p, vec2 off, float sc, vec4 k){                                // the person, cut out by comparing with the empty plate, drawn somewhere else
   if (k.z <= 0.) return; vec2 A = vec2(uTa.w, uTb.w), s = A + (p - A - off) / (sc * vec2(k.x, 1. + (1. - k.x) * .35));
   vec2 b = (s - uTb.xy) / (uTb.zw - uTb.xy); if (b.x < 0. || b.x > 1. || b.y < 0. || b.y > 1.) return;
-  vec3 f = texture(uF, toUv(s)).rgb; float m = subj(f, texture(uPlate, toUv(s)).rgb) * k.z * smoothstep(0., .03, min(min(b.x, 1.-b.x), min(b.y, 1.-b.y)));
+  vec3 f = texture(uF, toUv(s)).rgb; float m = (uMask > 0 ? texture(uMk, toUv(s)).r : subj(f, texture(uPlate, toUv(s)).rgb)) * k.z * smoothstep(0., .03, min(min(b.x, 1.-b.x), min(b.y, 1.-b.y)));
   k.y *= 1. - smoothstep(.2, .3, abs(s.x - uTa.w) / (uTb.w - uTb.y)) * smoothstep(.6, .75, b.y);                // the shadow on the ground doesn't light up
   c = mix(c, mix(lin(f), uTc * .6, k.y), m); em += (uTc * 1.6 + .5) * k.y * m; }
 vec3 echo(sampler2D s, vec2 p, float a){ vec3 f = texture(s, toUv(p)).rgb; return uEc.rgb * (.12 + 1.5 * dot(lin(f), vec3(.3,.5,.2))) * subj(f, texture(uPlate, toUv(p)).rgb) * a; }

@@ -1,6 +1,6 @@
 # Notice
 
-This is the one place, with `LICENSE`, where the original project is credited. Both licences below require it.
+The full credits for the original project. Both licences below require them.
 
 - **Code and docs.** Framecraft is based on [lemo-opuscar](https://github.com/lemomo-ai/lemo-opuscar),
   Copyright (c) 2026 LemoLab, used and modified under the MIT License (see `LICENSE`).

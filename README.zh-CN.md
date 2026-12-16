@@ -2,71 +2,140 @@
 
 # Framecraft
 
-**一套用代码做片的风格工具箱，交付前还会自动过一道质量关。**<br>
-选一个风格，或者从头做一个，
-带上你的故事，让编程 agent 来当导演、来动手做，*还按明确的标准自己检查自己的活*，
-而不是随便看一遍就算完。
+**给你自己拍的视频加上电影特效。想要什么，直接告诉 AI agent。**
+
+能量波、传送门、防护罩、换背景、卡点剪辑。<br>
+全部用代码实现，在你自己的电脑上运行。不用 AI 视频生成，也不用剪辑软件。
+
+<img src="docs/effects.webp" width="800" alt="同一段视频的五种特效，角落里是原片：沙漠日落前的能量波、人物身后的传送门、防护罩、魔法阵、超级速度">
+
+<sub>画面里的特效都是 Framecraft 做的。角落里的测试原片也是电脑生成的。</sub>
 
 </div>
 
-## 质量关
+[English](README.md)
 
-片子交付前，`node qa/scripts/gate.mjs <project>` 会跑一遍
+## 说一句，就能做
 
-- 机械检查（阅读时长、黑场、响度），加上
-- 一个**配音/音乐频谱遮蔽检查**（抓出那种电平表看着没问题、但音乐在同一个频段里还是和人声打架的混音），
-- 还有一份逐项打分的**画面评分表**（`qa/VISUAL_RUBRIC.md`，从 `DIRECTOR.md` §8-§10 整理而来），
-  对着自动生成的截图网格一条条打分——不再是"看一遍、凭感觉判断"。
+> 这是 `fight.mp4`。第 2 秒从我手里发出一道蓝色能量波，打到墙上，镜头跟着震一下。
 
-`qa/FLAGSHIP_STYLES.md` 列出了目前已经实际跑过这套检查的风格；库里其余的风格照样能用，
-只是还没拿新的检查关跑过。
+> 把 `dance.mp4` 里的我放到日落时的沙漠，再在我身后打开一个传送门。
 
-![全部风格](docs/cover.jpg)
+> 把这五段视频按 `song.mp3` 的节拍剪到一起，配上逐词弹出的大字幕。
 
-每一支片子都是 AI agent 写代码导演、作画、配乐、混音的：
+agent 会在画面里找准位置，先给你看静帧，再渲染成片，音效也一起配好。你的原视频只会被读取，不会被改动。
 
-- 🎨 **画面**：Canvas 和 WebGL 页面逐帧渲染
-- 🎵 **音乐**：用免费采样库写的原创配乐
-- 🎙️ **配音**：TTS 语音合成
+## 特效
 
-不用视频生成，也不用素材库画面。
+| 特效 | 画面效果 |
+|---|---|
+| **能量波** | 能量在手中聚集，然后射出光束击中目标 |
+| **闪电** | 一道闪电从天而降，电弧在身上游走 |
+| **传送门** | 一圈光环，通向另一个地方 |
+| **重击地面** | 冲击波、裂缝和扬尘 |
+| **防护罩** | 能量护盾，被击中的地方会亮起来 |
+| **瞬间移动** | 在这里消失，转眼出现在那里 |
+| **超级速度** | 奔跑的人身后拖着残影和闪电 |
+| **化为碎片** | 人变成碎片随风飘散 |
+| **全息屏** | 悬浮的屏幕，文字由你定 |
+| **魔法阵** | 正对镜头，或者平铺在地面 |
+| **火焰** | 手上或地上的火 |
+| **镜头震动** | 单独使用，或配合任何一次撞击 |
+
+**背景和光线**
+
+- 把人从视频里抠出来，有没有绿幕都行。
+- 身后的地方可以换成图片、视频或纯色，也可以只做虚化或变成夜晚。
+- 人物会带上新环境的光线和颜色，还能在新的地面上投下影子。
+- 多数特效可以放到人物*身后*。
+
+全部设置见[特效指南](core/vfx/README.md)（英文）。
+
+## 剪辑工具
+
+把视频、照片和做好的特效剪成一支片子：
+
+- **16 种转场**，从简单的叠化到甩镜、故障和燃烧
+- **7 种字幕样式**，逐词显示，和说话对齐
+- **按音乐节拍剪切**，有人说话时音乐自动变小
+- 竖屏、方形、横屏都可以
+
+全部设置见[剪辑指南](core/edit/README.md)（英文）。
 
 ## 怎么用
+
+需要 Node 20+、ffmpeg 7+、Python 3.11+（或 [uv](https://docs.astral.sh/uv/)），以及一个编程 agent。下面以 [Claude Code](https://claude.com/claude-code) 为例。Ubuntu 24.04 自带的 ffmpeg 是 6.1，版本太旧，请换成[静态版](https://johnvansickle.com/ffmpeg/)。
 
 ### 方式一：clone 这个仓库
 
 ```sh
-git clone <你这个分支的地址> framecraft
+git clone https://github.com/shaikhazim14103/framecraft.git framecraft
 cd framecraft
 claude
 ```
 
-片子做到仓库里的 `films/<名字>/`（clone 模式——见 `AGENTS.md`）。
+然后说出你想要的效果，并给出视频的路径，其余的由 agent 安装。做出来的东西都在 `films/<名字>/` 里。
 
 ### 方式二：装成 skill
 
-把这个分支推到你自己的 GitHub 仓库后，把
-[`plugin/skills/framecraft/scripts/setup.sh`](plugin/skills/framecraft/scripts/setup.sh) 里的
-`FRAMECRAFT_REPO` 改成指向它，然后：
-
 ```sh
-claude plugin marketplace add <你的组织>/framecraft
+claude plugin marketplace add shaikhazim14103/framecraft
 claude plugin install framecraft@framecraft
 ```
 
 - 第一次使用时，它会把指南、工具和风格提示词下载到 `~/framecraft`，所有片子共用这一份。
-- 每支片子的工程，从源码到成片，都放在你发起时所在的文件夹里。
+- 每个工程都放在你发起时所在的文件夹里。
 - 其他 agent 可以把 [`plugin/skills/framecraft/`](plugin/skills/framecraft/) 复制到它们的 skills 目录。
 
-### 然后直接说
+指南是英文写给 agent 看的，你用中文跟它说就行。
+
+### 不用 agent
+
+这些工具就是普通命令。在仓库文件夹里，给一段视频加上能量波：
+
+```sh
+sh plugin/skills/framecraft/scripts/setup.sh deps          # 只需一次
+node tools/vfx.mjs new my-clip.mp4 films/blast             # 导入视频
+node tools/vfx.mjs look films/blast 1 2 3 --raw            # 带位置网格的静帧
+```
+
+把特效写进 `films/blast/vfx.json`。位置是画面的比例，先横后竖：
+
+```json
+{
+ "grade": "cinematic",
+ "effects": [{ "type": "blast", "t": 2.4, "from": [0.47, 0.49], "to": [0.83, 0.56] }]
+}
+```
+
+```sh
+node tools/vfx.mjs look films/blast 2 2.5 3                # 检查效果
+node tools/vfx.mjs render films/blast                      # → films/blast/my-clip-vfx.mp4
+```
+
+没有绿幕时抠人需要多装一个模型，只下载一次：`sh tools/fetch.sh cutout`（15 MB，GPL-3.0，不包含在本仓库里）。
+
+### 怎么拍效果好
+
+- **用三脚架。** 特效会停在你放的位置，新背景也不会跟着镜头移动。
+- **同一条里多拍几秒空镜。** 瞬间移动、化为碎片和超级速度需要没有人的画面。
+- 换背景时，**柔和均匀的光线**效果最好。脸上的硬阴影去不掉。
+- 头发、手指和很快的动作最难抠干净。
+- 有些特效会强烈闪光，给对闪光敏感的人看时请注意。
+
+## 还有：66 种影片风格
+
+没有素材？Framecraft 也能从一个想法做出整支片子：水彩、1920s 默片、像素 RPG、卫星简报等 66 种风格，画面、音乐和旁白全都包办。
+
+![全部风格](docs/cover.jpg)
 
 > 用**油画厚涂**风格做一支 30 秒的片子，讲我家那只每天在窗台等我下班的橘猫。
 
 > 用**点云测绘**风格做一支 40 秒的片子，讲我们镇后山那座废弃的采石场，数据用公开的激光扫描。
 
-风格用中文名、英文名或文件夹名都行，全部风格见[风格索引](styles/README.md)。
+风格用中文名、英文名或文件夹名都行。全部风格见[风格索引](styles/README.md)，[下面的画廊](#风格)里每种都有一张图。
 
-还没想好也没关系：装成 skill 的，输入 `/framecraft:framecraft` 直接启动。它先问你用什么语言，再问这次想做什么：用库里的风格做片、[把风格改成你自己的](#改成你自己的风格)，或者用你存过的风格。
+还没想好也没关系：装成 skill 的，输入 `/framecraft:framecraft` 直接启动。它先问你用什么语言，再问这次想做什么。
 
 它开工前只问你一次：
 
@@ -74,18 +143,16 @@ claude plugin install framecraft@framecraft
 - 你有没有自己的**配音、音乐或其他素材**；
 - 要不要先看**分镜故事板**。要看的话，它会停一次，给你看用真实风格画出来的关键镜头；不看就直接做完成片。
 
-agent 会读三份指南，像一个小工作室一样开工。<br>
-指南是英文写给 agent 看的，你用中文跟它说就行，片子的配音和字幕默认跟你用的语言一致。
+一支片子 agent 大约要做 30–60 分钟，token 用量不小。默认 1920×1080、24 fps，其他尺寸可以指定。配音和字幕默认跟你用的语言一致。
 
-| 文件 | 给 agent 的东西 |
-|---|---|
-| [`DIRECTOR.md`](DIRECTOR.md) | 怎么导：故事、声音、节奏、镜头、表演、自检 |
-| [`TECHNIQUE.md`](TECHNIQUE.md) | 怎么做：逐帧渲染、配音、配乐、混音 |
-| `styles/<风格>/STYLE.md` | 这个风格长什么样、听起来什么样；故事由你定 |
+交付前，每支片子都会过一道[质量关](qa/README.md)：黑场、阅读时长、响度、音乐有没有盖住人声，再加一份画面检查表。目前在 [66 种风格中的 12 种](qa/FLAGSHIP_STYLES.md)上测试过。
 
 ### 改成你自己的风格
 
-每个人想要的都不一样：有自己的品牌色、logo、IP 和账号调性。现在你可以把库里的风格改成只属于你的，或者从空白做一个库里没有的。走的就是我自己往库里加新风格的流程。
+<details>
+<summary>改库里的风格，或者从空白开始</summary>
+
+每个人想要的都不一样：有自己的品牌色、logo、IP 和账号调性。现在你可以把库里的风格改成只属于你的，或者从空白做一个库里没有的。
 
 <table><tr>
 <td width="50%" valign="top"><img src="docs/my-style-before.jpg" alt="库里的风格：瑞士动态排版"><br><b>库里的风格</b> · 瑞士动态排版<br><sub>平面网格、一个信号色、动作卡着节拍。</sub></td>
@@ -118,13 +185,9 @@ agent 会读三份指南，像一个小工作室一样开工。<br>
 
 库更新、重装 skill 都不会动它们。底子风格以后更新了，它会提一句，问你要不要把有用的修复同步过来。Claude 照着 [`MY-STYLES.md`](MY-STYLES.md) 一步步做。
 
-### 开始之前
+</details>
 
-- 一支片子 agent 大约要做 30–60 分钟，token 用量不小。
-- 需要 Node 20+、ffmpeg 7+ 和 Python 3.11+（或 [uv](https://docs.astral.sh/uv/)），其余由 agent 安装。Ubuntu 24.04 自带的 ffmpeg 是 6.1，版本太旧，请换成[静态版](https://johnvansickle.com/ffmpeg/)。
-- 默认输出 1920×1080、24 fps，其他尺寸可以指定。
-
-### 更新和卸载
+## 更新和卸载
 
 更新，然后重启 Claude Code（`~/framecraft` 里的库会在下一次做片时自动更新）：
 
@@ -146,7 +209,8 @@ claude plugin uninstall framecraft@framecraft
 
 ## 风格
 
-点图片看它的 `STYLE.md`。
+<details>
+<summary><b>展开全部 66 种风格</b>（点图片看它的 <code>STYLE.md</code>）</summary>
 
 <!-- styles:start -->
 
@@ -333,9 +397,13 @@ claude plugin uninstall framecraft@framecraft
 </table>
 <!-- styles:end -->
 
+</details>
+
 ## 授权
 
-- **代码和文档**：MIT 协议（见 [`LICENSE`](LICENSE) 和 [`NOTICE.md`](NOTICE.md)）。
+Framecraft 基于 LemoLab 的开源项目 [lemo-opuscar](https://github.com/lemomo-ai/lemo-opuscar)，影片风格和样片来自该项目。特效工具、剪辑工具、质量关和风格起步包是 Framecraft 新增的。完整署名见 [`NOTICE.md`](NOTICE.md)。
+
+- **代码和文档**：MIT 协议（见 [`LICENSE`](LICENSE)）。
 - **样片视频及其静帧**（`styles/`、画廊页和 Releases 中的）：[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.zh-hans)。可以转载、改编和商用，须按 [`NOTICE.md`](NOTICE.md) 署名，改动过的须注明。
 - **你用本库做出的片子**：归你自己，无须署名。
 - **样片中的第三方素材**：沿用各自的授权，见各样片的 `CREDITS`。

@@ -13,6 +13,8 @@ Made with code, on your own computer. No AI video generator, no editing software
 
 </div>
 
+[中文](README.zh-CN.md)
+
 ## Say it, get it
 
 > Here's `fight.mp4`. At 2 seconds, fire a blue energy blast from my hand. It hits the wall and the camera shakes.
@@ -395,9 +397,11 @@ If a step stays stuck, see `MANUAL.md`'s FAQ, or just paste the error to Claude.
 
 </details>
 
-## Licence
+## Credits and licence
 
-- **Code and docs**: MIT (see [`LICENSE`](LICENSE)). Framecraft builds on another open-source project; the credits are in [`NOTICE.md`](NOTICE.md).
+Framecraft is built on [lemo-opuscar](https://github.com/lemomo-ai/lemo-opuscar), an open-source project by LemoLab. The film styles and their demo films come from there. The effects tool, the clip editor, the quality gate and the style starter kits were added in Framecraft. Full credits: [`NOTICE.md`](NOTICE.md).
+
+- **Code and docs**: MIT (see [`LICENSE`](LICENSE)).
 - **Demo films and their stills** (in `styles/`, the gallery and the Releases): [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). You may share, adapt and use them commercially; credit them as [`NOTICE.md`](NOTICE.md) says, and say if you changed them.
 - **Films you make with the library**: yours, no credit needed.
 - **Third-party assets in the demos**: they keep their own licences (see each demo's `CREDITS`).

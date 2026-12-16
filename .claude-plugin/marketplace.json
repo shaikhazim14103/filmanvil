@@ -11,7 +11,7 @@
     {
       "name": "framecraft",
       "source": "./plugin",
-      "description": "Make a film in one of the library's code-rendered styles: your agent directs, draws, scores and mixes it, then runs it through an automated quality gate before delivery."
+      "description": "Movie effects, new backgrounds and beat-synced edits for your own videos, plus whole films in 66 code-drawn styles, made by your agent."
     }
   ]
 }

@@ -69,20 +69,21 @@ You need Node 20+, ffmpeg 7+, Python 3.11+ (or [uv](https://docs.astral.sh/uv/))
 ### Option 1: clone this repo
 
 ```sh
-git clone https://github.com/shaikhazim14103/framecraft.git framecraft
+git clone --depth 1 https://github.com/shaikhazim14103/framecraft.git framecraft
 cd framecraft
 claude
 ```
 
-Then ask for what you want and give the path to your clip. The agent installs the rest. Everything it makes goes into `films/<name>/`.
+`--depth 1` skips the old history, so the download is about 100 MB. Then ask for what you want and give the path to your clip. The agent installs the rest. Everything it makes goes into `films/<name>/`.
 
 ### Option 2: install as a skill
 
 ```sh
-claude plugin marketplace add shaikhazim14103/framecraft
+claude plugin marketplace add shaikhazim14103/framecraft --sparse .claude-plugin plugin
 claude plugin install framecraft@framecraft
 ```
 
+- Keep the `--sparse` part: it fetches only the small plugin. Without it the whole library is downloaded, which can run into Claude Code's two-minute limit.
 - On first use it downloads the guides, tools and style prompts to `~/framecraft`, shared by all your films.
 - Each project goes in the folder you started from.
 - For other agents, copy [`plugin/skills/framecraft/`](plugin/skills/framecraft/) into their skills folder.

@@ -69,20 +69,21 @@ agent 会在画面里找准位置，先给你看静帧，再渲染成片，音�
 ### 方式一：clone 这个仓库
 
 ```sh
-git clone https://github.com/shaikhazim14103/framecraft.git framecraft
+git clone --depth 1 https://github.com/shaikhazim14103/framecraft.git framecraft
 cd framecraft
 claude
 ```
 
-然后说出你想要的效果，并给出视频的路径，其余的由 agent 安装。做出来的东西都在 `films/<名字>/` 里。
+`--depth 1` 会跳过旧的提交历史，下载约 100 MB。然后说出你想要的效果，并给出视频的路径，其余的由 agent 安装。做出来的东西都在 `films/<名字>/` 里。
 
 ### 方式二：装成 skill
 
 ```sh
-claude plugin marketplace add shaikhazim14103/framecraft
+claude plugin marketplace add shaikhazim14103/framecraft --sparse .claude-plugin plugin
 claude plugin install framecraft@framecraft
 ```
 
+- 请保留 `--sparse` 这一段：它只下载很小的插件。去掉的话会下载整个库，可能超过 Claude Code 的两分钟限制。
 - 第一次使用时，它会把指南、工具和风格提示词下载到 `~/framecraft`，所有片子共用这一份。
 - 每个工程都放在你发起时所在的文件夹里。
 - 其他 agent 可以把 [`plugin/skills/framecraft/`](plugin/skills/framecraft/) 复制到它们的 skills 目录。

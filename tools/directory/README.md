@@ -9,7 +9,7 @@ This is the plugin directory edition (version {VERSION}): the guides, the {STYLE
 
 ## Try it
 
-Install the plugin from the Claude plugin directory. (The full edition, with the demo sources, installs from the main repository instead: `claude plugin marketplace add shaikhazim14103/framecraft`, then `claude plugin install framecraft@framecraft`. Use one or the other.)
+Install the plugin from the Claude plugin directory. (The full edition, with the demo sources, installs from the main repository instead: `claude plugin marketplace add shaikhazim14103/framecraft --sparse .claude-plugin plugin`, then `claude plugin install framecraft@framecraft`. Use one or the other.)
 
 Open Claude Code in a folder for your film, and ask:
 

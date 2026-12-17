@@ -38,8 +38,22 @@ export const T = {
     return mix(a(u+o),b(u+o),smoothstep(f+.08,f-.12,d)*step(.001,p))+max(0.,w)*.16;` },
   leak: { dur: .9, glsl: `float v=pow(hump(p),1.2);vec2 c=mix(vec2(-.35,.2),vec2(1.35,.75),p);float g=exp(-length((u-c)*vec2(asp*.55,1.))*2.1)*v;float s=exp(-abs(dot(u-c,vec2(.35,1.)))*5.)*v*.5*(.6+.4*fb(u*2.+p+seed));
     vec3 m=mix(a(u),b(u),smoothstep(.25,.75,p));return 1.-(1.-clamp(m,0.,1.))*(1.-clamp(vec3(1.,.5,.17)*g*1.5+vec3(1.,.22,.3)*s,0.,1.));` },
+  dip: { dur: 1, glsl: `return p<.5?a(u)*(1.-smoothstep(0.,.4,p)):b(u)*smoothstep(.6,1.,p);` },
+  pass: { dur: .6, glsl: `float x=.5-dot(u-.5,dir);float q=p*2.3-.65;float y=dot(u,abs(dir.yx));float bend=.09*sin(y*3.1+seed)+.05*fb(vec2(y*2.5,seed));float d=x-q-bend;
+    float k=smoothstep(.62,.4,abs(d));vec3 c=d>0.?a(u):b(u);vec3 body=vec3(.035,.028,.028)+.05*hue*smoothstep(.1,.5,abs(d))+.02*fb(u*3.+seed);return mix(c,body,k);` },
   pixels: { dur: .6, glsl: `float v=hump(p);float n=exp2(floor(mix(8.6,3.6,pow(v,.7))));vec2 g=vec2(n*asp,n);if(v<.06)return p<.5?a(u):b(u);vec2 c=floor(u*g);vec3 s=vec3(0);for(int i=0;i<25;i++){vec2 q=(c+(vec2(i%5,i/5)+.5)/5.)/g;s+=mix(a(q),b(q),smoothstep(.35,.65,p));}return s/25.*(1.+.12*v*(h2(c)-.5));` },
   tiles: { dur: .9, glsl: `vec2 g=vec2(floor(6.*asp+.5),6.),c=floor(u*g),f=fract(u*g)-.5;float del=(dot((c+.5)/g-.5,dir)*-.5+.5)*.5+h2(c+seed)*.12;float e=io(clamp((p*1.12-del)/.5,0.,1.));
     float th=e*3.14159,cs=cos(th);vec2 q=f;q.x/=max(abs(cs),.001);if(abs(q.x)>.5)return vec3(.015);vec2 m=(c+.5+q)/g;vec3 col=cs>0.?a(m):b(m);return col*(.45+.55*abs(cs))+pow(1.-abs(cs),3.)*.12*step(.02,e)*step(e,.98);` },
 };
+// "look": the colours of one shot. l.x = its number (0 = none), l.y = how bright a camera flash is right now.
+export const LOOKS = ['red', 'bw', 'warm', 'cold', 'night', 'film'];
+export const LOOK = `
+vec3 look(vec3 c,vec2 l,vec2 v){float y=dot(c,vec3(.299,.587,.114));vec2 q=v-.5;float vg=1.-dot(q,q)*.9;
+ if(l.x>.5&&l.x<1.5){float k=smoothstep(.12,.62,y);c=vec3(1.,.02,.015)*k*1.05*vg+vec3(.6,.5,.42)*smoothstep(.5,.95,y)*.8;}
+ else if(l.x>1.5&&l.x<2.5){y=mix(y,smoothstep(.02,.96,y),.7);c=vec3(y)*vg;}
+ else if(l.x>2.5&&l.x<3.5){c=mix(vec3(y),c,1.1)*vec3(1.09,1.,.84);c=mix(c,smoothstep(0.,1.,c),.4)*vg+vec3(.02,.008,0.);}
+ else if(l.x>3.5&&l.x<4.5){c=mix(vec3(y),c,.82)*vec3(.88,1.,1.14);c=mix(c,smoothstep(0.,1.,c),.45)*vg;}
+ else if(l.x>4.5&&l.x<5.5){c=mix(vec3(y),c,.5)*vec3(.34,.48,.8);c=mix(c,c*c*1.5,.35)*vg;}
+ else if(l.x>5.5){c=mix(c,smoothstep(0.,1.,c),.6);c=mix(vec3(y),c,.92);c+=mix(vec3(-.012,.012,.028),vec3(.035,.012,-.03),smoothstep(.15,.8,y));c*=vg;}
+ return c+l.y*(.55+c*1.6);}`;
 export const DIR = { left: [1, 0], right: [-1, 0], up: [0, 1], down: [0, -1] };   // the way the picture travels

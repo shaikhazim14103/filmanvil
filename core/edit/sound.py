@@ -19,19 +19,24 @@ def whoosh(d, up=True):
 
 
 def boom(d=1.1): tt = t_(d); return norm(np.sin(2 * np.pi * np.cumsum(46 * (1 + 1.4 * np.exp(-tt * 20))) / SR) * env_exp(d, .26) + .5 * lp(noise(d), 420) * env_exp(d, .1))
+def click(): d = .16; tt = t_(d); return norm(hp(noise(d), 1800) * (env_exp(d, .006) + .8 * np.where(tt > .07, np.exp(-(tt - .07) / .008), 0)) + .25 * np.sin(2 * np.pi * 2100 * tt) * env_exp(d, .02))
 def zap(d): x = np.sign(np.sin(2 * np.pi * np.cumsum(180 + 900 * np.repeat(np.random.default_rng(4).random(int(d * 60) + 2), SR // 60)[:len(t_(d))]) / SR)); return norm(bp(x * .5 + noise(d) * .6, 500, 6000) * np.hanning(len(x)))
 
 
 # join -> [(sound, when it peaks or starts as a share of the join, level)]
 JOIN = {'whip': lambda d: [(whoosh(d * 1.5), -.25, .5)], 'push': lambda d: [(whoosh(d * 1.2), -.1, .26)], 'wipe': lambda d: [(whoosh(d * 1.2), -.1, .22)], 'zoom': lambda d: [(whoosh(d * 1.4), -.2, .45), (boom(), .5, .4)],
         'spin': lambda d: [(whoosh(d * 1.5), -.25, .5)], 'flash': lambda d: [(boom(), .35, .5)], 'glitch': lambda d: [(zap(d), 0, .3)], 'split': lambda d: [(zap(d * .7), .1, .14), (boom(.8), .4, .3)], 'burn': lambda d: [(norm(bp(noise(d * 1.2), 300, 3800) * np.hanning(len(t_(d * 1.2)))), -.1, .24)],
-        'warp': lambda d: [(whoosh(d * 1.3, False), -.1, .3)], 'iris': lambda d: [(whoosh(d * 1.2), -.1, .26)], 'ripple': lambda d: [(boom(1.3), .05, .34), (whoosh(d, False), 0, .2)], 'pixels': lambda d: [(zap(d * .8), .1, .14)], 'tiles': lambda d: [(whoosh(d, False), 0, .2)]}
+        'warp': lambda d: [(whoosh(d * 1.3, False), -.1, .3)], 'iris': lambda d: [(whoosh(d * 1.2), -.1, .26)], 'ripple': lambda d: [(boom(1.3), .05, .34), (whoosh(d, False), 0, .2)], 'pass': lambda d: [(lp(whoosh(d * 1.3, False), 700), -.1, .3)], 'pixels': lambda d: [(zap(d * .8), .1, .14)], 'tiles': lambda d: [(whoosh(d, False), 0, .2)]}
 shots = plan['shots']
 for i, s in enumerate(shots):
     if s.get('wav') and s.get('volume', 1):
         y = stereo(os.path.join(P, s['wav'])) * s.get('volume', 1); n = int(round(s['dur'] * SR)); y = np.pad(y[:n], ((0, max(0, n - len(y))), (0, 0))); e = np.ones(n)
         a = int(max((shots[i - 1]['next']['dur'] if i and shots[i - 1]['next']['with'] != 'cut' else 0), .012) * SR); b = int(max((s['next']['dur'] if s.get('next') and s['next']['with'] != 'cut' else 0), .012) * SR)
         a, b = min(a, n), min(b, n); e[:a] *= np.sin(np.linspace(0, np.pi / 2, a)); e[n - b:] *= np.cos(np.linspace(0, np.pi / 2, b)); at = int(round(s['start'] * SR)); m = max(0, min(N - at, n)); voice[at:at + m] += (y * e[:, None])[:m]
+    for c in s.get('camera') or []:   # only a snap of the camera is heard
+        if 0 < c.get('dur', 0) <= .5 and c.get('sound', 1) and c['t'] < s['dur']: S.add(fx, whoosh(c['dur'] * 1.8), max(0, s['start'] + c['t'] - c['dur'] * .4), .2 * float(c.get('sound', 1))); S.add(fx, boom(.7), s['start'] + c['t'] + c['dur'] * .6, .14 * float(c.get('sound', 1)))
+    for f in s.get('flash') or []:
+        if f < s['dur']: S.add(fx, click(), s['start'] + f, .22)
     j = s.get('next')
     if j and j['with'] in JOIN and j.get('sound', 1):
         for x, at, v in JOIN[j['with']](j['dur']): S.add(fx, x, max(0, shots[i + 1]['start'] + at * j['dur']), v * .5 * float(j.get('sound', 1)))

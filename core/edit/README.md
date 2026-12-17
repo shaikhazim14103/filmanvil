@@ -1,6 +1,6 @@
 # Clip editor
 
-Cut recorded clips, photos and finished films into one video: 16 transitions, 7 word-by-word caption styles, cuts on the music's beat, and music that makes room for speech. Everything runs on this computer. The clips are only read, never changed.
+Cut recorded clips, photos and finished films into one video: 18 transitions, camera moves inside a shot, speed ramps, looks, 7 word-by-word caption styles, cuts on the music's beat, and music that makes room for speech. Everything runs on this computer. The clips are only read, never changed.
 
 ```sh
 node tools/edit.mjs new films/<name> a.mp4 b.mp4 photo.jpg [--size 1080x1920] [--fps 30] [--music song.mp3]   # writes a starter edit.json
@@ -36,8 +36,25 @@ Work in this order: `new`, set the shots, `words` (and correct what was misheard
 | `fit` | `fill` crops to the frame; `blur` shows the whole picture over a soft copy of itself (for an upright clip in a wide video, and the other way round); `fit` leaves black (`fill`) |
 | `focus` | what stays in view when cropped, `[across, down]` ([0.5, 0.5]) |
 | `move` | a slow `in`, `out`, `left`, `right`, `up`, `down`, or a `punch` on every beat (none); `amount` (0.12) |
+| `camera` | close-ups, snap zooms, reveals and follows inside the shot (below) |
+| `shake` | a handheld camera: 0.3 to 0.6 feels natural, up to 3 (0) |
+| `flash` | a photo camera's flash with its click, at these seconds of the shot: `[1.2]` |
+| `ramp` | changing speed instead of `speed`: `[[0, 1], [0.8, 0.3], [1.4, 1.6]]` = from 0.8 s into the part used, slow motion; from 1.4 s, fast. 0.1 to 8; the sound's pitch follows |
+| `look` | `red` (black on red, for a title sequence), `bw`, `warm`, `cold`, `night`, `film` |
+| `bars` | black cinema bars, e.g. 2.39; next to `shots` it sets them for the whole video |
 | `volume` | the clip's own sound (1; 0 = silent, and not used for captions) |
 | `next` | the join to the following shot: a name, or `{ "with", "dur", "dir", "color", "sound" }` (`cut`) |
+
+**Camera.** A list of moves: at second `t` of the shot, the view goes to the point `at` ([across, down] in the clip) and `zoom` (1 to 8) within `dur` seconds. `dur` 0 is a cut. Fast moves get motion blur, and moves of 0.5 s or less get a whoosh (`"sound": 0` silences it).
+
+| Move | `camera` |
+|---|---|
+| close-up | `[{ "at": [0.6, 0.3], "zoom": 3 }]` |
+| snap zoom | `[{ "t": 0.6, "at": [0.6, 0.3], "zoom": 2.2, "dur": 0.2 }]` |
+| reveal, shoes to face | `[{ "at": [0.5, 0.85], "zoom": 3 }, { "t": 0.4, "at": [0.5, 0.3], "dur": 0.9 }]` |
+| slow push to the eyes | `[{ "at": [0.5, 0.3], "zoom": 3 }, { "t": 0.1, "zoom": 3.6, "dur": 2 }]` |
+
+A close-up enlarges the clip: from 4K, zoom 2 stays sharp in a 1920x1080 video; from a 1080p clip, keep it under about 1.5 or film a real close-up. After adding or changing a `ramp` on a shot with speech, run `words` again.
 
 **Joins.** A join overlaps the two shots, so each shot must be longer than its joins. `dir` (`left`, `right`, `up`, `down`) is the way the picture travels; `sound: 0` silences a join.
 
@@ -47,6 +64,7 @@ Work in this order: `new`, set the shots, `words` (and correct what was misheard
 | fast | `whip`, `zoom`, `spin`, `flash` |
 | digital | `glitch`, `split`, `pixels`, `tiles` |
 | story, magic | `burn`, `warp`, `iris`, `ripple` |
+| film | `dip` (through black), `pass` (someone walks past the camera) |
 
 Use plain cuts for most joins and one or two kinds of transition for the moments that matter. A different effect on every cut looks cheap.
 

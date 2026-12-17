@@ -64,7 +64,9 @@ All settings: [effects guide](core/vfx/README.md).
 
 Turn clips, photos and finished effects into one video:
 
-- **16 transitions**, from a plain dissolve to whip, glitch and burn
+- **18 transitions**, from a plain dissolve to whip, glitch and burn
+- **Camera moves** inside a shot: snap zooms, close-ups, reveals, handheld shake, camera flash
+- **Speed ramps** and colour looks, including a red and black title sequence
 - **7 caption styles**, word by word, timed to the speech
 - **Cuts on the beat** of your music, which gets quieter when someone speaks
 - upright, square or wide

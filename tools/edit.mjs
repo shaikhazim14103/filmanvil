@@ -5,7 +5,7 @@
 //   node tools/edit.mjs render <project> [--workers 2] [--blur 8] [--out film.mp4]
 // The clips are only read, never changed. edit.json is explained in core/edit/README.md.
 import fs from 'fs'; import path from 'path'; import crypto from 'crypto'; import { spawnSync } from 'child_process'; import { fileURLToPath } from 'url';
-import { T, DIR } from '../core/edit/transitions.js';
+import { T, DIR, LOOKS } from '../core/edit/transitions.js';
 const LIB = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), args = process.argv.slice(2);
 const die = (m, c = 1) => { console.error(m); process.exit(c); };
 const opt = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args.splice(i, 2)[1] : d; }, flag = k => { const i = args.indexOf(k); return i >= 0 ? !!args.splice(i, 1) : false; };
@@ -35,8 +35,13 @@ function check(E) {
   need(!E.color || /^#[0-9a-f]{6}$/i.test(E.color), '"color" must look like "#ffd23f"');
   E.shots.forEach((s, i) => { const n = `shot ${i + 1}`; need(s.clip, `${n} has no "clip"`); need((s.from ?? 0) >= 0 && (s.to == null || s.to > (s.from ?? 0)), `${n}: "to" must be later than "from"`); need(s.speed == null || isNum(s.speed, .25, 8), `${n}: "speed" must be 0.25 to 8`);
     need(!s.fit || FITS.includes(s.fit), `${n}: "fit" is one of ${FITS.join(', ')}`); need(!s.move || MOVES.includes(s.move), `${n}: "move" is one of ${MOVES.join(', ')}`); need(s.amount == null || isNum(s.amount, 0, 1), `${n}: "amount" must be 0 to 1`);
+    need(!s.look || LOOKS.includes(s.look), `${n}: "look" is one of ${LOOKS.join(', ')}`); need(s.shake == null || isNum(s.shake, 0, 3), `${n}: "shake" must be 0 to 3`); need(s.bars == null || s.bars === 0 || isNum(s.bars, .4, 4), `${n}: "bars" is a shape such as 2.39, or 0`);
+    if (s.flash != null) { s.flash = [s.flash].flat(); need(s.flash.every(x => isNum(x, 0, 1e5)), `${n}: "flash" is a time in the shot, or a list of them`); }
+    if (s.camera) { s.camera = [s.camera].flat().map(c => ({ t: 0, dur: 0, ...c })).sort((a, b) => a.t - b.t); s.camera.forEach((c, k) => { const m = `${n}, camera ${k + 1}`; need(isNum(c.t, 0, 1e5) && isNum(c.dur, 0, 60), `${m}: "t" and "dur" are seconds`); need(c.zoom == null || isNum(c.zoom, 1, 8), `${m}: "zoom" must be 1 to 8`); need(!c.at || (c.at.length === 2 && c.at.every(v => isNum(v, 0, 1))), `${m}: "at" is [across, down], 0 to 1`); const p = s.camera[k - 1]; need(!p || c.t >= p.t + p.dur - 1e-6, `${m} starts before the move before it has ended`); }); }
+    if (s.ramp) { need(s.speed == null, `${n}: use "speed" or "ramp", not both`); need(Array.isArray(s.ramp) && s.ramp.length && s.ramp.every((r, k) => Array.isArray(r) && isNum(r[0], 0, 1e5) && isNum(r[1], .1, 8) && (!k || r[0] > s.ramp[k - 1][0])), `${n}: "ramp" is a list of [seconds, speed] in order, speeds 0.1 to 8`); }
     const j = s.next = typeof s.next === 'string' ? { with: s.next } : { with: 'cut', ...s.next }; need(j.with === 'cut' || T[j.with], `${n}: no transition "${j.with}"; there are cut, ${Object.keys(T).join(', ')}`); need(!j.dir || DIR[j.dir], `${n}: "dir" is left, right, up or down`); need(!j.color || /^#[0-9a-f]{6}$/i.test(j.color), `${n}: "color" must look like "#ffd23f"`);
     j.dur = j.with === 'cut' ? 0 : j.dur ?? T[j.with].dur; need(j.with === 'cut' || isNum(j.dur, .1, 3), `${n}: the transition's "dur" must be 0.1 to 3`); });
+  need(E.bars == null || isNum(E.bars, .4, 4), '"bars" is a shape such as 2.39');
   const c = E.captions; if (c) { c.style ??= 'pop'; c.place ??= 'bottom'; need(STYLES.includes(c.style), `captions "style" is one of ${STYLES.join(', ')}`); need(Array.isArray(c.place) || ['top', 'middle', 'bottom'].includes(c.place), 'captions "place" is top, middle, bottom or [x, y]'); }
   (E.titles ?? []).forEach((t, i) => need(t.text && isNum(t.t, 0, 1e5) && isNum(t.dur, .3, 1e4), `title ${i + 1} needs "text", "t" and "dur"`));
   return [+m[1], +m[2]];
@@ -52,11 +57,23 @@ function group(words, max, dur) {   // a new group after a sentence, after a pau
 }
 const wordsFile = f => path.join(P, 'words', key(...idOf(f)) + '.json');
 
+// ---- a shot whose speed changes is made into a clip of its own first; everything after that treats it as an ordinary clip ----
+function ramped(s, f, v, fps) {
+  const from = s.from ?? 0, len = Math.min(s.to ?? Infinity, v.dur) - from, R = s.ramp, step = .04, pieces = []; need(len > 0 && Number.isFinite(len), `"ramp" needs a video with a part between "from" and "to"`);
+  const at = x => { let y = R[0][1]; for (let i = 1; i < R.length; i++) { const k = Math.max(0, Math.min(1, (x - R[i][0] + .12) / .24)), e = k * k * (3 - 2 * k); y = Math.exp(Math.log(y) * (1 - e) + Math.log(R[i][1]) * e); } return y; };
+  for (let a = 0; a < len - 1e-6; a += step) { const d = Math.min(step, len - a), sp = +at(a + d / 2).toFixed(4), l = pieces.at(-1); if (l && l[2] === sp) l[1] += d; else pieces.push([a, d, sp]); }
+  const d = path.join(P, 'ramps'), base = path.join(d, key(...idOf(f), from, len, fps, JSON.stringify(R))), out = base + '.mp4', dur = pieces.reduce((x, p) => x + p[1] / p[2], 0); if (fs.existsSync(out)) return out;
+  fs.mkdirSync(d, { recursive: true }); const js = base + '.json', vf = base + '.txt'; fs.writeFileSync(js, JSON.stringify(pieces)); fs.writeFileSync(vf, `setpts='(${pieces.map(([a, l, sp]) => `clip((PTS-STARTPTS)*TB-${a.toFixed(4)},0,${l.toFixed(4)})*${(1 / sp).toFixed(5)}`).join('+')})/TB',fps=${fps}`);
+  if (v.audio) { ff(['-ss', String(from), '-t', String(len), '-i', f, '-map', '0:a:0', '-ar', '48000', '-ac', '2', '-c:a', 'pcm_f32le', base + '.a.wav'], 'sound of a speed change'); run(PY, ['-X', 'utf8', 'core/edit/ramp.py', base + '.a.wav', base + '.b.wav', js], 'sound of a speed change'); }
+  ff(['-ss', String(from), '-t', String(len), '-i', f, ...(v.audio ? ['-i', base + '.b.wav', '-map', '1:a'] : []), '-map', '0:v:0', '-/filter:v', vf, '-t', String(dur), '-c:v', 'libx264', '-crf', '12', '-preset', 'fast', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '256k', base + '.tmp.mp4'], 'a speed change');
+  for (const x of ['.a.wav', '.b.wav', '.json', '.txt']) fs.rmSync(base + x, { force: true }); fs.renameSync(base + '.tmp.mp4', out); return out;
+}
+
 // ---- edit.json → plan.json, with the frames and sound each shot needs (kept until a shot's own settings change) ----
 function plan() {
   let E; try { E = read(path.join(P, 'edit.json')); } catch (e) { die(e.code === 'ENOENT' ? `${dir} has no edit.json (start with: node tools/edit.mjs new ${dir} <clips>)` : `edit.json is not valid: ${e.message}`); }
   const [W, H] = check(E), fps = E.fps, color = E.color ?? '#ffd23f', notes = [];
-  const shots = E.shots.map((s, i) => { const f = find(s.clip), v = probe(f); if (!v.video) die(`${s.clip} has no picture`); const sp = s.speed ?? 1, from = s.from ?? 0; need(from < v.dur, `shot ${i + 1} starts at ${from} s but ${path.basename(f)} is ${v.dur.toFixed(2)} s long`); if (v.still && s.to == null) s.to = from + 3;
+  const shots = E.shots.map((s, i) => { let f = find(s.clip), v = probe(f); if (!v.video) die(`${s.clip} has no picture`); if (s.ramp) { f = ramped(s, f, v, fps); v = probe(f); s = { ...s, from: 0, to: undefined }; E.shots[i].next = s.next; } const sp = s.speed ?? 1, from = s.from ?? 0; need(from < v.dur, `shot ${i + 1} starts at ${from} s but ${path.basename(f)} is ${v.dur.toFixed(2)} s long`); if (v.still && s.to == null) s.to = from + 3;
     if (s.to > v.dur + .05) notes.push(`shot ${i + 1}: ${path.basename(f)} ends at ${v.dur.toFixed(2)} s, so the shot stops there`); const to = Math.min(s.to ?? Infinity, v.dur); return { ...s, f, v, sp, from, dur: (to - from) / sp, room: v.still ? Infinity : (v.dur - from) / sp, move: s.move ?? 'none', fit: s.fit ?? 'fill' }; });
   // music, and cuts moved to its beat: each cut goes to the nearest beat its clip can reach
   let beats = []; const M = E.music && { volume: 1, ...(typeof E.music === 'string' ? { file: E.music } : E.music) };
@@ -71,7 +88,7 @@ function plan() {
   if (need2) notes.push(`${snapped} of ${shots.length - 1} cuts moved to the beat`);
   const dur = shots.at(-1).start + shots.at(-1).dur, used = new Set();
   for (const s of shots) {
-    const z = 1 + (s.move !== 'none' ? s.amount ?? .12 : 0), k = s.fit === 'fill' ? Math.max(W / s.v.w, H / s.v.h) : Math.min(W / s.v.w, H / s.v.h), sc = Math.min(1, k * z), w = Math.max(2, Math.round(s.v.w * sc)), h = Math.max(2, Math.round(s.v.h * sc));
+    const z = (1 + (s.move !== 'none' ? s.amount ?? .12 : 0)) * Math.max(1, ...(s.camera ?? []).map(c => c.zoom ?? 1)) * (1 + .07 * (s.shake ?? 0)), k = s.fit === 'fill' ? Math.max(W / s.v.w, H / s.v.h) : Math.min(W / s.v.w, H / s.v.h), sc = Math.min(1, k * z), w = Math.max(2, Math.round(s.v.w * sc)), h = Math.max(2, Math.round(s.v.h * sc));
     s.id = key(...idOf(s.f), s.from, s.dur.toFixed(4), s.sp, fps, w, h); used.add(s.id); const d = path.join(P, 'shots', s.id), done = path.join(d, 'shot.json'); s.dir = `shots/${s.id}`;
     if (!fs.existsSync(done)) {
       fs.rmSync(d, { recursive: true, force: true }); fs.mkdirSync(d, { recursive: true }); const len = s.dur * s.sp, n = Math.round(s.dur * fps);
@@ -95,8 +112,8 @@ function plan() {
     }
     groups = group(w.filter(x => x.t0 < dur), c.words ?? { pop: 3, slam: 1e9, box: 4, glow: 4, karaoke: 6, type: 7, clean: 9 }[c.style], dur); if (c.style === 'slam') groups = groups.flatMap(g => g.words.map((x, i, a) => ({ t0: x.t0, t1: a[i + 1]?.t0 ?? g.t1, words: [x] })));
   }
-  const keep = ({ start, dur, dir, frames, w, h, wav, volume, fit, move, amount, focus, next }) => ({ start, dur, dir, frames, w, h, wav, volume, fit, move, amount, focus, next });
-  const out = { w: W, h: H, fps, dur, color, shots: shots.map(keep), beats: beats.filter(b => b < dur), captions: c ? { style: c.style, place: c.place, color: c.color, size: c.size, font: c.font, upper: c.upper } : null, groups, titles: E.titles ?? [], music: M ? { volume: M.volume, duck: M.duck } : null };
+  const keep = ({ start, dur, dir, frames, w, h, wav, volume, fit, move, amount, focus, camera, shake, flash, look, bars, next }) => ({ start, dur, dir, frames, w, h, wav, volume, fit, move, amount, focus, camera, shake, flash, look, bars, next });
+  const out = { w: W, h: H, fps, dur, color, bars: E.bars, shots: shots.map(keep), beats: beats.filter(b => b < dur), captions: c ? { style: c.style, place: c.place, color: c.color, size: c.size, font: c.font, upper: c.upper } : null, groups, titles: E.titles ?? [], music: M ? { volume: M.volume, duck: M.duck } : null };
   fs.writeFileSync(path.join(P, 'plan.json'), JSON.stringify(out)); const ts = t => `${String(Math.floor(t / 3600)).padStart(2, '0')}:${String(Math.floor(t / 60) % 60).padStart(2, '0')}:${String(Math.floor(t) % 60).padStart(2, '0')},${String(Math.floor(t * 1000 + .5) % 1000).padStart(3, '0')}`;
   if (groups.length) fs.writeFileSync(path.join(P, 'captions.srt'), groups.map((g, i) => `${i + 1}\n${ts(g.t0)} --> ${ts(g.t1)}\n${g.words.map(w => w.text).join(' ')}\n`).join('\n')); return { ...out, notes };
 }
@@ -112,7 +129,7 @@ if (cmd === 'new') {
 if (!fs.existsSync(path.join(P, 'edit.json'))) die(`${dir} has no edit.json (start with: node tools/edit.mjs new ${dir} <clips>)`);
 fs.mkdirSync(path.join(P, 'logs'), { recursive: true }); LOG = path.join(P, 'logs', cmd + '.log'); fs.writeFileSync(LOG, '');
 if (cmd === 'words') {
-  let E; try { E = read(path.join(P, 'edit.json')); check(E); } catch (e) { die(`edit.json is not valid: ${e.message}`); } const files = [...new Set(E.shots.filter(s => (s.volume ?? 1) > 0).map(s => find(s.clip)))].filter(f => probe(f).audio); if (!files.length) die('none of the clips has sound'); fs.mkdirSync(path.join(P, 'words'), { recursive: true });
+  let E; try { E = read(path.join(P, 'edit.json')); check(E); } catch (e) { die(`edit.json is not valid: ${e.message}`); } const files = [...new Set(E.shots.filter(s => (s.volume ?? 1) > 0).map(s => { const f = find(s.clip); return s.ramp ? ramped(s, f, probe(f), E.fps) : f; }))].filter(f => probe(f).audio); if (!files.length) die('none of the clips has sound'); fs.mkdirSync(path.join(P, 'words'), { recursive: true });
   for (const f of files) {
     const wav = path.join(P, 'words', 'in.wav'); ff(['-i', f, '-map', '0:a:0', '-ac', '1', '-ar', '16000', wav], `sound of ${path.basename(f)}`);
     const r = run(PY, ['-X', 'utf8', 'core/edit/words.py', wav, wordsFile(f), '--model', model, ...(lang ? ['--lang', lang] : []), ...(download ? [] : ['--offline'])], `listening to ${path.basename(f)}`, [0, 3]); fs.rmSync(wav, { force: true });

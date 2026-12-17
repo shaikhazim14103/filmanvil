@@ -1,7 +1,7 @@
 // The clip editor's page: plays plan.json (written by tools/edit.mjs) as render(t). Shots and the joins between them are drawn in WebGL,
 // captions and titles on a 2D canvas above. Every frame depends on t alone, so frames can render in any order.
 import { clamp, lerp, seg, ss, eo, eio, back, env, hash } from '/core/lib.js';
-import { T, COMMON, DIR } from './transitions.js';
+import { T, COMMON, DIR, LOOK, LOOKS } from './transitions.js';
 const json = async u => { const r = await fetch(u); if (!r.ok) throw new Error(`${u}: ${r.status}`); return r.json(); };
 const P = await json('plan.json'), { w: W, h: H, fps: FPS } = P, plain = new URLSearchParams(location.search).has('plain');
 const cv = document.getElementById('c'), tx = document.getElementById('t'); for (const c of [cv, tx]) { c.width = W; c.height = H; }
@@ -13,18 +13,21 @@ const VS = `#version 300 es
 in vec2 q;out vec2 u;void main(){u=vec2(q.x*.5+.5,.5-q.y*.5);gl_Position=vec4(q,0,1);}`;
 // m = scale and offset of the picture in the frame; a "blur" shot shows a soft, darker copy of itself where the picture doesn't reach
 const FS = body => `#version 300 es
-precision highp float;in vec2 u;out vec4 o;uniform sampler2D A,B;uniform vec4 mA,mB,cA,cB;uniform vec2 fA,fB,dir;uniform float p,asp,seed;uniform vec3 hue;${COMMON}
+precision highp float;in vec2 u;out vec4 o;uniform sampler2D A,B;uniform vec4 mA,mB,cA,cB;uniform vec2 fA,fB,dir,lA,lB;uniform vec4 nA;uniform float p,asp,seed,bl;uniform vec3 hue;${COMMON}
+${LOOK}
 vec3 pic(sampler2D s,vec4 m,vec4 c,vec2 f,vec2 v){v=1.-abs(mod(v,2.)-1.);vec2 q=(v-.5)*m.xy+m.zw;if(f.x<.5)return textureLod(s,clamp(q,0.,1.),f.y).rgb;
  vec2 e=min(q,1.-q);float k=smoothstep(0.,.0015,min(e.x,e.y));vec3 z=vec3(0);if(f.x>1.5){vec2 r=(v-.5)*c.xy+c.zw;float n=0.;for(int i=-2;i<=2;i++)for(int j=-2;j<=2;j++){float w=exp(-float(i*i+j*j)*.3);z+=w*textureLod(s,r+vec2(i,j)*.022,5.).rgb;n+=w;}z*=.5/n;}
  return k>0.?mix(z,textureLod(s,clamp(q,0.,1.),f.y).rgb,k):z;}
-vec3 a(vec2 v){return pic(A,mA,cA,fA,v);}vec3 b(vec2 v){return pic(B,mB,cB,fB,v);}
+vec3 a(vec2 v){return look(pic(A,mA,cA,fA,v),lA,v);}vec3 b(vec2 v){return look(pic(B,mB,cB,fB,v),lB,v);}
+// a fast camera move smears: the frame is the average of the places the camera passed while the shutter was open
+vec3 still(vec2 v){if(bl<.5)return a(v);vec3 c=vec3(0);for(int i=0;i<20;i++)c+=pic(A,mix(mA,nA,(float(i)+h2(v*771.+seed))/20.),cA,fA,v);return look(c/20.,lA,v);}
 vec3 go(vec2 u,float p){${body}}
 void main(){o=vec4(clamp(go(u,p),0.,1.),1.);}`;
 const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
 const programs = {};
 function program(name) {
   if (programs[name]) return programs[name]; const p = gl.createProgram();
-  for (const [k, s] of [[gl.VERTEX_SHADER, VS], [gl.FRAGMENT_SHADER, FS(name === 'cut' ? 'return a(u);' : T[name].glsl)]]) { const h = gl.createShader(k); gl.shaderSource(h, s); gl.compileShader(h); if (!gl.getShaderParameter(h, gl.COMPILE_STATUS)) throw new Error(`${name}: ${gl.getShaderInfoLog(h)}`); gl.attachShader(p, h); }
+  for (const [k, s] of [[gl.VERTEX_SHADER, VS], [gl.FRAGMENT_SHADER, FS(name === 'cut' ? 'return still(u);' : T[name].glsl)]]) { const h = gl.createShader(k); gl.shaderSource(h, s); gl.compileShader(h); if (!gl.getShaderParameter(h, gl.COMPILE_STATUS)) throw new Error(`${name}: ${gl.getShaderInfoLog(h)}`); gl.attachShader(p, h); }
   gl.bindAttribLocation(p, 0, 'q'); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(`${name}: ${gl.getProgramInfoLog(p)}`);
   const L = {}; return programs[name] = { p, at: n => L[n] ??= gl.getUniformLocation(p, n) };
 }
@@ -37,7 +40,14 @@ async function load(unit, s, t) {
   gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, tex[unit]); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB8, gl.RGB, gl.UNSIGNED_BYTE, im); gl.generateMipmap(gl.TEXTURE_2D); held[unit] = src;
 }
 // where the picture sits: [scale x, scale y, centre x, centre y] from frame to picture. Moves are slow pushes that last the whole shot.
-function place(s, t, cover) {
+// moves written in "camera": at time t (in the shot) the view goes to [x, y] and zoom within dur seconds. `now` decides which instant jumps have happened.
+function aim(s, t, now) {
+  let x = s.focus?.[0] ?? .5, y = s.focus?.[1] ?? .5, z = 1; const u = t - s.start, n = now - s.start;
+  for (const c of s.camera ?? []) { if (c.dur ? u < c.t : n < c.t - 1e-6) break; const q = c.dur ? clamp((u - c.t) / c.dur) : 1, k = c.dur && c.dur <= .5 ? eo(q) : eio(q), zt = c.zoom ?? z; x = lerp(x, c.at?.[0] ?? x, k); y = lerp(y, c.at?.[1] ?? y, k); z = Math.exp(lerp(Math.log(z), Math.log(zt), k)); }
+  return [x, y, z];
+}
+const wob = (t, n) => { const f = (w, k) => { const i = Math.floor(t * w), u = ss(t * w - i); return lerp(hash(i + n * 31.7 + k), hash(i + 1 + n * 31.7 + k), u) - .5; }; return f(1.1, 3) + .45 * f(2.7, 71) + .16 * f(7, 190); };   // a hand holding a camera
+function place(s, t, cover, now = t) {
   const ra = W / H, rp = s.w / s.h, fill = cover || s.fit === 'fill'; let sx, sy; if ((rp > ra) === fill) { sy = 1; sx = ra / rp; } else { sx = 1; sy = rp / ra; }
   let z = 1, dx = 0, dy = 0; const k = seg(t, s.start, s.start + s.dur), amt = s.amount ?? .12;
   if (!cover) {
@@ -45,7 +55,10 @@ function place(s, t, cover) {
     if (['left', 'right', 'up', 'down'].includes(s.move)) { z = 1 + amt; const d = DIR[s.move], o = (k - .5) * amt / (1 + amt); dx = d[0] * o * sx; dy = d[1] * o * sy; }
     if (s.move === 'punch') for (const b of P.beats ?? []) if (b >= s.start - .01 && b < s.start + s.dur) z = Math.max(z, 1 + amt * .6 * Math.exp(-Math.max(0, t - b) * 7) * (t >= b));
   }
-  sx /= z; sy /= z; const fx = s.focus?.[0] ?? .5, fy = s.focus?.[1] ?? .5, hold = (c, r) => r < 1 ? clamp(c, r / 2, 1 - r / 2) : .5;
+  let fx = s.focus?.[0] ?? .5, fy = s.focus?.[1] ?? .5;
+  if (!cover && s.camera) { const c = aim(s, t, now); fx = c[0]; fy = c[1]; z *= c[2]; }
+  if (!cover && s.shake) { z *= 1 + .07 * s.shake; dx += wob(t, s.start + 1) * .05 * s.shake * sx / z; dy += wob(t, s.start + 9) * .06 * s.shake * sy / z; }
+  sx /= z; sy /= z; const hold = (c, r) => r < 1 ? clamp(c, r / 2, 1 - r / 2) : .5;
   return [sx, sy, hold(fx + dx, sx), hold(fy + dy, sy)];
 }
 const hex = c => { const n = parseInt(c.slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255].map(v => v / 255); };
@@ -57,8 +70,10 @@ async function picture(t) {
   gl.useProgram(pr.p); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
   use.forEach((s, k) => { const n = 'AB'[k], m = place(s, t), lod = Math.max(0, Math.log2(Math.max(m[0] * s.w / W, m[1] * s.h / H)));
     gl.uniform1i(pr.at(n), k); gl.uniform4fv(pr.at('m' + n), m); gl.uniform4fv(pr.at('c' + n), place(s, t, true)); gl.uniform2f(pr.at('f' + n), s.fit === 'fill' ? 0 : s.fit === 'blur' ? 2 : 1, lod); });
+  for (const [k, s] of use.entries()) { const f = Math.max(0, ...(s.flash ?? []).map(x => { const d = t - s.start - x; return d < -1e-4 ? 0 : Math.exp(-d * 15); })); gl.uniform2f(pr.at('l' + 'AB'[k]), 1 + LOOKS.indexOf(s.look), f < .02 ? 0 : f); }
+  if (!on && (B.camera || B.shake)) { const h = .5 / FPS, m0 = place(B, Math.max(B.start, t - h), false, t), m1 = place(B, t + h, false, t), far = Math.max(...[0, 1].map(i => Math.max(Math.abs(m1[i] - m0[i]) / 2, Math.abs(m1[i + 2] - m0[i + 2])) / m0[i])) * Math.max(W, H) > 1.5; gl.uniform1f(pr.at('bl'), far ? 1 : 0); if (far) { gl.uniform4fv(pr.at('mA'), m0); gl.uniform4fv(pr.at('nA'), m1); } gl.uniform1f(pr.at('seed'), i * 3.1 + Math.round(t * FPS) % 97); } else if (!on) gl.uniform1f(pr.at('bl'), 0);
   if (on) { gl.uniform1f(pr.at('p'), clamp((t - B.start) / j.dur)); gl.uniform1f(pr.at('asp'), W / H); gl.uniform1f(pr.at('seed'), i * 13.7); gl.uniform2fv(pr.at('dir'), DIR[j.dir ?? 'left']); gl.uniform3fv(pr.at('hue'), hex(j.color ?? P.color)); }
-  gl.drawArrays(gl.TRIANGLES, 0, 3);
+  gl.drawArrays(gl.TRIANGLES, 0, 3); const S0 = on && t < B.start + j.dur / 2 ? A : B; return S0.bars ?? P.bars;
 }
 
 // ---- words on screen ----
@@ -122,7 +137,9 @@ function title(T0, t) {
 }
 const titles = P.titles ?? [];
 async function render(t) {
-  t = clamp(t, 0, P.dur - 1e-4); await picture(t); g.clearRect(0, 0, W, H); if (plain) return;
+  t = clamp(t, 0, P.dur - 1e-4); const bars = await picture(t); g.clearRect(0, 0, W, H);
+  if (bars) { const h = Math.round((H - W / bars) / 2), w = Math.round((W - H * bars) / 2); g.fillStyle = '#000'; if (h > 0) { g.fillRect(0, 0, W, h); g.fillRect(0, H - h, W, h); } else if (w > 0) { g.fillRect(0, 0, w, H); g.fillRect(W - w, 0, w, H); } }
+  if (plain) return;
   for (const T0 of titles) if (t >= T0.t && t < T0.t + T0.dur) title(T0, t);
   if (C) caption(t);
 }

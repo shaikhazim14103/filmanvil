@@ -27,6 +27,9 @@ Your agent finds the right spot in the picture, shows you stills and renders the
 
 ## Effects
 
+<p align="center"><img src="docs/powers.webp" width="800" alt="The hero runs past the robot at super speed, lights a flame in one hand, teleports away from a ground slam and opens a portal behind the robot"><br>
+<sub>Super speed, flame, teleport, ground slam and a portal. The small window is the plain clip.</sub></p>
+
 | Effect | What you see |
 |---|---|
 | **Energy blast** | power gathers in a hand, then a beam hits its target |
@@ -44,6 +47,9 @@ Your agent finds the right spot in the picture, shows you stills and renders the
 
 **Background and light**
 
+<p align="center"><img src="docs/backgrounds.webp" width="800" alt="A hero on a green screen, then in a desert, in snow under northern lights, on a lava world and on a planet with a ringed neighbour"><br>
+<sub>One green-screen clip in four places. The hero takes on the light of each one.</sub></p>
+
 - Cut a person out of a clip, with or without a green screen.
 - Swap the place behind them for a picture, a video or a colour, or just blur it or turn it to night.
 - The person takes on the light and colour of the new place, and can cast a shadow on its ground.
@@ -52,6 +58,9 @@ Your agent finds the right spot in the picture, shows you stills and renders the
 All settings: [effects guide](core/vfx/README.md).
 
 ## Clip editor
+
+<p align="center"><img src="docs/editor.webp" width="800" alt="Six shots cut together with whip, burn, glitch, zoom and iris transitions and big word-by-word captions"><br>
+<sub>Six shots, five transitions and captions, cut to a beat. This loop has no sound.</sub></p>
 
 Turn clips, photos and finished effects into one video:
 

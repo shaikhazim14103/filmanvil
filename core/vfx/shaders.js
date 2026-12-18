@@ -12,7 +12,7 @@ float fbm(vec2 p){ float a = .5, s = 0.; for (int i = 0; i < 5; i++) { s += a * 
 // Footage + everything that changes it: shockwaves, portal, disintegration, cracks, light falling on the scene
 export const BASE = `#version 300 es
 precision highp float; in vec2 uv; layout(location=0) out vec4 oC; layout(location=1) out vec4 oE;
-uniform sampler2D uF, uPlate, uRel, uIn, uDark, uEm; uniform int uPre;   // uPre: uF is an already drawn layer (linear light, upside down), uEm the light in it
+uniform sampler2D uF, uPlate, uRel, uIn, uDark, uEm, uPaint; uniform int uPre;   // uPre: uF is an already drawn layer (linear light, upside down), uEm the light in it
  uniform float uAsp, uT, uInAsp;
 uniform int nW; uniform vec4 uW[6]; uniform vec2 uWs[6];
 uniform int nP; uniform vec4 uP[2]; uniform vec4 uPc[2];
@@ -63,6 +63,7 @@ void main(){
   if (nE > 0) { vec3 g = echo(uE0, p, 1.) + echo(uE1, p, .75) + echo(uE2, p, .52) + echo(uE3, p, .34) + echo(uE4, p, .2);
     em += g * uEc.a * (1. - .9 * subj(f, texture(uPlate, toUv(p)).rgb)); }
   c *= 1. - texture(uDark, toUv(p)).a;
+  vec4 pt = texture(uPaint, toUv(p)); c = mix(c, lin(pt.rgb), pt.a);   // solid things: webs, ice
   vec3 lit = vec3(0.);
   for (int i = 0; i < nL; i++) { float d = length(p - uL[i].xy) / uL[i].z; lit += uLc[i] * uL[i].w / (1. + d*d*4.) * exp(-d*.9); }
   c += (c + .006) * lit;

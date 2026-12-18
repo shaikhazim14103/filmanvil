@@ -43,6 +43,19 @@ Your agent finds the right spot in the picture, shows you stills and renders the
 | **Hologram** | a floating screen with your text |
 | **Magic circle** | facing the camera or flat on the ground |
 | **Flame** | fire on a hand or the ground |
+
+<p align="center"><img src="docs/superpowers.webp" width="800" alt="The hero burns the robot with heat vision, yanks it to its knees with a web line, freezes its legs, powers up in a golden aura, then blasts it off its feet with red chaos magic and opens a ring of sparks"><br>
+<sub>Heat vision, web shot, ice, power-up aura, chaos magic and a spark portal.</sub></p>
+
+| Effect | What you see |
+|---|---|
+| **Heat vision** | beams from the eyes that burn what they touch |
+| **Web shot** | a web line from the wrist that sticks with a splat |
+| **Ice** | a freezing beam, then crystals grow from the ground |
+| **Power-up aura** | flames of light rising around the body |
+| **Chaos magic** | red swirls round the hands, thrown as a stream |
+| **Spark portal** | a ring of flying sparks that opens onto another place |
+| **Damage** | attacks leave a burning wound that follows the target, with sparks and flying pieces |
 | **Camera shake** | on its own or with any hit |
 
 **Background and light**

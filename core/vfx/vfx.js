@@ -46,12 +46,12 @@ gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 
 ['a0', 'a1', 'a2'].forEach((n, i) => { const l = gl.getAttribLocation(pPart.p, n); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, i < 2 ? 4 : 3, gl.FLOAT, false, 44, i * 16); gl.vertexAttribDivisor(l, 1); });
 const tS = tex(W, H, gl.RGBA16F), tE = tex(W, H, gl.RGBA16F), fS = fbo(tS, tE);
 const LV = [1, 2, 3, 4, 5].map(i => { const w = Math.max(2, W >> i), h = Math.max(2, H >> i), a = tex(w, h, gl.RGBA16F), b = tex(w, h, gl.RGBA16F); return { w, h, a, b, fa: fbo(a), fb: fbo(b) }; });
-const tEch = [0, 1, 2, 3, 4].map(() => tex(2, 2)); const tF = tex(2, 2), tPlate = tex(2, 2), tRel = tex(2, 2), tIn = tex(2, 2), tLay = tex(2, 2), tDark = tex(2, 2);
+const tEch = [0, 1, 2, 3, 4].map(() => tex(2, 2)); const tPaint = tex(2, 2), tF = tex(2, 2), tPlate = tex(2, 2), tRel = tex(2, 2), tIn = tex(2, 2), tLay = tex(2, 2), tDark = tex(2, 2);
 const pBgp = prog(VS, BGP), pBgm = prog(VS, BGM), pPer = prog(VS, PERSON), mips = t => { gl.bindTexture(gl.TEXTURE_2D, t); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.generateMipmap(gl.TEXTURE_2D); return t; };
 const use = list.background != null || (list.effects ?? []).some(e => e.behind), big = (...a) => use ? tex(W, H, ...a) : tex(2, 2, ...a);   // the layers cost memory: only when needed
 const tP = mips(big(gl.RGBA16F)), tB = mips(big(gl.RGBA16F)), tB2 = big(gl.RGBA16F), tS1 = big(gl.RGBA16F), tE1 = big(gl.RGBA16F), fP = fbo(tP), fB = fbo(tB, tB2), f1 = fbo(tS1, tE1), tMk = mips(tex(2, 2)), tFg = tex(2, 2), tBg = tex(2, 2); let bgNow = null;
-const lay = document.createElement('canvas'), dark = document.createElement('canvas'); lay.width = dark.width = W; lay.height = dark.height = H;
-const gL = lay.getContext('2d'), gD = dark.getContext('2d');
+const lay = document.createElement('canvas'), dark = document.createElement('canvas'), paint = document.createElement('canvas'); lay.width = dark.width = paint.width = W; lay.height = dark.height = paint.height = H;
+const gL = lay.getContext('2d'), gD = dark.getContext('2d'), gP = paint.getContext('2d');   // light (added), dark (darkens), paint (solid colour over the picture)
 
 // ---------- effects ----------
 // S collects what this frame needs: waves, portals, lights, orbs, beams, particles, shake, flash. Lengths are fractions of the frame height.
@@ -59,7 +59,7 @@ const gL = lay.getContext('2d'), gD = dark.getContext('2d');
 const part = (S, x, y, l, w, ang, c, a, kind, sd = 0) => { if (a > .003) S.p[kind].push(x, y, l, w, c[0], c[1], c[2], a, ang, kind, sd); };
 const light = (S, p, r, i, c) => { if (i > .004 && S.l.length < 12) S.l.push([p[0], p[1], r, i, c]); };
 const shake = (S, a) => { S.shake += a; };
-const px = v => v * H;
+const px = v => v * H, smoothstep_ = x => ss(clamp((x - .35) / .65));
 
 function bolt(g, a, b, rnd, rough, w, col, branch = 2) {   // midpoint displacement; branches are thinner bolts leaving the main one
   let pts = [a, b];
@@ -74,11 +74,44 @@ function bolt(g, a, b, rnd, rough, w, col, branch = 2) {   // midpoint displacem
     bolt(g, p, [p[0] + Math.cos(th) * L, p[1] + Math.sin(th) * L], rnd, rough, w * .5, col, branch > 1 ? 1 : 0); }
 }
 
+// What an attack does to whoever it hits. v = seconds since it lands on p, from = where it came from, e.damage scales it (0 = none), e.body = keyframes of the target
+// (any point on it): the wound then moves with it. o: burn (glowing cracks and soot), bits (pieces knocked off), smoke
+const moved = (e, p, w, t) => { if (!e.body) return p; const a = key(e.body, w), b = key(e.body, t); return [p[0] + b[0] - a[0], p[1] + b[1] - a[1]]; };
+const FIRE = rgb('#ff6a1e');
+function hurt(S, e, t, v, p, from, o = {}) {
+  const k = (e.damage ?? 1) * (o.k ?? 1); if (v < 0 || !k) return; const R = n => e.rnd(n + (o.salt ?? 1100)), c = o.rgb ?? e.rgb, sz = (e.size ?? 1) * (o.size ?? 1), th0 = Math.atan2(p[1] - from[1], p[0] - from[0]), w = t - v, n = moved(e, p, w, t), life = e.scar ?? 6, al = 1 - seg(v, life * .7, life);
+  // the hit itself: a hard white flash, a jolt, a ring
+  const f = Math.exp(-v * 13) * k; S.flash += .08 * Math.min(f, 1.2); shake(S, .024 * Math.exp(-v * 7) * Math.min(k, 1.5)); light(S, n, .4 * sz, 2 * f, [lerp(c[0], 1, .5), lerp(c[1], 1, .5), lerp(c[2], 1, .5)]);
+  if (v < .16) { const q = 1 - v / .16, g = gL; g.save(); g.translate(px(n[0]), px(n[1])); g.rotate(R(3) * 6); g.fillStyle = '#fff'; g.globalAlpha = clamp(q * 1.4); g.beginPath(); for (let i = 0; i < 18; i++) { const r = px((i % 2 ? .022 : .07 + .07 * R(i + 5)) * sz * Math.sqrt(k) * (.6 + .6 * (1 - q))), a = i / 18 * 6.283; g.lineTo(Math.cos(a) * r, Math.sin(a) * r); } g.closePath(); g.fill(); g.restore(); g.globalAlpha = 1; }
+  if (v < .45) S.w.push([p[0], p[1], .02 + .42 * sz * eo(v / .45), .02 * (1 - v / .45) * k, 1, .045]);
+  for (let i = 0; i < 70 * Math.min(k, 2); i++) { const l = .2 + .45 * R(i + 30); if (v > l) continue; const a = th0 + (R(i + 110) - .5) * 3.6 + (R(i + 190) < .35 ? 3.14 : 0), sp = (.4 + 1.3 * R(i + 270) ** 2) * Math.sqrt(sz), d = (1 - Math.exp(-v * 4)) / 4, g = 1 - v / l;
+    part(S, p[0] + Math.cos(a) * sp * d, p[1] + Math.sin(a) * sp * d + .8 * v * v, .008 + .02 * sp * g, .0022, Math.atan2(Math.sin(a) * sp * Math.exp(-v * 4) + 1.6 * v, Math.cos(a) * sp * Math.exp(-v * 4)), [lerp(c[0], 1, .55 * g), lerp(c[1], 1, .55 * g), lerp(c[2], 1, .55 * g)], g * 7, 0); }
+  // pieces knocked off: they fly on the way the blow went, spin, fall and bounce once
+  const gr = e.ground ?? .9; for (let i = 0; i < (o.bits ?? 26) * k; i++) { const a = th0 + (R(i + 400) - .5) * 2.2, sp = (.2 + .65 * R(i + 440)) * Math.sqrt(sz), vy = Math.sin(a) * sp - .35 - .5 * R(i + 480), T = (-vy + Math.sqrt(vy * vy + 4.4 * Math.max(.01, gr - p[1] + .09 * (R(i + 520) - .4)))) / 2.2, q = v - T, s = (.004 + .011 * R(i + 560) ** 2) * Math.sqrt(sz); let x, y, r = R(i + 600) * 6 + Math.min(v, T) * 11 * (R(i + 640) - .5);
+    if (q < 0) { x = Math.cos(a) * sp * v; y = p[1] + vy * v + 1.1 * v * v; } else { const u2 = Math.min(q, .28); x = Math.cos(a) * sp * (T + u2 * .4); y = p[1] + vy * T + 1.1 * T * T - .3 * u2 + 1.07 * u2 * u2; }
+    const b = .35 + .65 * R(i + 680); part(S, p[0] + x, y, s * 1.6, s, r, e.bitsRgb.map(z => z * b), al, 2); if (o.burn && v < .9 && i % 3 === 0) part(S, p[0] + x, y, s * 1.2, s * .8, r, c, (1 - v / .9) * 3, 0); }
+  if (o.smoke !== 0) for (let i = 0; i < 16; i++) { const q = v - R(i + 720) * .12, l = .6 + .8 * R(i + 740); if (q < 0 || q > l) continue; const g = q / l, a = R(i + 760) * 6.283, r = .09 * sz * (1 - Math.exp(-q * 5)), s = (.03 + .07 * Math.sqrt(g)) * sz; part(S, p[0] + Math.cos(a) * r + Math.cos(th0) * .05 * g, p[1] + Math.sin(a) * r - .06 * g, s, s, a + g, o.smokeRgb ?? [.09, .085, .085], .5 * Math.min(1, k) * seg(q, 0, .05) * (1 - g) ** 1.5, 1, R(i + 780)); }
+  if (!o.burn || al <= 0) return;   // the wound: soot and cracks that glow, cool, and go on smoking
+  const gs = eo(seg(v, 0, .12)), fl = .85 + .15 * Math.sin(t * 23 + R(1) * 9), hot = (Math.exp(-v * .9) * .6 + .4) * fl * al, rs = .075 * sz * (o.hole ?? 1) * Math.sqrt(k) * gs, X = px(n[0]), Y = px(n[1]);
+  const blob = (g, f) => { g.beginPath(); for (let i = 0; i < 26; i++) { const a = i / 26 * 6.283, r = px(rs * f * (.72 + .5 * R(i + 1000) * (i % 2 ? 1 : .55))); g.lineTo(X + Math.cos(a) * r, Y + Math.sin(a) * r); } g.closePath(); };
+  const sg = gD.createRadialGradient(X, Y, 0, X, Y, Math.max(1, px(rs * 1.7))); sg.addColorStop(0, `rgba(0,0,0,${.9 * al})`); sg.addColorStop(.55, `rgba(0,0,0,${.7 * al})`); sg.addColorStop(1, 'rgba(0,0,0,0)'); gD.fillStyle = sg; gD.beginPath(); gD.arc(X, Y, px(rs * 1.7), 0, 6.283); gD.fill();   // soot around it
+  gP.globalAlpha = al; gP.fillStyle = '#8d8580'; blob(gP, .84); gP.fill(); gP.fillStyle = '#0c0908'; blob(gP, .74); gP.fill(); gP.globalAlpha = 1;   // a torn hole with a bare edge: seen on light and on dark
+  gL.globalAlpha = clamp(hot); const mg = gL.createRadialGradient(X, Y, 0, X, Y, Math.max(1, px(rs * .62))); mg.addColorStop(0, '#fff0c8'); mg.addColorStop(.25, o.hex ?? e.color); mg.addColorStop(1, '#000'); gL.fillStyle = mg; blob(gL, .6); gL.fill();   // molten inside
+  gL.lineCap = gL.lineJoin = 'round'; for (const ln of e.wound) for (const [st, w2, a] of [[o.hex ?? e.color, 2.6, .4], [o.hex ?? e.color, 1, 1], ['#fff3d8', .4, Math.max(0, hot - .3)]]) { gL.strokeStyle = st; gL.globalAlpha = clamp(a * hot); gL.beginPath(); ln.forEach((q, i) => gL[i ? 'lineTo' : 'moveTo'](px(n[0] + q[0] * rs * 1.3), px(n[1] + q[1] * rs * 1.3))); gL.lineWidth = Math.max(.7, px(.0028 * sz) * w2); gL.stroke(); } gL.globalAlpha = 1; light(S, n, .2 * sz, 1.5 * hot, c);
+  const fire = e.fire === false ? 0 : ss(seg(v, .1, .5)) * (1 - ss(seg(v, life * .45, life * .7))); if (fire > .02 && S.k.length < 4) S.k.push([n[0], n[1] + rs * .3, .075 * sz * (o.hole ?? 1), .13 * sz * (o.hole ?? 1) * (.6 + .4 * fire), FIRE, fire * .9]);
+  for (let i = 0; i < 30; i++) { const cyc = life / 2.2, ph = (v - R(i + 820) * cyc) / cyc, g = ph - Math.floor(ph); if (ph < 0) continue; const born = v - g * cyc; if (born < .1 || born > life * .8) continue; const b = moved(e, p, w, w + born), s = (.012 + .05 * g) * sz;
+    part(S, b[0] + (R(i + 860) - .5) * .03 + .05 * g * Math.sin(i + g * 3), b[1] - .24 * g, s, s, i + g, [.1, .095, .095], .38 * seg(g, 0, .12) * (1 - g) ** 1.4 * al, 1, R(i + 900)); }
+  for (let i = 0; i < 14; i++) { const g = (R(i + 940) + v * .9) % 1; part(S, n[0] + (R(i + 960) - .5) * .06, n[1] - .02 + .12 * g * g * (R(i + 980) < .5 ? 1 : -.8), .004, .0018, 1.57, c, hot * (1 - g) * 4, 0); }
+}
+
 const FX = {
+  // A hit: what a punch, a throw or any blow does to the one who takes it. at = where it lands, t = the frame it lands, from (where it came from), size, body (keyframes of the target), burn: false for a clean blow
+  hit(e, u, t, S) { if (u < 0 || u > (e.scar ?? 6)) return; const p = key(e.at, e.t), f = e.from ? key(e.from, e.t) : [p[0] - .3, p[1]]; hurt(S, e, t, u, p, f, { burn: e.burn !== false }); },
+
   // Energy blast. t = the moment it fires. from (the hand), to (the target), dur, charge (seconds of build-up before t), size, color
   blast(e, u, t, S) {
     const d = e.dur ?? 1.2, ch = e.charge ?? .7, sz = e.size ?? 1, c = e.rgb, a = key(e.from, t), b = key(e.to, t), k = e.strength ?? 1;
-    if (u < -ch || u > d + 2.5) return;
+    if (u < -ch || u > Math.max(d + 2.5, .1 + (e.scar ?? 6))) return;
     const R = e.rnd;
     if (u < 0) {   // gathering: light is drawn into the hand
       const g = ss(seg(u, -ch, 0)); S.o.push([a[0], a[1], .035 * sz * (.3 + g), g * (.8 + .2 * Math.sin(t * 60)), c]); light(S, a, .5, g * 1.2 * k, c);
@@ -89,6 +122,7 @@ const FX = {
     if (on > 0) { S.b.push([a[0], a[1], b[0], b[1], .022 * sz * (.65 + .35 * on) * (1 + .5 * Math.exp(-u * 12)), head, on * k, (e.seed % 17) + .5, c]);
       S.o.push([a[0], a[1], .05 * sz, on, c]); light(S, a, .6, on * 1.6 * k, c); shake(S, .0035 * on * k); }
     const v = u - .1; if (v < 0) return;   // impact
+    hurt(S, e, t, v, key(e.to, e.t + .1), a, { burn: true });
     const hit = Math.exp(-v * 7) + .55 * on, th0 = Math.atan2(a[1] - b[1], a[0] - b[0]);
     S.o.push([b[0], b[1], .075 * sz * (1 + .25 * Math.sin(t * 47)), hit, c]); light(S, b, .75, hit * 2.6 * k, c);
     S.flash += .22 * Math.exp(-v * 16) * k; shake(S, .02 * Math.exp(-v * 5) * k);
@@ -121,7 +155,14 @@ const FX = {
 
   // Portal. at, size (radius), dur (open time, opening and closing included), inside (a picture in the project folder; default: deep space)
   portal(e, u, t, S) {
-    const d = e.dur ?? 4, c = e.rgb, at = key(e.at, t), k = e.strength ?? 1; if (u < 0 || u > d) return;
+    const d = e.dur ?? 4, c = e.rgb, at = key(e.at, t), k = e.strength ?? 1; if (u < 0 || u > d + 1) return;
+    if (e.sparks) {   // a ring of sparks: they fly off the rim along its turn and fall
+      const g0 = (1 - Math.pow(1 - seg(u, 0, .9), 3)) * (1 - ss(seg(u, d - .55, d))), R0 = (e.size ?? .28) * g0, n = 420; light(S, at, R0 * 2, 1.2 * g0 * k, c);
+      for (let i = 0; i < n; i++) { const born = e.rnd(i) * (d + .2), q = u - born, life = .25 + .5 * e.rnd(i + 900); if (q < 0 || q > life) continue; const r0 = (e.size ?? .28) * (1 - Math.pow(1 - seg(born, 0, .9), 3)) * (1 - ss(seg(born, d - .55, d))); if (r0 < .01) continue;
+        const a = e.rnd(i + 450) * 6.283 + born * 7, sp = .5 + .7 * e.rnd(i + 1300), vx = -Math.sin(a) * sp, vy = Math.cos(a) * sp * .9, x = at[0] + Math.cos(a) * r0 + vx * q, y = at[1] + Math.sin(a) * r0 + vy * q + .9 * q * q, f = 1 - q / life;
+        part(S, x, y, .008 + .02 * sp * f, .0022, Math.atan2(vy + 1.8 * q, vx), [1, lerp(c[1], 1, f * .5), lerp(c[2], .7, f * .4)], f * 6 * k, 0); }
+    }
+    if (u > d) return;
     const op = seg(u, 0, .9), cl = seg(u, d - .55, d), g = (op < 1 ? 1 - Math.pow(1 - op, 3) * Math.cos(op * 5) : 1) * (1 - cl * cl * (3 - 2 * cl)), R = (e.size ?? .28) * g;
     if (R < .002) return; S.port.push([at[0], at[1], R, u * 2.4, c, (1 + .8 * (1 - op) + cl) * k]);
     light(S, at, R * 2.6 + .05, 1.5 * g * k, c);
@@ -236,10 +277,95 @@ const FX = {
     if (e.smoke !== false) for (let i = 0; i < 12; i++) { const n = (e.rnd(i + 200) + u * .45) % 1; part(S, at[0] + (e.rnd(i + 230) - .5) * w * .5, at[1] - h * (.9 + n * 1.3), h * (.14 + .25 * n), h * (.14 + .25 * n), i + n, [.03, .03, .032], .22 * g * Math.sin(n * 3.14), 1, e.rnd(i + 260)); }
   },
 
+  // Heat vision. at = between the eyes, to = what they burn (both may be keyframed), dur, gap (between the eyes), size
+  eyebeam(e, u, t, S) {
+    const d = e.dur ?? 2, c = e.rgb, at = key(e.at, t), to = key(e.to, t), k = e.strength ?? 1, sz = e.size ?? 1, gp = (e.gap ?? .02) / 2, R = e.rnd; if (u < -.35 || u > Math.max(d + 3, .07 + (e.scar ?? 6))) return; if (u > .07) hurt(S, e, t, u - .07, key(e.to, e.t + .07), at, { burn: true, size: .85 });
+    const eye = [[at[0] - gp, at[1]], [at[0] + gp, at[1]]], on = u < 0 ? 0 : env(u, d, .06, .2), glow = u < 0 ? ss(seg(u, -.35, 0)) : on;
+    for (const p of eye) { S.o.push([p[0], p[1], .012 * sz * (.5 + glow), glow * (.85 + .15 * Math.sin(t * 70)), c]); } light(S, at, .25, 1.3 * glow * k, c);
+    if (on > 0) { const head = seg(u, 0, .07); for (const [j, p] of eye.entries()) S.b.push([p[0], p[1], to[0] + (j - .5) * .012, to[1], .0085 * sz * (.7 + .3 * on), head, on * k, (e.seed % 13) + j * 3.7, c]); shake(S, .004 * on * k); if (head >= 1) { light(S, to, .5, 2.2 * on * k, c); S.o.push([to[0], to[1], .045 * sz * (1 + .2 * Math.sin(t * 53)), on, c]); } }
+    // what it burns: a black mark that glows, then cools, along everything the beams touched
+    const v = Math.min(u, d) - .07; if (v <= 0) return; const cool = Math.exp(-Math.max(0, u - d) * 1.1), fade = 1 - seg(u, d + 1.5, d + 3);
+    for (let n = 0, s = Math.max(0, v - 1.2); n < 24; n++) { const w = e.t + .07 + s + (v - s) * n / 23, q = moved(e, key(e.to, w), w, t), age = u - (w - e.t), hot = Math.exp(-age * 1.6) * cool;
+      gD.fillStyle = '#000'; gD.globalAlpha = .5 * fade; gD.beginPath(); gD.ellipse(px(q[0]), px(q[1]), px(.013 * sz), px(.008 * sz), 0, 0, 6.283); gD.fill();
+      gL.globalAlpha = clamp(hot) * fade; gL.fillStyle = e.color; gL.beginPath(); gL.ellipse(px(q[0]), px(q[1]), px(.008 * sz), px(.005 * sz), 0, 0, 6.283); gL.fill(); }
+    gL.globalAlpha = gD.globalAlpha = 1;
+    for (let i = 0; i < 120; i++) { const born = R(i) * Math.max(.01, Math.min(u, d) - .07), q = u - .07 - born, life = .25 + .45 * R(i + 200); if (q < 0 || q > life) continue; const o = key(e.to, e.t + .07 + born), th = -1.57 + (R(i + 400) - .5) * 3, sp = .3 + .9 * R(i + 600), f = 1 - q / life;
+      part(S, o[0] + Math.cos(th) * sp * q * .6, o[1] + Math.sin(th) * sp * q * .6 + 1.2 * q * q, .01, .0018, Math.atan2(Math.sin(th) * sp + 2.4 * q, Math.cos(th) * sp), [1, lerp(c[1], 1, f * .5), c[2]], f * 6 * k, 0); }
+    for (let i = 0; i < 22; i++) { const born = R(i + 900) * Math.max(.01, Math.min(u, d)), q = u - born, life = 1.2 + R(i + 950); if (q < 0 || q > life) continue; const o = key(e.to, e.t + born), f = q / life, s = (.03 + .08 * f) * sz;
+      part(S, o[0] + (R(i + 970) - .5) * .05, o[1] - .03 - .22 * f, s, s, R(i + 990) * 6 + f, [.12, .11, .11], .4 * seg(f, 0, .1) * (1 - f) ** 1.5, 1, R(i + 999)); }
+  },
+
+  // Web shot. from (the wrist), to (where it sticks), t = it fires, dur (how long the line stays), size (of the splat)
+  web(e, u, t, S) {
+    const d = e.dur ?? 2.5, a = key(e.from, t), b = key(e.to, t), sz = e.size ?? 1, R = e.rnd; if (u < 0 || u > d + .4) return;   // keyframe "to" and the web stays stuck to what it hit
+    const fly = eo(seg(u, 0, .12)), al = 1 - seg(u, d, d + .4), tip = [lerp(a[0], b[0], fly), lerp(a[1], b[1], fly)], L = Math.hypot(tip[0] - a[0], tip[1] - a[1]), sag = u < .12 ? 0 : .025 * L * (1 - Math.exp(-(u - .12) * 6));
+    const g = gP; g.lineCap = g.lineJoin = 'round';
+    const strand = (o, w, col, al2) => { g.strokeStyle = col; g.globalAlpha = al * al2; g.lineWidth = Math.max(.7, px(w)); g.beginPath(); for (let i = 0; i <= 24; i++) { const s = i / 24, tw = Math.sin(s * 19 + o * 7 + u * 3) * .0016 * (1 - Math.abs(s - .5) * 2); const x = lerp(a[0], tip[0], s), y = lerp(a[1], tip[1], s) + Math.sin(s * 3.1416) * sag; i ? g.lineTo(px(x), px(y + tw + o * .0012)) : g.moveTo(px(x), px(y)); } g.stroke(); };
+    strand(0, .0065, '#1a1d22', .35); for (let j = 0; j < 3; j++) strand(j - 1, .0024, '#f4f6f8', .95); light(S, tip, .15, .25, [1, 1, 1]);
+    if (u < .12) { for (let i = 0; i < 10; i++) part(S, tip[0] + (R(i) - .5) * .01, tip[1] + (R(i + 20) - .5) * .01, .012, .0015, Math.atan2(b[1] - a[1], b[0] - a[0]), [1, 1, 1], .6, 0); return; }
+    hurt(S, e, t, u - .12, key(e.to, e.t + .12), a, { bits: 8, size: .6, k: .5, rgb: [1, 1, 1], smokeRgb: [.75, .77, .8] });
+    const v = u - .12, op = eo(seg(v, 0, .1)), r0 = .055 * sz * op; shake(S, .006 * Math.exp(-v * 9));
+    g.strokeStyle = '#f4f6f8'; g.globalAlpha = al * .92; g.lineWidth = Math.max(.7, px(.0022));
+    const n = 9, ang = i => i / n * 6.283 + R(i + 50) * .4, rad = i => r0 * (.75 + .45 * R(i + 70));
+    for (let i = 0; i < n; i++) { g.beginPath(); g.moveTo(px(b[0]), px(b[1])); g.lineTo(px(b[0] + Math.cos(ang(i)) * rad(i)), px(b[1] + Math.sin(ang(i)) * rad(i) * .8)); g.stroke(); }
+    for (const f of [.3, .55, .8]) { g.beginPath(); for (let i = 0; i <= n; i++) { const m = i % n, x = b[0] + Math.cos(ang(m)) * rad(m) * f, y = b[1] + Math.sin(ang(m)) * rad(m) * f * .8; if (!i) g.moveTo(px(x), px(y)); else { const pm = (i - 1) % n, cx = b[0] + Math.cos((ang(pm) + ang(m) + (m ? 0 : 6.283)) / 2) * rad(m) * f * .78, cy = b[1] + Math.sin((ang(pm) + ang(m) + (m ? 0 : 6.283)) / 2) * rad(m) * f * .62; g.quadraticCurveTo(px(cx), px(cy), px(x), px(y)); } } g.stroke(); }
+    g.globalAlpha = 1;
+  },
+
+  // Ice. from (the hand), to (where it freezes), t, dur (how long the ice stays), size
+  ice(e, u, t, S) {
+    const sh = e.shatter ?? 1e9, d = Math.min(e.dur ?? 3, sh), c = e.rgb, a = key(e.from, t), b = key(e.to, t), sz = e.size ?? 1, k = e.strength ?? 1, R = e.rnd, beam = e.beam ?? 1; if (u < 0 || u > d + (sh < 1e9 ? 3 : .8)) return;
+    if (u > sh) { const v = u - sh, n = 130; shake(S, .02 * Math.exp(-v * 6)); light(S, b, .5, 2 * Math.exp(-v * 9), c); if (v < .5) S.w.push([b[0], b[1], .03 + .5 * eo(v / .5), .02 * (1 - v / .5), .5, .05]);   // it bursts
+      for (let i = 0; i < n; i++) { const th = -1.57 + (R(i) - .5) * 2.9, sp = (.25 + .95 * R(i + 140)) * Math.sqrt(sz), vy = Math.sin(th) * sp * .8, T = (-vy + Math.sqrt(Math.max(0, vy * vy + 4.4 * (.02 + .09 * R(i + 980))))) / 2.2, q = Math.min(v, T), s = (.0025 + .0075 * R(i + 280) ** 2) * sz, f = (.85 - .4 * R(i + 33)) * (1 - seg(v, 1 + R(i + 77), 2.2 + .7 * R(i + 77))); part(S, b[0] + (R(i + 420) - .5) * .16 * sz + Math.cos(th) * sp * q, b[1] - .03 + vy * q + 1.1 * q * q, s * (1.6 + 2 * R(i + 610)), s * .7, R(i + 700) * 6 + q * 9 * (R(i + 840) - .5), [.2 + .5 * R(i + 900), .5 + .35 * R(i + 900), .8 + .2 * R(i + 900)], f, 2); if (i < 50) part(S, b[0] + Math.cos(th) * sp * q * .8, b[1] + Math.sin(th) * sp * q * .8 + .8 * q * q, .006, .004, th, [.8, .95, 1], Math.exp(-v * 3) * 4, 0); }
+      for (let i = 0; i < 20; i++) { const l = .8 + R(i + 60), g = v / l; if (g > 1) continue; const s = (.05 + .1 * Math.sqrt(g)) * sz; part(S, b[0] + (R(i + 90) - .5) * .5 * sz * Math.sqrt(g), b[1] - .05 - .1 * g * R(i + 30), s * 1.4, s, i, [.8, .9, 1], .5 * (1 - g) ** 1.5, 1, R(i + 10)); } return; }
+    if (u > .1) hurt(S, e, t, u - .1, key(e.to, e.t + .1), a, { bits: 0, size: .7, smokeRgb: [.8, .9, 1] });
+    const on = env(u, beam, .05, .2); if (on > 0) { S.b.push([a[0], a[1], b[0], b[1], .011 * sz * (.6 + .4 * on), seg(u, 0, .1), on * .8 * k, (e.seed % 11) + .3, c]); light(S, a, .4, .8 * on * k, c);
+      for (let i = 0; i < 60; i++) { const s = (R(i) + u * (1.4 + R(i + 60))) % 1, x = lerp(a[0], b[0], s) + (R(i + 120) - .5) * .03, y = lerp(a[1], b[1], s) + (R(i + 180) - .5) * .03; part(S, x, y, .005, .004, R(i) * 6, [.85, .95, 1], on * 3, 0); } }
+    const gr = eo(seg(u, .08, .08 + beam * .9)), melt = seg(u, d, d + .8); light(S, b, .45 * sz, .8 * gr * (1 - melt) * k, c); if (gr <= 0) return;
+    const g = gP, fl = e.flat ?? .35;   // frost on the ground, then crystals growing out of it
+    const fr = g.createRadialGradient(px(b[0]), px(b[1]), 0, px(b[0]), px(b[1]), px(.17 * sz * gr)); fr.addColorStop(0, 'rgba(232,246,255,.85)'); fr.addColorStop(.6, 'rgba(190,226,248,.45)'); fr.addColorStop(1, 'rgba(190,226,248,0)');
+    g.save(); g.globalAlpha = 1 - melt; g.translate(px(b[0]), px(b[1])); g.scale(1, fl); g.translate(-px(b[0]), -px(b[1])); g.fillStyle = fr; g.beginPath(); g.arc(px(b[0]), px(b[1]), px(.17 * sz * gr), 0, 6.283); g.fill(); g.restore();
+    for (const s of e.shards) { const q = clamp((gr - s.delay) / (1 - s.delay)); if (q <= 0) continue; const L = s.len * sz * eo(q) * (1 - melt * .6), x = b[0] + s.x * sz, y = b[1] + s.y * sz * fl, ca = Math.cos(s.ang), sa = Math.sin(s.ang), w = s.w * sz * (.4 + .6 * q);
+      const P = [[x - ca * w, y - sa * w * .4], [x + ca * w, y + sa * w * .4], [x + Math.cos(s.ang - 1.57) * L * .15 + ca * w * .3, y + Math.sin(s.ang - 1.57) * L * .9], [x + Math.cos(s.ang - 1.57) * L * .2, y + Math.sin(s.ang - 1.57) * L]].map(p => [px(p[0]), px(p[1])]);
+      const lg = g.createLinearGradient(P[0][0], P[0][1], P[3][0], P[3][1]); lg.addColorStop(0, 'rgba(120,180,220,.8)'); lg.addColorStop(.5, 'rgba(205,238,255,.66)'); lg.addColorStop(1, 'rgba(245,252,255,.9)');
+      g.globalAlpha = 1 - melt; g.fillStyle = lg; g.beginPath(); g.moveTo(...P[0]); g.lineTo(...P[1]); g.lineTo(...P[2]); g.lineTo(...P[3]); g.closePath(); g.fill(); g.strokeStyle = 'rgba(255,255,255,.85)'; g.lineWidth = Math.max(.6, px(.0012)); g.beginPath(); g.moveTo(...P[0]); g.lineTo(...P[3]); g.stroke();
+      if (R(Math.floor(t * 8) + s.i * 7) > .9) part(S, (P[3][0]) / H, (P[3][1]) / H, .01, .01, .78, [1, 1, 1], 2.5 * (1 - melt), 0); }
+    g.globalAlpha = 1;
+    for (let i = 0; i < 26; i++) { const q = u - .1 - R(i + 300) * beam, life = 1.4 + R(i + 330); if (q < 0 || q > life) continue; const f = q / life, s = (.04 + .07 * f) * sz; part(S, b[0] + (R(i + 360) - .5) * .25 * sz, b[1] - .02 - .06 * f, s * 1.4, s, 0, [.8, .9, 1], .35 * seg(f, 0, .15) * (1 - f) ** 1.5, 1, R(i + 390)); }
+  },
+
+  // Power-up aura. at = the middle of the body, size (body height), dur. Put it "behind" the person (after cut) for an outline of light around them
+  aura(e, u, t, S) {
+    const d = e.dur ?? 3, c = e.rgb, at = key(e.at, t), h = e.size ?? .55, k = (e.strength ?? 1), R = e.rnd, on = env(u, d, .25, .5); if (u < 0 || u > d) return;
+    const foot = at[1] + h * .5; light(S, at, h * 1.2, 1.1 * on * k, c); shake(S, .004 * on * k + .016 * Math.exp(-u * 6) * k); S.flash += .14 * Math.exp(-u * 10) * k;
+    if (u < .6) S.w.push([at[0], foot, .02 + .9 * eo(u / .6), .02 * (1 - u / .6) * k, .25, .05]);
+    if (e.behind) S.o.push([at[0], at[1], h * .22, .45 * on, c]);   // in front, a glow in the middle would hide the person
+    for (let i = 0; i < 160; i++) { const ph = (R(i) + u * (1.1 + R(i + 160) * .9)) % 1, side = R(i + 320) - .5, wx = h * .26 * Math.sign(side) * Math.pow(Math.abs(side) * 2, .5) * (1 - ph * .35), sw = (vnoise(ph * 2.5 + i * .37 + u * 1.7) - .5) * h * .16 * ph, x = at[0] + wx + sw + (vnoise(ph * 3 + i) - .5) * .03, y = foot - ph * h * 1.25;   // flames sway and lick outwards as they rise
+      part(S, x, y, (.025 + .045 * R(i + 480)) * (1.2 - ph * .5), .004 + .004 * R(i + 640), -1.57 + side * .5 * ph + sw / h * 2.2, [lerp(c[0], 1, .35 * (1 - ph)), lerp(c[1], 1, .35 * (1 - ph)), lerp(c[2], 1, .2)], on * (e.behind ? 3.2 : 1.6) * k * Math.sin(ph * 3.14) * (e.behind ? 1 : smoothstep_(Math.abs(wx) / (h * .26))), 0); }
+    for (let i = 0; i < 24; i++) { const ph = (R(i + 800) + u * (.25 + .2 * R(i + 830))) % 1, x = at[0] + (R(i + 860) - .5) * h * .9, y = foot - ph * h * .9, s = .004 + .008 * R(i + 890); part(S, x, y, s * 1.3, s, ph * 6 + i, [.22, .2, .2], on * seg(ph, 0, .1) * (1 - ph), 2); }
+    if (R(Math.floor(t * 12)) < .35 * on) { const r = mulberry(e.seed * 71 + Math.floor(t * 12)); const y0 = at[1] + (r() - .5) * h * .7, s = r() < .5 ? -1 : 1; bolt(gL, [at[0] + s * h * .2, y0], [at[0] + s * h * (.3 + r() * .15), y0 - h * (.1 + r() * .2)], r, .3, .0016 * k, e.color, 1); }
+  },
+
+  // Chaos magic. at (the hand), at2 (the other hand, optional), to (where it is thrown, optional), throw (seconds after t when it is thrown), dur, size
+  hex(e, u, t, S) {
+    const d = e.dur ?? 3, c = e.rgb, k = e.strength ?? 1, sz = e.size ?? 1, R = e.rnd, on = env(u, d, .3, .4), th = e.throw ?? null; if (u < 0 || u > Math.max(d + 1.5, (th ?? 0) + .25 + (th != null ? e.scar ?? 6 : 0))) return;
+    const hands = [key(e.at, t), ...(e.at2 ? [key(e.at2, t)] : [])], g = gL; g.lineCap = 'round';
+    const wisp = (o, i, len, reach, al) => { const pts = []; for (let s = 0; s <= 16; s++) { const q = s / 16, a = R(i) * 6.283 + u * (1.6 + R(i + 40)) * (R(i + 80) < .5 ? -1 : 1) + q * (2 + 2 * R(i + 120)), r = reach * (.25 + .75 * q) * (.7 + .3 * Math.sin(u * 3 + i));
+        pts.push([o[0] + Math.cos(a) * r + (vnoise(q * 3 + u * 2 + i) - .5) * .03 * sz, o[1] + Math.sin(a) * r * .75 - q * len * .3 + (vnoise(q * 3 + u * 2 + i + 50) - .5) * .03 * sz]); }
+      for (const [w, a2] of [[.009, .12], [.0035, .45], [.0012, 1]]) { g.globalAlpha = clamp(al * a2); g.strokeStyle = a2 > .9 ? '#ffd6dc' : e.color; g.lineWidth = Math.max(.7, px(w * sz)); g.beginPath(); pts.forEach((p, j) => j ? g.lineTo(px(p[0]), px(p[1])) : g.moveTo(px(p[0]), px(p[1]))); g.stroke(); } };
+    hands.forEach((o, h) => { light(S, o, .3 * sz, 1.4 * on * k, c); S.o.push([o[0], o[1], .02 * sz, .7 * on, c]); for (let i = 0; i < 7; i++) wisp(o, i + h * 20, .1 * sz, .07 * sz, on * k);
+      for (let i = 0; i < 40; i++) { const ph = (R(i + h * 50 + 300) + u * .8) % 1, a = R(i + 400) * 6.283 + u; part(S, o[0] + Math.cos(a) * .08 * sz * ph, o[1] + Math.sin(a) * .06 * sz * ph - ph * .05, .006, .002, a, c, on * 3 * Math.sin(ph * 3.14), 0); } });
+    if (th != null && e.to && u > th) { const v = u - th, b = key(e.to, Math.min(t, e.t + th + .25)), go = v < .25 ? (v / .25) ** 1.4 : 1, o = hands[0];
+      for (let i = 0; i < 6; i++) { const pts = []; const fq = 5 + 7 * R(i + 700), am = .5 + R(i + 720); for (let s = 0; s <= 20; s++) { const q = s / 20 * go, x = lerp(o[0], b[0], q), y = lerp(o[1], b[1], q), wob = (Math.sin(q * fq + i * 1.7 + u * 6) + (vnoise(q * 4 + i * 9 + u * 3) - .5) * 1.4) * .02 * am * sz * Math.sin(q * 3.14) ** .6; pts.push([x - (b[1] - o[1]) * wob * 3, y + (b[0] - o[0]) * wob * 3]); }
+        for (const [w, a2] of [[.012, .14], [.004, .5], [.0014, 1]]) { g.globalAlpha = clamp((1 - seg(v, .4, .8)) * a2 * k); g.strokeStyle = a2 > .9 ? '#ffe0e4' : e.color; g.lineWidth = Math.max(.7, px(w * sz)); g.beginPath(); pts.forEach((p, j) => j ? g.lineTo(px(p[0]), px(p[1])) : g.moveTo(px(p[0]), px(p[1]))); g.stroke(); } }
+      if (v > .25) { hurt(S, e, t, v - .25, b, o, { burn: true, size: 1.35, hole: .62, bits: 44 }); const f = Math.exp(-(v - .25) * 4); light(S, b, .6, 2.4 * f * k, c); S.o.push([b[0], b[1], .06 * sz, f, c]); shake(S, .018 * f * k); S.flash += .1 * f * k; if (v < .85) S.w.push([b[0], b[1], .03 + .6 * eo((v - .25) / .6), .02 * (1 - (v - .25) / .6), 1, .05]); } }
+    g.globalAlpha = 1;
+  },
+
   // Camera shake alone. dur, strength
   shake(e, u, t, S) { const d = e.dur ?? .6; if (u >= 0 && u <= d) shake(S, .02 * (e.strength ?? 1) * (1 - u / d) ** 1.5); },
 };
-const COLOR = { blast: '#4fb4ff', lightning: '#8f7bff', portal: '#35e0c8', slam: '#ff9a3d', disintegrate: '#ff7a2e', shake: '#ffffff', forcefield: '#3aa8ff', teleport: '#7a6bff', speed: '#ffc23a', hologram: '#3fd0ff', magic: '#ffa02e', flame: '#ff6a1e' };
+const COLOR = { hit: '#ff8a2a', eyebeam: '#ff2a14', web: '#f4f6f8', ice: '#8fd8ff', aura: '#ffd23a', hex: '#ff1f4a', blast: '#4fb4ff', lightning: '#8f7bff', portal: '#35e0c8', slam: '#ff9a3d', disintegrate: '#ff7a2e', shake: '#ffffff', forcefield: '#3aa8ff', teleport: '#7a6bff', speed: '#ffc23a', hologram: '#3fd0ff', magic: '#ffa02e', flame: '#ff6a1e' };
 const GRADE = {   // lift, gain, saturation, contrast
   none: [[0, 0, 0], [1, 1, 1], 1, 0], cinematic: [[-.012, .004, .022], [1.03, 1, .95], 1.04, .3], cold: [[0, .006, .03], [.94, .99, 1.07], .9, .2],
   warm: [[.016, .006, -.01], [1.06, 1.01, .92], 1.04, .15], night: [[-.01, 0, .035], [.48, .58, .82], .62, .1], bleak: [[.01, .01, .012], [.98, 1, 1], .45, .4],
@@ -251,10 +377,13 @@ const LOOK = { none: [[1, 1, 1], 1], dark: [[.22, .23, .27], .8], night: [[.1, .
 const fx = list.effects || [];
 for (const [i, e] of fx.entries()) {
   if (!FX[e.type]) throw new Error(`vfx.json: unknown effect "${e.type}" (known: ${Object.keys(FX).join(', ')})`);
-  for (const [k, types] of [['t', Object.keys(FX)], ['from', ['blast']], ['to', ['blast']], ['at', ['lightning', 'portal', 'slam', 'forcefield', 'hologram', 'magic', 'flame']], ['box', ['disintegrate', 'teleport']], ['to', ['teleport']], ['plate', ['disintegrate', 'teleport', 'speed']]])
+  for (const [k, types] of [['t', Object.keys(FX)], ['from', ['blast', 'web', 'ice']], ['to', ['blast', 'eyebeam', 'web', 'ice']], ['at', ['lightning', 'portal', 'slam', 'forcefield', 'hologram', 'magic', 'flame', 'eyebeam', 'aura', 'hex', 'hit']], ['box', ['disintegrate', 'teleport']], ['to', ['teleport']], ['plate', ['disintegrate', 'teleport', 'speed']]])
     if (types.includes(e.type) && (e[k] ??= k === 'plate' ? list.plate : undefined) == null) throw new Error(`vfx.json: effect ${i + 1} (${e.type}) needs "${k}"`);
-  e.seed ??= i + 1; e.color ??= COLOR[e.type]; e.rgb = rgb(e.color);
+  e.seed ??= i + 1; e.color ??= e.type === 'portal' && e.sparks ? '#ff9a1f' : COLOR[e.type]; e.rgb = rgb(e.color);
   const tab = Float32Array.from({ length: 2048 }, mulberry(e.seed * 7919 + 5)); e.rnd = n => tab[n & 2047];
+  e.bitsRgb = rgb(e.bits ?? '#5a5560'); { const r = mulberry(e.seed * 401); e.wound = []; for (let i = 0; i < 8; i++) { let a = (i + r() * .7) / 8 * 6.283, x = 0, y = 0; const ln = [[0, 0]]; for (let j = 0, n = 3 + Math.floor(r() * 5); j < n; j++) { a += (r() - .5) * 1.1; x += Math.cos(a) * .17; y += Math.sin(a) * .17; ln.push([x, y]); } e.wound.push(ln); } }   // cracks of a wound, in units of its radius
+  if (e.damage != null && !(e.damage >= 0 && e.damage <= 3)) throw new Error(`vfx.json: effect ${i + 1} (${e.type}): "damage" is a number, 0 (none) to 3`);
+  if (e.type === 'ice') { const r = mulberry(e.seed * 313); e.shards = Array.from({ length: 26 }, (_, i) => { const a = r() * 6.283, d = Math.sqrt(r()) * .11; return { i, x: Math.cos(a) * d * 1.3, y: Math.sin(a) * d, ang: (r() - .5) * .7 + Math.cos(a) * d * 8.5, len: (.04 + .2 * r() ** 1.6) * (1 - d * 3), w: .007 + .017 * r(), delay: d * 4 + r() * .15 }; }).sort((p, q) => p.y - q.y); }
   if (e.type === 'teleport') e.smokeRgb = rgb(e.smoke ?? '#4a4e68');
   if (e.type === 'magic') { const r = mulberry(e.seed * 61), G = [-1, 0, 1]; e.runes = Array.from({ length: 22 }, () => Array.from({ length: 3 + Math.floor(r() * 2) }, () => [0, 0, 0, 0].map((_, j) => G[Math.floor(r() * 3)] * (j % 2 ? 1 : .7)))); }   // made-up signs
   if (e.type === 'slam') {
@@ -336,13 +465,13 @@ const arr = (P, n, a, f) => { if (a.length) gl[f](P.u(n), new Float32Array(a.fla
 async function collect(t, S, list) {   // run the effects of one layer, filling S and the two drawing canvases
   const sp = list.find(e => e.type === 'speed' && t >= e.t && t <= e.t + (e.dur ?? 2));
   if (sp) for (let i = 0; i < 6; i++) S.where.push(await where(Math.max(sp.t, t - (sp.trail ?? .4) * i / 5)));
-  gL.globalCompositeOperation = 'source-over'; gL.globalAlpha = 1; gL.fillStyle = '#000'; gL.fillRect(0, 0, W, H); gL.globalCompositeOperation = 'lighter'; gD.clearRect(0, 0, W, H);
+  gL.globalCompositeOperation = 'source-over'; gL.globalAlpha = 1; gL.fillStyle = '#000'; gL.fillRect(0, 0, W, H); gL.globalCompositeOperation = 'lighter'; gD.clearRect(0, 0, W, H); gP.clearRect(0, 0, W, H);
   for (const e of list) FX[e.type](e, t - e.t, t, S);
   if (S.ec) for (const [i, x] of S.ec.times.entries()) up(tEch[i], await image(frameSrc(x)));
 }
 function draw(t, S, from, pre, em, target) {   // one layer of effects over "from", into "target"
-  up(tLay, lay); up(tDark, dark); gl.viewport(0, 0, W, H); gl.bindFramebuffer(gl.FRAMEBUFFER, target); gl.disable(gl.BLEND); gl.bindVertexArray(vaoQ);
-  let P = pBase; gl.useProgram(P.p); [['uF', from], ['uEm', em], ['uMk', tMk], ['uPlate', tPlate], ['uRel', tRel], ['uIn', tIn], ['uDark', tDark], ...tEch.map((x, i) => ['uE' + i, x])].forEach(([n, x], i) => bind(P, n, x, i));
+  up(tLay, lay); up(tDark, dark); up(tPaint, paint); gl.viewport(0, 0, W, H); gl.bindFramebuffer(gl.FRAMEBUFFER, target); gl.disable(gl.BLEND); gl.bindVertexArray(vaoQ);
+  let P = pBase; gl.useProgram(P.p); [['uF', from], ['uEm', em], ['uMk', tMk], ['uPlate', tPlate], ['uRel', tRel], ['uIn', tIn], ['uDark', tDark], ['uPaint', tPaint], ...tEch.map((x, i) => ['uE' + i, x])].forEach(([n, x], i) => bind(P, n, x, i));
   gl.uniform1f(P.u('uAsp'), ASP); gl.uniform1f(P.u('uT'), t); gl.uniform1f(P.u('uInAsp'), inAsp); gl.uniform1i(P.u('uPre'), pre);
   S.w = S.w.slice(0, 6); S.port = S.port.slice(0, 2); S.b = S.b.slice(0, 3); S.o = S.o.slice(0, 6);
   gl.uniform1i(P.u('nW'), S.w.length); arr(P, 'uW', S.w.map(a => a.slice(0, 4)), 'uniform4fv'); arr(P, 'uWs', S.w.map(a => a.slice(4)), 'uniform2fv');

@@ -30,7 +30,7 @@ Positions are fractions of the frame, `[across, down]`. To follow something that
 |---|---|---|
 | `blast`: energy beam from a hand | `t` (it fires), `from`, `to` | `dur` (1.2), `charge` seconds before `t` (0.7), `size` (1) |
 | `lightning`: strike, then arcs on the body | `t`, `at` (middle of the body) | `size` body height (0.5), `dur` (2), `from`, `strike` (true) |
-| `portal`: ring of light onto another place | `t`, `at` | `size` radius (0.28), `dur` (4), `inside`: a picture in the project folder (deep space) |
+| `portal`: ring of light onto another place | `t`, `at` | `size` radius (0.28), `dur` (4), `inside`: a picture in the project folder (deep space), `sparks: true` for a ring of flying sparks (orange) |
 | `slam`: shockwave, cracks, dust | `t`, `at` (the point on the ground) | `size` (1), `dur` cracks stay (3), `flat` how flat the ground looks (0.26), `dust` colour |
 | `disintegrate`: turns to drifting pieces | `t`, `box` [left, top, right, bottom], `plate` | `dur` (2.5), `wind` ([0.35, -0.22]), `grain` piece size (1), `threshold` (0.13) |
 | `forcefield`: see-through energy shield | `t`, `at` | `size` radius (0.3), `dur` (4), `ground` height where it meets the floor (makes it a dome), `hits` [[time, x, y], …] on its surface |
@@ -39,7 +39,20 @@ Positions are fractions of the frame, `[across, down]`. To follow something that
 | `hologram`: floating screen | `t`, `at` | `size` height (0.3), `dur` (4), `title`, `lines` (up to 4), `tilt` −1…1 (0.25) |
 | `magic`: magic circle | `t`, `at` | `size` radius (0.25), `flat` 1 facing the camera, 0.26 on the ground (1), `dur` (3) |
 | `flame`: fire on a hand or the ground | `t`, `at` (its foot) | `size` height (0.2), `width`, `dur` (3), `smoke: false` |
+| `eyebeam`: heat vision from the eyes, burns what it hits | `t`, `at` (between the eyes), `to` (keyframe it to sweep) | `dur` (2), `gap` between the eyes (0.02), `size` (1) |
+| `web`: a web line shot from the wrist, sticks with a splat | `t`, `from`, `to` (keyframe it to stay on something moving) | `dur` the line stays (2.5), `size` of the splat (1) |
+| `ice`: freezing beam, then ice crystals grow at the target | `t`, `from`, `to` (on the ground) | `beam` seconds (1), `dur` the ice stays (3), `shatter` seconds after `t` when it bursts, `size` (1), `flat` (0.35) |
+| `aura`: power-up flames rising around the body | `t`, `at` (middle of the body) | `size` body height (0.55), `dur` (3). Best `behind: true` (after `cut`): the light then rims the person |
+| `hex`: red chaos magic swirling round the hands, can be thrown | `t`, `at` (a hand) | `at2` (the other hand), `to` and `throw` (seconds after `t`) to throw it, `dur` (3), `size` (1) |
+| `hit`: a punch, kick or throw lands | `t` (the frame it lands), `at` | `from` (where it came from), `size` (1), `burn: false` for a clean blow without a wound |
 | `shake`: camera shake alone | `t` | `dur` (0.6) |
+
+**Damage.** `blast`, `eyebeam`, `web`, `ice`, a thrown `hex` and `hit` hurt whoever they reach: a flash, a ring, sparks and pieces knocked off on the frame they land, then (all but `web` and `ice`) a torn, glowing hole with flames and smoke. They take:
+
+- `damage` 0 (none) to 3 (1), `scar` seconds the wound stays (6), `fire: false` for a wound without flames, `bits` colour of the pieces, `ground` height where they land (0.9)
+- `body`: keyframes of one point on the target, like `[[2, 0.62, 0.4], [2.5, 0.68, 0.42], …]`, from the hit until the wound is gone. The wound then stays on them as they stagger. Without it, it stays where it landed.
+
+**In time with the action.** The effects can't make the target react: film the target taking the hit. Step through the clip (`look` at times 1/30 s apart) and find the frame where the arm is fully out: that is `t`. The target should start to recoil when the attack lands, this long after `t`: `eyebeam` 0.07 s, `blast` 0.1, `web` 0.12, `ice` 0.1, `hex` `throw` + 0.25, `hit` 0. If the actor reacts late or early, move `t`. Keyframe `from`/`at` so the power stays on a hand that moves.
 
 Every effect also takes `color` ("#rrggbb"), `strength` (1), `seed`, `volume` (1) and `sound: false`.
 Whole clip: `plate` (instead of repeating it on each effect), `grade` (`none`, `cinematic`, `cold`, `warm`, `night`, `bleak`), `glow` (1), `vignette` (0), `grain` (0), `bars` (e.g. 2.39), `sound` (1; 0 = only the clip's own sound).

@@ -34,12 +34,25 @@ def pan_of(p):
     x = p[0][1] if isinstance(p[0], list) else p[0]; return (x - .5) * 1.2
 
 
+def impact(e, t, v, p, burn=True):   # the blow landing: crack, body, pieces falling, sizzle
+    k = min(1.6, e.get('damage', 1))
+    if not k: return
+    rng = np.random.default_rng(int(t * 100)); put(norm(hp(noise(.12), 1200) * env_exp(.12, .018)), t, .5 * v * k, p); put(boom(.9, 64), t, .6 * v * k, p)
+    tt = t_(.5); put(norm(sum(np.sin(2 * np.pi * f * tt) * np.exp(-tt * q) for f, q in [(311, 16), (523, 20), (847, 26), (1390, 34)])), t, .16 * v * k, p)
+    for _ in range(9):
+        x = t_(.07); f = 700 + rng.random() * 1900; put(np.sin(2 * np.pi * f * x) * env_exp(.07, .014), t + .3 + rng.random() * .7, (.03 + .07 * rng.random()) * v * k, p + rng.random() * .5 - .25)
+    if burn: put(fade(norm(hp(noise(1.6), 3500) * env_exp(1.6, .5)), .05, .3), t + .05, .07 * v * k, p)
+
+
+def hit(e, v): impact(e, e['t'], v, pan_of(e['at']), e.get('burn', True))
+
+
 def blast(e, v):
     ch, d, t, pf, pt = e.get('charge', .7), e.get('dur', 1.2), e['t'], pan_of(e['from']), pan_of(e['to'])
     if ch > .05:
         tt = t_(ch); put(fade(norm(np.sin(2 * np.pi * np.cumsum(180 + 900 * (tt / ch) ** 2) / SR) * .5 + bp(noise(ch), 1500, 6000) * .25) * (tt / ch) ** 2, .02, .01), t - ch, .28 * v, pf)
     tt = t_(d); beam = hum(d, 96, 31) * .6 + bp(noise(d), 900, 5200) * (.6 + .4 * np.sin(2 * np.pi * 43 * tt)) * .7
-    put(fade(norm(beam), .01, .2), t, .4 * v, pf); put(boom(), t + .1, .85 * v, pt); put(S.crash(), t + .13, .2 * v, pt)
+    put(fade(norm(beam), .01, .2), t, .4 * v, pf); put(boom(), t + .1, .85 * v, pt); put(S.crash(), t + .13, .2 * v, pt); impact(e, t + .1, .6 * v, pt)
 
 
 def lightning(e, v):
@@ -110,10 +123,46 @@ def flame(e, v):
     d, t, p = e.get('dur', 3), e['t'], pan_of(e['at']); put(fade(S.whoosh(.5), .01, .1), t, .45 * v, p); put(S.roar(max(1.1, d)), t, .4 * v, p)
 
 
+def eyebeam(e, v):
+    d, t, p = e.get('dur', 2), e['t'], pan_of(e['to']); tt = t_(d)
+    put(fade(norm(np.sin(2 * np.pi * np.cumsum(300 + 1400 * t_(.35) / .35) / SR)) * .4, .2, .02), t - .35, .16 * v, pan_of(e['at'])); impact(e, t + .07, v, p)
+    put(fade(hum(d, 140, 37) * .5 + norm(bp(noise(d), 2000, 9000)) * (.6 + .4 * np.sin(2 * np.pi * 61 * tt)) * .6, .02, .25), t, .34 * v, p)
+    put(fade(norm(lp(S.brown(d + 1), 1800) * (.6 + .4 * np.abs(np.sin(2 * np.pi * 7 * t_(d + 1))))), .05, .8), t + .07, .22 * v, p)
+
+
+def web(e, v):
+    t, d = e['t'], e.get('dur', 2.5); tt = t_(.14); put(fade(norm(bp(noise(.14), 1500, 7000) * np.sin(np.pi * tt / .14) ** 2 * np.sin(2 * np.pi * np.cumsum(900 + 2400 * tt / .14) / SR) ** 2), .005, .03), t, .5 * v, pan_of(e['from']))
+    s = norm(lp(noise(.12), 2200) * env_exp(.12, .025)); put(s, t + .12, .45 * v, pan_of(e['to'])); impact(e, t + .12, .55 * v, pan_of(e['to']), False)
+
+
+def ice(e, v):
+    if e.get('shatter'):
+        rng2, t2 = np.random.default_rng(8), e['t'] + e['shatter']; put(norm(hp(noise(.5), 2500) * env_exp(.5, .09)), t2, .45 * v, pan_of(e['to']))
+        for _ in range(34): x = t_(.16); put(np.sin(2 * np.pi * (1800 + 4200 * rng2.random()) * x) * env_exp(.16, .03), t2 + rng2.random() ** 2 * 1.1, (.03 + .07 * rng2.random()) * v, pan_of(e['to']) + rng2.random() * .5 - .25)
+    t, b, p = e['t'], e.get('beam', 1), pan_of(e['to']); tt = t_(b); rng = np.random.default_rng(5)
+    put(fade(norm(bp(noise(b), 2500, 11000)) * .7 + hum(b, 420, 9) * .2, .03, .2), t, .32 * v, pan_of(e['from']))
+    z = np.zeros(int((b + .6) * SR))
+    for _ in range(int((b + .6) * 40)):
+        k, s = .006 + rng.random() * .02, int(rng.random() * b * SR); x = hp(noise(k), 3000) * env_exp(k, k * .3) * (.3 + rng.random()); z[s:s + len(x)] += x[:len(z) - s]
+    put(fade(norm(z), .01, .3), t + .08, .3 * v, p); put(S.thump(.6, 70), t + .1, .25 * v, p)
+
+
+def aura(e, v):
+    d, t, p = e.get('dur', 3), e['t'], pan_of(e['at']); tt = t_(d)
+    put(boom(1.4, 44), t, .55 * v, p); put(fade(S.roar(d) * .8 + hum(d, 55, 3) * .4 * (tt / d), .2, .5), t, .38 * v, p); put(S.whoosh(.8), t, .35 * v, p)
+
+
+def hex(e, v):
+    d, t, p = e.get('dur', 3), e['t'], pan_of(e['at']); tt = t_(d)
+    put(fade(norm(bp(noise(d), 300, 2500) * (.5 + .5 * np.sin(2 * np.pi * 2.3 * tt + np.sin(2 * np.pi * .7 * tt) * 3))) * .6 + hum(d, 73, 1.3) * .4, .4, .5), t, .3 * v, p)
+    if e.get('throw') is not None and e.get('to'):
+        put(S.whoosh(.5), t + e['throw'] - .1, .45 * v, p); impact(e, t + e['throw'] + .25, 1.25 * v, pan_of(e['to']))
+
+
 def shake(e, v): put(S.rumble(max(.5, e.get('dur', .6)))[::-1], e['t'], .4 * v, 0)
 
 
-FN = dict(blast=blast, lightning=lightning, portal=portal, slam=slam, disintegrate=disintegrate, shake=shake, forcefield=forcefield, teleport=teleport, speed=speed, hologram=hologram, magic=magic, flame=flame)
+FN = dict(hit=hit, eyebeam=eyebeam, web=web, ice=ice, aura=aura, hex=hex, blast=blast, lightning=lightning, portal=portal, slam=slam, disintegrate=disintegrate, shake=shake, forcefield=forcefield, teleport=teleport, speed=speed, hologram=hologram, magic=magic, flame=flame)
 for e in cfg.get('effects', []):
     if e.get('sound') is not False: FN[e['type']](e, e.get('volume', 1))
 fx *= .55 * cfg.get('sound', 1)

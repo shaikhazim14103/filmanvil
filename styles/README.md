@@ -16,6 +16,7 @@ Users may name a style in English, in Chinese, or by its folder. Find it here, t
 | Constructivist Montage | 构成主义蒙太奇 | [`kino-montage`](kino-montage/STYLE.md) | *410 Days* |
 | Sports Telestrator | 体育战术板 | [`telestrator`](telestrator/STYLE.md) | *Freeze Frame* |
 | Broadcast News Package | 电视新闻包装 | [`news-package`](news-package/STYLE.md) | *The Week in AI* |
+| Viral Explainer | 爆款解说 | [`viral-explainer`](viral-explainer/STYLE.md) | *Signal Cut* |
 
 ## Evidence Films · 实证影像
 

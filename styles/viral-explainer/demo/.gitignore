@@ -1,0 +1,9 @@
+# local, rebuilt by build.sh (only source, CREDITS, FACTS.md and stills/styleframe.jpg are committed)
+out/
+logs/
+voices/
+lines.json
+cues.json
+events.json
+stills/*
+!stills/styleframe.jpg

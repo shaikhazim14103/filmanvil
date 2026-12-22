@@ -154,9 +154,9 @@ node tools/vfx.mjs render films/blast                      # → films/blast/my-
 - 头发、手指和很快的动作最难抠干净。
 - 有些特效会强烈闪光，给对闪光敏感的人看时请注意。
 
-## 还有：66 种影片风格
+## 还有：67 种影片风格
 
-没有素材？FilmAnvil 也能从一个想法做出整支片子：水彩、1920s 默片、像素 RPG、卫星简报等 66 种风格，画面、音乐和旁白全都包办。
+没有素材？FilmAnvil 也能从一个想法做出整支片子：水彩、1920s 默片、像素 RPG、卫星简报等 67 种风格，画面、音乐和旁白全都包办。
 
 ![全部风格](docs/cover.jpg)
 
@@ -176,7 +176,7 @@ node tools/vfx.mjs render films/blast                      # → films/blast/my-
 
 一支片子 agent 大约要做 30–60 分钟，token 用量不小。默认 1920×1080、24 fps，其他尺寸可以指定。配音和字幕默认跟你用的语言一致。
 
-交付前，每支片子都会过一道[质量关](qa/README.md)：黑场、阅读时长、响度、音乐有没有盖住人声，再加一份画面检查表。目前在 [66 种风格中的 12 种](qa/FLAGSHIP_STYLES.md)上测试过。
+交付前，每支片子都会过一道[质量关](qa/README.md)：黑场、阅读时长、响度、音乐有没有盖住人声，再加一份画面检查表。目前在 [67 种风格中的 12 种](qa/FLAGSHIP_STYLES.md)上测试过。
 
 ### 改成你自己的风格
 
@@ -241,7 +241,7 @@ claude plugin uninstall filmanvil@filmanvil
 ## 风格
 
 <details>
-<summary><b>展开全部 66 种风格</b>（点图片看它的 <code>STYLE.md</code>）</summary>
+<summary><b>展开全部 67 种风格</b>（点图片看它的 <code>STYLE.md</code>）</summary>
 
 <!-- styles:start -->
 
@@ -279,6 +279,7 @@ claude plugin uninstall filmanvil@filmanvil
 <tr>
 <td width="33%" valign="top"><a href="styles/telestrator/STYLE.md"><img src="docs/frames/telestrator.jpg" alt="体育战术板"></a><br><b>体育战术板</b><br>Sports Telestrator<br><i>Freeze Frame</i><br><sub>半场 0–3，费内巴切 12 分钟连进三球：冻住画面、画线、分屏、射门图。</sub></td>
 <td width="33%" valign="top"><a href="styles/news-package/STYLE.md"><img src="docs/frames/news-package.jpg" alt="电视新闻包装"></a><br><b>电视新闻包装</b><br>Broadcast News Package<br><i>The Week in AI</i><br><sub>一周四条 AI 新闻，一整套电视台包装：串联单、标题条、翻牌价格表、规格卡。</sub></td>
+<td width="33%" valign="top"><a href="styles/viral-explainer/STYLE.md"><img src="docs/frames/viral-explainer.jpg" alt="爆款解说"></a><br><b>爆款解说</b><br>Viral Explainer<br><i>Signal Cut</i><br><sub>一张海底电缆的暗色地图；拖锚刮过，红点炸开，一个国家瞬间断网 —— 用刷到停不下来的方式讲清楚为什么。</sub></td>
 </tr>
 </table>
 

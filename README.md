@@ -152,9 +152,9 @@ Cutting people out without a green screen needs one extra model, downloaded once
 - Hair, fingers and very fast movement are the hardest to cut out cleanly.
 - Some effects flash brightly. Take care with viewers who are sensitive to flashes.
 
-## Also inside: 66 film styles
+## Also inside: 67 film styles
 
-No footage? FilmAnvil can also make a whole film from an idea: watercolor, 1920s silent film, pixel RPG, satellite briefing and 62 more, with its own picture, music and narration.
+No footage? FilmAnvil can also make a whole film from an idea: watercolor, 1920s silent film, pixel RPG, satellite briefing and 63 more, with its own picture, music and narration.
 
 ![All styles](docs/cover.jpg)
 
@@ -174,7 +174,7 @@ It asks you once, up front:
 
 A film takes an agent about 30–60 minutes and a fair amount of tokens. The default is 1920×1080 at 24 fps; other sizes on request.
 
-Before delivery, each film goes through a [quality gate](qa/README.md): blank frames, reading time, loudness, music covering the voice, and a visual checklist. It has been tested on [12 of the 66 styles](qa/FLAGSHIP_STYLES.md) so far.
+Before delivery, each film goes through a [quality gate](qa/README.md): blank frames, reading time, loudness, music covering the voice, and a visual checklist. It has been tested on [12 of the 67 styles](qa/FLAGSHIP_STYLES.md) so far.
 
 ### Make a style your own
 
@@ -239,7 +239,7 @@ If a step stays stuck, see `MANUAL.md`'s FAQ, or just paste the error to Claude.
 ## The styles
 
 <details>
-<summary><b>Show all 66 styles</b> (click a frame for its <code>STYLE.md</code>)</summary>
+<summary><b>Show all 67 styles</b> (click a frame for its <code>STYLE.md</code>)</summary>
 
 <!-- styles:start -->
 
@@ -277,6 +277,7 @@ If a step stays stuck, see `MANUAL.md`'s FAQ, or just paste the error to Claude.
 <tr>
 <td width="33%" valign="top"><a href="styles/telestrator/STYLE.md"><img src="docs/frames/telestrator.jpg" alt="Sports Telestrator"></a><br><b>Sports Telestrator</b><br><i>Freeze Frame</i><br><sub>Down 3–0 at half-time, Fenerbahçe scored three in 12 minutes: freeze, draw, split screen, shot map.</sub></td>
 <td width="33%" valign="top"><a href="styles/news-package/STYLE.md"><img src="docs/frames/news-package.jpg" alt="Broadcast News Package"></a><br><b>Broadcast News Package</b><br><i>The Week in AI</i><br><sub>Four AI stories from one week in a full on-air package: rundown, headline strap, price board, spec card.</sub></td>
+<td width="33%" valign="top"><a href="styles/viral-explainer/STYLE.md"><img src="docs/frames/viral-explainer.jpg" alt="Viral Explainer"></a><br><b>Viral Explainer</b><br><i>Signal Cut</i><br><sub>A dark map of undersea cables; one anchor drags, a red cut flares, and a country drops offline — the feed-native way to explain why.</sub></td>
 </tr>
 </table>
 

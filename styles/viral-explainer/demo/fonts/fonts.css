@@ -1,0 +1,6 @@
+/* Viral Explainer fonts (OFL 1.1). main.js loads every face before the first frame. tools/fonts.sh fetches the files. */
+@font-face{font-family:BC;src:url(BarlowCondensed-Black.ttf) format('truetype');font-weight:900;font-display:block}
+@font-face{font-family:BC;src:url(BarlowCondensed-Bold.ttf) format('truetype');font-weight:700;font-display:block}
+@font-face{font-family:Barlow;src:url(Barlow-Bold.ttf) format('truetype');font-weight:700;font-display:block}
+@font-face{font-family:Barlow;src:url(Barlow-SemiBold.ttf) format('truetype');font-weight:600;font-display:block}
+@font-face{font-family:Barlow;src:url(Barlow-Medium.ttf) format('truetype');font-weight:500;font-display:block}

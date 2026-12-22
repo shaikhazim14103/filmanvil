@@ -1,0 +1,28 @@
+{
+ "dur": 29.5,
+ "fps": 24,
+ "size": "1080x1920",
+ "voice": { "engine": "kokoro", "voice": "am_onyx", "speed": 1.04, "lang": "en-us", "asr": "en" },
+ "music": { "bpm": 108, "root": 45 },
+ "vo": [
+  { "id": "v1", "t": 0.5,  "text": "Cut one cable, and a whole country can go dark.", "sub": "切断一根海缆，整个国家都可能断网。\nCut one cable, and a whole country can go dark." },
+  { "id": "v2", "t": 5.2,  "text": "Ninety-nine percent of the world's data runs under the sea.", "asr": "99% of the world's data runs under the sea.", "sub": "全球 99% 的数据都走海底光缆。\nNinety-nine percent of the world's data runs under the sea." },
+  { "id": "v3", "t": 10.2, "text": "A few hundred cables hold the entire internet up.", "sub": "几百根海缆，撑起了整个互联网。\nA few hundred cables hold the entire internet up." },
+  { "id": "v4", "t": 15.0, "text": "So when an anchor drags across one, millions lose signal at once.", "sub": "一只拖锚刮过，数百万人同时断线。\nSo when an anchor drags across one, millions lose signal at once." },
+  { "id": "v5", "t": 21.0, "text": "There is no cloud. There's only someone else's wire.", "sub": "根本没有云，只有别人的一根电缆。\nThere is no cloud. There's only someone else's wire." }
+ ],
+ "titles": [],
+ "sfx": [
+  { "t": 0.4,  "type": "whoosh", "d": 0.5, "v": 0.6 },
+  { "t": 9.2,  "type": "thump",  "f": 80, "v": 0.4 },
+  { "t": 16.0, "type": "thump",  "f": 80, "v": 0.4 },
+  { "t": 21.0, "type": "ding",   "v": 0.4, "pan": 0.1 }
+ ],
+ "shots": [
+  { "t0": 0,    "t1": 5,  "name": "hook" },
+  { "t0": 5,    "t1": 10, "name": "the-network" },
+  { "t0": 10,   "t1": 15, "name": "the-cut" },
+  { "t0": 15,   "t1": 21, "name": "the-ripple" },
+  { "t0": 21,   "t1": 27, "name": "button" }
+ ]
+}

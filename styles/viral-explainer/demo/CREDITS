@@ -1,0 +1,29 @@
+Signal Cut (爆款解说 Viral Explainer, Lemo-Opuscar) · LemoLab × Claude Opus 5.5
+
+No AI-generated images, no stock footage, no real basemaps (Google/Bing/Esri/Mapbox/Natural Earth).
+Every pixel of the map is drawn in code: the landmasses are procedural value-noise blobs, the relief is
+slope-shaded fBm, the cable arcs and hotspots are fictional and name no real route or coordinate. The two
+"receipt" cards paraphrase real reporting (see FACTS.md) using plain source tabs; no outlet logo, trade
+dress or exact headline image is reproduced.
+
+IMAGERY / GRAPHICS
+- All original, generated in demo/film.js (Canvas 2D): ocean gradient, graticule, landmasses, relief shading,
+  cable arcs, pulsing hotspots, vignette + grain, kinetic captions, evidence cards, credit slab, logo bug,
+  progress bar, sign-off card. No external image assets.
+
+FONTS (SIL Open Font License 1.1, licence texts in fonts/; fetched by tools/fonts.sh from google/fonts)
+- Barlow Condensed (Black, Bold) — The Barlow Project Authors — kinetic captions, credit slab, logo, sign-off.
+- Barlow (Bold, SemiBold, Medium) — The Barlow Project Authors — evidence-card headline, kicker, source line.
+
+VOICE
+- Kokoro-82M (hexgrad), voice am_onyx, Apache License 2.0; run locally via kokoro-onnx (MIT) through the
+  library's core/tts/tts.py. Speech check: faster-whisper base.en (MIT; OpenAI Whisper weights, MIT).
+
+MUSIC & SOUND
+- Original score written for this film in music/score.py: a dark four-chord synth pulse (i–VI–III–VII, 108 bpm,
+  root A2) with a trimmed sub, synthesised in numpy. Mixed in mix.py.
+- Foley (whoosh, thump, ding) from the library's core/audio/sfx.py (procedural synthesis). No sampled instruments.
+
+FACTS
+- See FACTS.md: TeleGeography (submarine-cable FAQ / map); AP/ADN and Al Arabiya (Red Sea cables, Mar 2024);
+  NPR and TeleGeography (Tonga, Jan 2022).

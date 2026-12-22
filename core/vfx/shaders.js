@@ -12,7 +12,7 @@ float fbm(vec2 p){ float a = .5, s = 0.; for (int i = 0; i < 5; i++) { s += a * 
 // Footage + everything that changes it: shockwaves, portal, disintegration, cracks, light falling on the scene
 export const BASE = `#version 300 es
 precision highp float; in vec2 uv; layout(location=0) out vec4 oC; layout(location=1) out vec4 oE;
-uniform sampler2D uF, uPlate, uRel, uIn, uDark, uEm, uPaint; uniform int uPre;   // uPre: uF is an already drawn layer (linear light, upside down), uEm the light in it
+uniform sampler2D uF, uPlate, uRel, uIn, uDark, uEm, uPaint, uHold; uniform int uPre; uniform vec4 uFz, uFb;   // uPre: uF is an already drawn layer (linear light, upside down), uEm the light in it
  uniform float uAsp, uT, uInAsp;
 uniform int nW; uniform vec4 uW[6]; uniform vec2 uWs[6];
 uniform int nP; uniform vec4 uP[2]; uniform vec4 uPc[2];
@@ -49,6 +49,8 @@ void main(){
     if (R > .001) p += vec2(-d.y, d.x) / r * .035 * R / .2 * exp(-pow((r - R * 1.05) / (R * .28 + .001), 2.)); }
   vec2 tu = toUv(p); vec3 f, c, e0 = vec3(0.);
   if (uPre > 0) { tu.y = 1. - tu.y; c = texture(uF, tu).rgb; f = pow(clamp(c, 0., 1.), vec3(1. / 2.2)); if (uPre > 1) e0 = texture(uEm, tu).rgb; } else { f = texture(uF, tu).rgb; c = lin(f); }
+  if (uFz.x > 0.) { vec2 q = vec2(uv.x, uv.y); float in_ = 0., sf = 0.; if (uFb.z > uFb.x) { vec4 e = vec4(uFb.x <= 0. ? 1. : q.x - uFb.x, uFb.z >= 1. ? 1. : uFb.z - q.x, uFb.y <= 0. ? 1. : q.y - uFb.y, uFb.w >= 1. ? 1. : uFb.w - q.y); float m = min(min(e.x, e.y), min(e.z, e.w)); in_ = smoothstep(0., .03, m); sf = smoothstep(-.12, .12, m); }   // time stands still outside the box
+    vec3 g = lin(texture(uHold, tu).rgb); float r = length((q - uFz.yz) * vec2(uAsp, 1.)) / max(uFz.w, 1e-3), k = uFz.x * (1. - in_), tk = uFz.x * (1. - sf), fr = 1. - smoothstep(.9, 1., r); c = mix(c, g, k); c = mix(c, mix(vec3(dot(c, vec3(.3,.6,.1))), c, .25) * vec3(.72, .92, 1.22), tk * fr * .9); em += vec3(.25,.6,1.) * uFz.x * exp(-pow((r - 1.) * 14., 2.)) * .8; }
   if (nD > 0) { vec2 b = (p - uBox.xy) / (uBox.zw - uBox.xy);
     if (b.x > 0. && b.x < 1. && b.y > 0. && b.y < 1.) {
       float e = min(min(b.x, 1.-b.x), min(b.y, 1.-b.y)), in_ = smoothstep(0., .04, e);
@@ -114,13 +116,13 @@ void main(){ vec2 v = vec2(uv.x, 1. - uv.y); vec3 c = fill(v).rgb;
   oC = vec4(c, 1.); oE = vec4(0., 0., 0., 1.); }`;
 // The person, laid over the background and the effects behind them; lit by both
 export const PERSON = `#version 300 es
-precision highp float; in vec2 uv; layout(location=0) out vec4 oC; layout(location=1) out vec4 oE; uniform sampler2D uFg, uMk, uBk; uniform vec3 uMt; uniform float uAsp, uWrap; uniform int nL; uniform vec4 uL[12]; uniform vec3 uLc[12]; uniform float uRl; uniform vec4 uSun; uniform vec3 uSunC;
+precision highp float; in vec2 uv; layout(location=0) out vec4 oC; layout(location=1) out vec4 oE; uniform sampler2D uFg, uMk, uBk; uniform vec3 uMt; uniform float uAsp, uWrap; uniform int nL; uniform vec4 uL[12]; uniform vec3 uLc[12]; uniform float uRl; uniform vec4 uSun; uniform vec3 uSunC; uniform vec4 uBd, uBb; uniform vec3 uBc; uniform float uT; vec2 U;   // uBd: the person moved (up) and scaled about the feet (xy), unseen (w); uBb: only the one in this box
 float lum(vec2 v){ return sqrt(dot(textureLod(uFg, v, 0.).rgb, vec3(.3,.59,.11))); }
 // The person's shape is guessed from their outline (round at the edges, flat in the middle) and from light and dark in the picture (folds, faces).
 // Each point then takes its light from the part of the new background it faces, compared with the background's own average.
 vec3 relight(vec3 c, float rim){ vec2 S = vec2(textureSize(uMk, 0)), g = vec2(0.), A = vec2(uAsp, 1.); float R[3] = float[3](.014, .04, .095), w[3] = float[3](.25, .35, .4);
-  for (int j = 0; j < 3; j++) for (int i = 0; i < 14; i++) { float an = (float(i) + float(j) * .33) * .448799; vec2 d = vec2(cos(an), sin(an)); g += d * textureLod(uMk, uv + d * R[j] / A, log2(max(1., R[j] * S.y * .5))).r * w[j]; }
-  vec2 n = -g * .2244, e = vec2(.005, 0.); vec2 f = vec2(lum(uv + e.xy / A) - lum(uv - e.xy / A), lum(uv + e.yx) - lum(uv - e.yx)); n -= clamp(f * .9, -.3, .3); n /= max(1., length(n) * 1.05);
+  for (int j = 0; j < 3; j++) for (int i = 0; i < 14; i++) { float an = (float(i) + float(j) * .33) * .448799; vec2 d = vec2(cos(an), sin(an)); g += d * textureLod(uMk, U + d * R[j] / A, log2(max(1., R[j] * S.y * .5))).r * w[j]; }
+  vec2 n = -g * .2244, e = vec2(.005, 0.); vec2 f = vec2(lum(U + e.xy / A) - lum(U - e.xy / A), lum(U + e.yx) - lum(U - e.yx)); n -= clamp(f * .9, -.3, .3); n /= max(1., length(n) * 1.05);
   vec2 B = vec2(textureSize(uBk, 0)), q = vec2(uv.x, 1. - uv.y), o = vec2(n.x, -n.y) / A; vec3 E = vec3(0.); float l = log2(B.y * .14);
   for (int i = 0; i < 9; i++) { vec2 k = vec2(i % 3 - 1, i / 3 - 1) * .07 / A; E += textureLod(uBk, q + o * .2 + k, l).rgb * .5 + textureLod(uBk, q + o * .5 + k * 1.6, l + .7).rgb * .5; } E /= 9.;
   vec3 M = textureLod(uBk, vec2(.5), 12.).rgb, Y = vec3(.25,.65,.1); float t = smoothstep(.1, .75, length(n)); E = mix(mix(M, E, .4) * .85, E, t);      // what faces the camera gets the place's general light
@@ -129,10 +131,15 @@ vec3 relight(vec3 c, float rim){ vec2 S = vec2(textureSize(uMk, 0)), g = vec2(0.
   c += E * rim * smoothstep(.25, .9, length(n)) * uRl * .6;
   if (uSun.z > 0.) { vec2 d = uSun.xy * A - uv * A; float L = max(0., dot(n, d / max(length(d), 1e-4)) + .25 * sqrt(max(0., 1. - dot(n, n)))); c = c * (1. - .35 * min(uSun.z, 1.)) + (c * 2.2 + .12 * rim * L) * uSunC * L * uSun.z; }
   return c; }
-void main(){ float a = texture(uMk, uv).r; vec3 c = pow(texture(uFg, uv).rgb, vec3(2.2)) * uMt; vec2 p = vec2(uv.x * uAsp, uv.y); float rim = 1. - smoothstep(.35, 1., textureLod(uMk, uv, 3.5).r); vec3 lit = vec3(0.); if (uRl > 0. || uSun.z > 0.) c = relight(c, rim);
+float inB(vec2 u){ return step(uBb.x, u.x) * step(u.x, uBb.z) * step(uBb.y, u.y) * step(u.y, uBb.w); }
+void main(){ U = uv; float a = texture(uMk, uv).r, gone = 0.; if (uBc.x > 0.) { vec2 s = uBd.xy + (uv - uBd.xy + vec2(0., uBc.y)) / uBc.x; float at = s.x > 0. && s.x < 1. && s.y > 0. && s.y < 1. ? texture(uMk, s).r * inB(s) : 0., an = a * (1. - inB(uv)); if (at >= an) { U = s; a = at; gone = uBd.w; } else a = an; }
+  vec3 c = pow(texture(uFg, U).rgb, vec3(2.2)) * uMt; vec2 p = vec2(uv.x * uAsp, uv.y); float rim = 1. - smoothstep(.35, 1., textureLod(uMk, U, 3.5).r); vec3 lit = vec3(0.); if (uRl > 0. || uSun.z > 0.) c = relight(c, rim);
   for (int i = 0; i < nL; i++) { float d = length(p - uL[i].xy) / uL[i].z; lit += uLc[i] * uL[i].w / (1. + d*d*4.) * exp(-d*.9); }                                    // light from behind catches the outline most
   c += (c + .01) * lit * (.22 + 1.1 * rim); c += textureLod(uBk, vec2(uv.x, 1. - uv.y), 5.).rgb * rim * uWrap;
-  oC = vec4(c * a, a); oE = vec4(0., 0., 0., a); }`;
+  vec3 e = vec3(0.); if (gone > 0.) { vec2 px = vec2(6.) / vec2(textureSize(uMk, 0)), g = vec2(textureLod(uMk, U + vec2(px.x * 2., 0.), 3.).r - textureLod(uMk, U - vec2(px.x * 2., 0.), 3.).r, textureLod(uMk, U + vec2(0., px.y * 2.), 3.).r - textureLod(uMk, U - vec2(0., px.y * 2.), 3.).r);
+    float w = sin(U.y * 60. + uT * 5.) * .5 + sin(U.x * 41. - uT * 4.) * .5, k = smoothstep(0., 1., gone * 1.7 - .7 * (.5 + .5 * sin(U.y * 23. + U.x * 31.)) * (1. - gone)); vec2 q = vec2(uv.x, 1. - uv.y) + vec2(-g.x, g.y) * .05 + w * .0025;   // the place seen through them, bent like glass
+    vec3 gl = textureLod(uBk, q, .5).rgb * 1.04 + vec3(.55,.8,1.) * rim * .09; c = mix(c, gl, k); e = vec3(.3,.7,1.) * (rim * .25 + .15) * 4. * k * (1. - k); }
+  oC = vec4(c * a, a); oE = vec4(e * a, a); }`;
 
 // Beams and the 2D light layer (lightning, glowing cracks), added on top
 export const LIGHT = `#version 300 es

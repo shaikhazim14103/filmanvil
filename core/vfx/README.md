@@ -45,12 +45,27 @@ Positions are fractions of the frame, `[across, down]`. To follow something that
 | `aura`: power-up flames rising around the body | `t`, `at` (middle of the body) | `size` body height (0.55), `dur` (3). Best `behind: true` (after `cut`): the light then rims the person |
 | `hex`: red chaos magic swirling round the hands, can be thrown | `t`, `at` (a hand) | `at2` (the other hand), `to` and `throw` (seconds after `t`) to throw it, `dur` (3), `size` (1) |
 | `hit`: a punch, kick or throw lands | `t` (the frame it lands), `at` | `from` (where it came from), `size` (1), `burn: false` for a clean blow without a wound |
+| `punch`: a charged fist that lands with a burst of air | `t` (the frame it lands), `at` (the fist), `to` | `size` (1), `burn: true` for a wound |
+| `resize`: shrink or grow, with a little bounce | `t`, `at` (the feet), `to` the new size, 0.1 to 4 | `dur` then back (stays), `box`, `height` of the body (0.6) |
+| `fly`: lifts off, hovers, lands | `t`, `at` (the feet) | `height` (0.25), `dur` (3), `box` |
+| `invisible`: the place shows through them, bent like glass | `t` | `dur` (2.5), `box`, `at` (the body) for a shimmer |
+| `freeze`: time stops for everything outside `box` | `t` | `box` around the one who still moves, `dur` (2), `at` where the wave starts |
 | `shake`: camera shake alone | `t` | `dur` (0.6) |
+
+`resize`, `fly` and `invisible` change the person themself: run `cut` first. Give a `plate` too, so the place behind them is the real one (without it the gap is filled from around them). With two people in the picture, `box` [left, top, right, bottom] picks one; they must not overlap. `freeze` needs a still camera, and nobody may cross the edge of the box. It can't share a pass with a background change or `behind`.
+
+**Following a hand or a body.** Positions don't have to be typed in one by one:
+
+```sh
+node tools/vfx.mjs track films/<name> hand 0.42 0.51 1.2      # name, where it is (across, down), at which second
+```
+
+Then write `"at": "@hand"`, or `"@hand+0.02,-0.1"` for a point a little to the side. Good pairs: `from`/`at` on the hand, `to` and `body` on the target's chest. It follows forwards and backwards from that second and stops where it loses the point. Check `track.jpg`. Choose a spot with an edge or a pattern (a logo, a watch, a collar), not plain cloth. If it slips, start from another second, use `--from`/`--to` for a shorter stretch, or a bigger `--box` (0.12).
 
 **Damage.** `blast`, `eyebeam`, `web`, `ice`, a thrown `hex` and `hit` hurt whoever they reach: a flash, a ring, sparks and pieces knocked off on the frame they land, then (all but `web` and `ice`) a torn, glowing hole with flames and smoke. They take:
 
 - `damage` 0 (none) to 3 (1), `scar` seconds the wound stays (6), `fire: false` for a wound without flames, `bits` colour of the pieces, `ground` height where they land (0.9)
-- `body`: keyframes of one point on the target, like `[[2, 0.62, 0.4], [2.5, 0.68, 0.42], …]`, from the hit until the wound is gone. The wound then stays on them as they stagger. Without it, it stays where it landed.
+- `body`: a followed point on the target (`"@chest"`), or keyframes like `[[2, 0.62, 0.4], [2.5, 0.68, 0.42], …]`, from the hit until the wound is gone. The wound then stays on them as they stagger. Without it, it stays where it landed.
 
 **In time with the action.** The effects can't make the target react: film the target taking the hit. Step through the clip (`look` at times 1/30 s apart) and find the frame where the arm is fully out: that is `t`. The target should start to recoil when the attack lands, this long after `t`: `eyebeam` 0.07 s, `blast` 0.1, `web` 0.12, `ice` 0.1, `hex` `throw` + 0.25, `hit` 0. If the actor reacts late or early, move `t`. Keyframe `from`/`at` so the power stays on a hand that moves.
 

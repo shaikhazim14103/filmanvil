@@ -8,6 +8,10 @@ import sfx as S
 from sfx import SR, t_, env_exp, noise, norm, lp, hp, bp
 P = sys.argv[1]; J = lambda n: os.path.join(P, n)
 clip, cfg = json.load(open(J('clip.json'))), json.load(open(J('vfx.json'), encoding='utf-8'))
+TR = json.load(open(J('track.json'), encoding='utf-8')) if os.path.exists(J('track.json')) else {}
+for _e in cfg.get('effects', []):
+    for _k, _v in list(_e.items()):
+        if isinstance(_v, str) and _v[:1] == '@': _e[_k] = TR.get(_v[1:].split('+')[0], [[0, .5, .5]])   # a followed point
 N = int(round(clip['frames'] / clip['fps'] * SR)); fx = np.zeros((N, 2)); src = np.zeros((N, 2))
 if os.path.exists(J('source.wav')):
     y, sr = sf.read(J('source.wav'), always_2d=True); assert sr == SR
@@ -45,6 +49,34 @@ def impact(e, t, v, p, burn=True):   # the blow landing: crack, body, pieces fal
 
 
 def hit(e, v): impact(e, e['t'], v, pan_of(e['at']), e.get('burn', True))
+
+
+def punch(e, v):
+    p = pan_of(e['to']); tt = t_(.45); put(fade(norm(np.sin(2 * np.pi * np.cumsum(90 + 240 * (tt / .45) ** 2) / SR) * (tt / .45) ** 2), .02, .01), e['t'] - .45, .2 * v, pan_of(e['at'])); put(S.whoosh(.28), e['t'] - .24, .5 * v, p); put(boom(1.6, 40), e['t'], .7 * v, p); impact(e, e['t'], 1.1 * v, p, e.get('burn', False))
+
+
+def sweep(t, f0, f1, d, v, p):
+    tt = t_(d); f = f0 * (f1 / f0) ** (tt / d); put(fade(norm(np.sin(2 * np.pi * np.cumsum(f) / SR) + .5 * np.sin(2 * np.pi * np.cumsum(f * 1.5) / SR) + .3 * bp(noise(d), 400, 3000)), .03, .12), t, v, p)
+
+
+def resize(e, v):
+    up, p, t = e['to'] > 1, pan_of(e['at']), e['t']; sweep(t, *((160, 55) if up else (300, 1500)), .6, .34 * v, p)
+    if up: put(boom(1.2, 38), t + .5, .6 * v, p)
+    if e.get('dur') is not None: sweep(t + e['dur'], *((55, 160) if up else (1500, 300)), .6, .3 * v, p)
+
+
+def fly(e, v):
+    t, d, p = e['t'], e.get('dur', 3), pan_of(e['at']); put(boom(1.2, 46), t, .55 * v, p); put(S.whoosh(.9), t, .55 * v, p); put(fade(norm(bp(noise(d), 200, 1400)), .4, .5), t, .13 * v, p); put(S.whoosh(.6)[::-1], t + d - .5, .3 * v, p); put(S.thump(.8, 60), t + d, .5 * v, p)
+
+
+def invisible(e, v):
+    t, d, p = e['t'], e.get('dur', 2.5), pan_of(e.get('at', [.5, .5])); sweep(t, 1800, 260, .7, .2 * v, p); sweep(t + d - .6, 260, 1800, .7, .2 * v, p); put(fade(hum(d, 210, 2.3), .5, .5), t, .05 * v, p)
+
+
+def freeze(e, v):
+    t, d = e['t'], e.get('dur', 2); sweep(t, 420, 34, .8, .45 * v, 0); put(boom(1.4, 36), t, .4 * v, 0); put(fade(norm(lp(noise(d), 220)), .3, .2), t, .12 * v, 0)
+    for i in range(int(d / .5)): x = t_(.05); put(np.sin(2 * np.pi * (2100 if i % 2 else 1600) * x) * env_exp(.05, .008), t + .4 + i * .5, .12 * v, 0)
+    put(S.whoosh(.45)[::-1], t + d - .4, .45 * v, 0); put(S.thump(1, 64), t + d, .5 * v, 0)
 
 
 def blast(e, v):
@@ -162,7 +194,7 @@ def hex(e, v):
 def shake(e, v): put(S.rumble(max(.5, e.get('dur', .6)))[::-1], e['t'], .4 * v, 0)
 
 
-FN = dict(hit=hit, eyebeam=eyebeam, web=web, ice=ice, aura=aura, hex=hex, blast=blast, lightning=lightning, portal=portal, slam=slam, disintegrate=disintegrate, shake=shake, forcefield=forcefield, teleport=teleport, speed=speed, hologram=hologram, magic=magic, flame=flame)
+FN = dict(punch=punch, resize=resize, fly=fly, invisible=invisible, freeze=freeze, hit=hit, eyebeam=eyebeam, web=web, ice=ice, aura=aura, hex=hex, blast=blast, lightning=lightning, portal=portal, slam=slam, disintegrate=disintegrate, shake=shake, forcefield=forcefield, teleport=teleport, speed=speed, hologram=hologram, magic=magic, flame=flame)
 for e in cfg.get('effects', []):
     if e.get('sound') is not False: FN[e['type']](e, e.get('volume', 1))
 fx *= .55 * cfg.get('sound', 1)

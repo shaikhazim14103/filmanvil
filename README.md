@@ -55,6 +55,12 @@ Your agent finds the right spot in the picture, shows you stills and renders the
 | **Power-up aura** | flames of light rising around the body |
 | **Chaos magic** | red swirls round the hands, thrown as a stream |
 | **Spark portal** | a ring of flying sparks that opens onto another place |
+| **Super punch** | a glowing fist that lands with a burst of air |
+| **Shrink and grow** | ant-sized or giant, then back |
+| **Flying** | lifts off the ground, hovers and lands |
+| **Invisible** | the background shows through, bent like glass |
+| **Time freeze** | everyone stops except one person |
+| **Tracking** | powers and wounds follow a hand or a body by themselves |
 | **Damage** | attacks leave a burning wound that follows the target, with sparks and flying pieces |
 | **Camera shake** | on its own or with any hit |
 

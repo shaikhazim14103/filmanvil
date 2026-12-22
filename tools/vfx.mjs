@@ -2,13 +2,14 @@
 //   node tools/vfx.mjs new <clip> <project> [--from s] [--to s] [--max 1920]   take the clip in (frames + sound); writes a starter vfx.json
 //   node tools/vfx.mjs look <project> <t> [<t> …]                             stills at those times on one sheet: <project>/look.jpg (--raw: without effects, with a position grid)
 //   node tools/vfx.mjs cut <project> [--how ai|green|empty] [--key "#00b140"] [--plate 0.5]   cut the person out, to change the background or put effects behind them
+//   node tools/vfx.mjs track <project> <name> <x> <y> <t> [--from s] [--to s] [--box .12]   follow a hand or a chest; use it in vfx.json as "@name"
 //   node tools/vfx.mjs render <project> [--workers 2] [--out name.mp4]          sound + picture → <project>/<name>.mp4
 // The original clip is only read, never changed. The effects list is explained in core/vfx/README.md.
 import fs from 'fs'; import path from 'path'; import { spawnSync } from 'child_process'; import { fileURLToPath } from 'url';
 const LIB = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), args = process.argv.slice(2);
 const die = (m, c = 1) => { console.error(m); process.exit(c); };
 const opt = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args.splice(i, 2)[1] : d; }, flag = k => { const i = args.indexOf(k); return i >= 0 ? !!args.splice(i, 1) : false; };
-const USAGE = 'usage: node tools/vfx.mjs new <clip> <project> [--from s] [--to s] [--max 1920] | look <project> <t>… [--raw] | cut <project> [--how ai|green|empty] [--key "#rrggbb"] [--plate s|picture] [--fast] [--low .14] [--high .6] | render <project> [--workers 2] [--out name.mp4]';
+const USAGE = 'usage: node tools/vfx.mjs new <clip> <project> [--from s] [--to s] [--max 1920] | look <project> <t>… [--raw] | cut <project> [--how ai|green|empty] [--key "#rrggbb"] [--plate s|picture] [--fast] [--low .14] [--high .6] | track <project> <name> <x> <y> <t> [--from s] [--to s] [--box .12] | render <project> [--workers 2] [--out name.mp4]';
 const PY = (process.platform === 'win32' ? ['.venv/Scripts/python.exe'] : ['.venv/bin/python']).map(p => path.join(LIB, p)).find(p => fs.existsSync(p)) || (process.platform === 'win32' ? 'python' : 'python3');
 let LOG = null;
 function run(cmd, a, what) {
@@ -18,10 +19,10 @@ function run(cmd, a, what) {
   return out;
 }
 const num = (v, n) => { if (v == null) return null; if (!Number.isFinite(+v) || +v < 0) die(`${n} must be a number of seconds`, 2); return +v; };
-const from = num(opt('--from'), '--from'), to = num(opt('--to'), '--to'), max = +opt('--max', 1920), workers = opt('--workers', '2'), outName = opt('--out'), raw = flag('--raw'), how = opt('--how', 'ai'), key = opt('--key'), plate = opt('--plate'), low = opt('--low'), high = opt('--high'), fast = flag('--fast');
+const from = num(opt('--from'), '--from'), to = num(opt('--to'), '--to'), max = +opt('--max', 1920), workers = opt('--workers', '2'), outName = opt('--out'), raw = flag('--raw'), how = opt('--how', 'ai'), key = opt('--key'), plate = opt('--plate'), low = opt('--low'), high = opt('--high'), fast = flag('--fast'), box = opt('--box');
 const [cmd, ...rest] = args;
 function backgrounds(P, cfg, clip) {   // new background pictures and videos → bg/<n>/ as frames at the clip's rate; kept until the file or its settings change
-  const list = [cfg.background ?? []].flat(); if ((list.length || (cfg.effects ?? []).some(e => e.behind)) && !fs.existsSync(path.join(P, 'cut.json'))) die(`the person has to be cut out first: node tools/vfx.mjs cut ${P}`);
+  const list = [cfg.background ?? []].flat(); if ((list.length || (cfg.effects ?? []).some(e => e.behind || ['resize', 'fly', 'invisible'].includes(e.type))) && !fs.existsSync(path.join(P, 'cut.json'))) die(`the person has to be cut out first: node tools/vfx.mjs cut ${P}`);
   list.forEach((b, i) => {
     if (!b.replace || b.replace[0] === '#') return; const f = [path.resolve(P, b.replace), path.resolve(b.replace)].find(p => fs.existsSync(p)) || die(`background not found: ${b.replace}`);
     const still = /\.(jpe?g|png|webp|bmp|tiff?)$/i.test(f), d = path.join(P, 'bg', String(i)), len = Math.min(b.to ?? 1e9, clip.frames / clip.fps) - (b.from ?? 0), id = [f, fs.statSync(f).mtimeMs, b.start ?? 0, len, clip.w, clip.h].join('|');
@@ -58,6 +59,9 @@ if (cmd === 'new') {
   const P = path.resolve(rest[0] || die(USAGE, 2)); if (!fs.existsSync(path.join(P, 'clip.json'))) die(`${rest[0]} is not a vfx project`); if (!['ai', 'green', 'empty'].includes(how)) die(USAGE, 2);
   LOG = path.join(P, 'logs', 'cut.log'); fs.writeFileSync(LOG, '');
   console.log(run(PY, ['-X', 'utf8', 'core/vfx/cut.py', P, '--how', how, ...(key ? ['--key', key] : []), ...(plate ? ['--plate', plate] : []), ...(low ? ['--low', low] : []), ...(high ? ['--high', high] : []), ...(fast ? ['--fast'] : [])], 'cutting out').trim().split('\n').filter(l => !/^\d+\/\d+ /.test(l)).join('\n'));
+} else if (cmd === 'track') {
+  const [dir, name, x, y, t] = rest, P = path.resolve(dir || die(USAGE, 2)); if (![x, y, t].every(v => v != null && Number.isFinite(+v)) || !/^[\w-]+$/.test(name)) die(USAGE, 2); if (!fs.existsSync(path.join(P, 'clip.json'))) die(`${dir} is not a vfx project`);
+  console.log(run(PY, ['-X', 'utf8', 'core/vfx/track.py', P, name, x, y, t, ...(from != null ? ['--from', String(from)] : []), ...(to != null ? ['--to', String(to)] : []), ...(box ? ['--box', box] : [])], 'tracking').trim());
 } else if (cmd === 'look' || cmd === 'render') {
   const [dir, ...times] = rest; if (!dir) die(USAGE, 2); const P = path.resolve(dir), C = path.join(P, 'clip.json'); if (!fs.existsSync(C)) die(`${dir} is not a vfx project (start one with: node tools/vfx.mjs new <clip> ${dir})`);
   const { w, h, fps, source } = JSON.parse(fs.readFileSync(C, 'utf8')), size = ['--size', `${w}x${h}`];

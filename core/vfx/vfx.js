@@ -7,6 +7,9 @@ import { VS, BGP, BGM, PERSON, BASE, LIGHT, PVS, PFS, BLUR, FINAL } from './shad
 const json = async u => { const r = await fetch(u); if (!r.ok) throw new Error(`${u}: ${r.status}`); return r.json(); };
 const image = async src => { const i = new Image(); i.src = src; try { await i.decode(); } catch { throw new Error(`cannot load picture ${src}`); } return i; };
 const clip = await json('clip.json'), list = await json('vfx.json');
+// "@name" = a point followed with tools/vfx.mjs track; "@name+0.02,-0.1" = the same, moved a little
+{ let TR = null; const pos = async v => { const [, n, dx = 0, dy = 0] = v.match(/^@([\w-]+)(?:\+(-?[\d.]+),(-?[\d.]+))?$/) ?? []; TR ??= await json('track.json').catch(() => ({})); if (!TR[n]) throw new Error(`vfx.json: no followed point "${v}" (known: ${Object.keys(TR).map(k => '@' + k).join(', ') || 'none, make one with: node tools/vfx.mjs track'})`); return TR[n].map(([t, x, y]) => [t, x + +dx, y + +dy]); };
+  for (const e of list.effects ?? []) for (const k in e) if (typeof e[k] === 'string' && e[k][0] === '@') e[k] = await pos(e[k]); }
 const W = clip.w, H = clip.h, ASP = W / H, FPS = clip.fps, DUR = clip.frames / FPS;
 const frameSrc = t => `frames/${String(clamp(Math.round(t * FPS), 0, clip.frames - 1) + 1).padStart(6, '0')}.jpg`;
 const rgb = h => [1, 3, 5].map(i => Math.pow(parseInt(h.slice(i, i + 2), 16) / 255, 2.2));
@@ -46,9 +49,10 @@ gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 
 ['a0', 'a1', 'a2'].forEach((n, i) => { const l = gl.getAttribLocation(pPart.p, n); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, i < 2 ? 4 : 3, gl.FLOAT, false, 44, i * 16); gl.vertexAttribDivisor(l, 1); });
 const tS = tex(W, H, gl.RGBA16F), tE = tex(W, H, gl.RGBA16F), fS = fbo(tS, tE);
 const LV = [1, 2, 3, 4, 5].map(i => { const w = Math.max(2, W >> i), h = Math.max(2, H >> i), a = tex(w, h, gl.RGBA16F), b = tex(w, h, gl.RGBA16F); return { w, h, a, b, fa: fbo(a), fb: fbo(b) }; });
-const tEch = [0, 1, 2, 3, 4].map(() => tex(2, 2)); const tPaint = tex(2, 2), tF = tex(2, 2), tPlate = tex(2, 2), tRel = tex(2, 2), tIn = tex(2, 2), tLay = tex(2, 2), tDark = tex(2, 2);
+const tEch = [0, 1, 2, 3, 4].map(() => tex(2, 2)); const tHold = tex(2, 2), tPaint = tex(2, 2), tF = tex(2, 2), tPlate = tex(2, 2), tRel = tex(2, 2), tIn = tex(2, 2), tLay = tex(2, 2), tDark = tex(2, 2);
 const pBgp = prog(VS, BGP), pBgm = prog(VS, BGM), pPer = prog(VS, PERSON), mips = t => { gl.bindTexture(gl.TEXTURE_2D, t); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.generateMipmap(gl.TEXTURE_2D); return t; };
-const use = list.background != null || (list.effects ?? []).some(e => e.behind), big = (...a) => use ? tex(W, H, ...a) : tex(2, 2, ...a);   // the layers cost memory: only when needed
+const BODY = ['resize', 'fly', 'invisible'], isBody = e => BODY.includes(e.type);   // these change the cut-out person themself
+const use = list.background != null || (list.effects ?? []).some(e => e.behind || isBody(e)), big = (...a) => use ? tex(W, H, ...a) : tex(2, 2, ...a);   // the layers cost memory: only when needed
 const tP = mips(big(gl.RGBA16F)), tB = mips(big(gl.RGBA16F)), tB2 = big(gl.RGBA16F), tS1 = big(gl.RGBA16F), tE1 = big(gl.RGBA16F), fP = fbo(tP), fB = fbo(tB, tB2), f1 = fbo(tS1, tE1), tMk = mips(tex(2, 2)), tFg = tex(2, 2), tBg = tex(2, 2); let bgNow = null;
 const lay = document.createElement('canvas'), dark = document.createElement('canvas'), paint = document.createElement('canvas'); lay.width = dark.width = paint.width = W; lay.height = dark.height = paint.height = H;
 const gL = lay.getContext('2d'), gD = dark.getContext('2d'), gP = paint.getContext('2d');   // light (added), dark (darkens), paint (solid colour over the picture)
@@ -362,10 +366,54 @@ const FX = {
     g.globalAlpha = 1;
   },
 
+  // Super punch. at = the fist (keyframed or followed), to = where it lands, t = the frame it lands. damage, size, burn: true for a wound
+  punch(e, u, t, S) {
+    const c = e.rgb, b = key(e.to, e.t), a = key(e.at, Math.min(t, e.t)), sz = e.size ?? 1, k = e.strength ?? 1, R = e.rnd; if (u < -.5 || u > (e.burn ? e.scar ?? 6 : 3)) return;
+    const a0 = key(e.at, e.t - .4), th = Math.atan2(b[1] - a0[1], b[0] - a0[0]);
+    if (u < .12) { const g = u < 0 ? ss(seg(u, -.5, -.05)) : 1 - u / .12; S.o.push([a[0], a[1], .04 * sz * g, g * .8, c]); light(S, a, .4, 1.3 * g * k, c);
+      for (let i = 0; i < 26; i++) { const q = (R(i) + t * 3) % 1, o = (R(i + 30) - .5) * .09 * sz; part(S, a[0] - Math.cos(th) * q * .2 * sz - Math.sin(th) * o, a[1] - Math.sin(th) * q * .2 * sz + Math.cos(th) * o, .05 * sz, .0022, th, c, g * (1 - q) * 3, 0); } }
+    if (u < 0) return; hurt(S, e, t, u, b, a0, { burn: !!e.burn, size: 1.25, bits: 34 }); shake(S, .02 * Math.exp(-u * 5) * k);
+    if (u < .55) for (const [d, m] of [[0, 1], [.07, .7], [.14, .45]]) { const v = u - d; if (v > 0 && v < .4) S.w.push([b[0] + Math.cos(th) * v * .5, b[1] + Math.sin(th) * v * .5, .02 + .5 * m * eo(v / .4), .03 * m * (1 - v / .4) * k, 1, .04]); }   // air pushed out behind them
+    for (let i = 0; i < 80; i++) { const l = .15 + .3 * R(i + 60); if (u > l) continue; const d = th + (R(i + 140) - .5) * .9, sp = (.8 + 2 * R(i + 220)) * sz, q = (1 - Math.exp(-u * 5)) / 5; part(S, b[0] + Math.cos(d) * sp * q, b[1] + Math.sin(d) * sp * q, .05 * (1 - u / l), .002, d, [lerp(c[0], 1, .5), lerp(c[1], 1, .5), lerp(c[2], 1, .5)], (1 - u / l) * 4, 0); }
+  },
+
+  // Shrink or grow (needs cut). at = the feet, to = the new size (0.3 small, 1.6 giant), dur (then back; default: stays), box: only the person inside it
+  resize(e, u, t, S) {
+    const c = e.rgb, at = key(e.at, t), big = e.to > 1, h = e.height ?? .6; for (const [j, v] of [u, e.dur == null ? -1 : u - e.dur].entries()) { if (v < 0 || v > 1.6) continue; const f = Math.exp(-v * 3.2), s = j ? lerp(e.to, 1, eo(seg(v, 0, .5))) : lerp(1, e.to, eo(seg(v, 0, .5))), m = [at[0], at[1] - h * s * .5];
+      light(S, m, .6, 1.8 * f, c); if (v < .6) S.w.push([m[0], m[1], .04 + .45 * eo(v / .6), .016 * (1 - v / .6), 1, .05]); if (big !== !!j) shake(S, .02 * Math.exp(-Math.pow((v - .45) * 7, 2)));
+      for (let i = 0; i < 90; i++) { const l = .4 + .8 * e.rnd(i + j * 300), q = v / l; if (q > 1) continue; const a = e.rnd(i + 100 + j * 300) * 6.283, r = h * (.15 + .55 * e.rnd(i + 200)) * ((big !== !!j) ? q : 1 - q); part(S, m[0] + Math.cos(a) * r * .7, m[1] + Math.sin(a) * r, .012, .0022, a, c, (1 - q) * 4, 0); } }
+  },
+
+  // Fly (needs cut). at = the feet, height (0.25), dur, box: only the person inside it
+  fly(e, u, t, S) {
+    const d = e.dur ?? 3, c = e.rgb, at = key(e.at, t), up_ = bodyAt(t, e).up, R = e.rnd; if (u < 0 || u > d + 1.2) return; for (const [v, p] of [[u, 1], [u - d, .7]]) { if (v < 0 || v > 1.4) continue; light(S, at, .4, 1.6 * Math.exp(-v * 5) * p, c); shake(S, .012 * Math.exp(-v * 6) * p); if (v < .5) S.w.push([at[0], at[1], .03 + .5 * eo(v / .5), .02 * (1 - v / .5) * p, .25, .05]);
+      for (let i = 0; i < 40; i++) { const l = .7 + R(i) * .7, q = v / l; if (q > 1) continue; const a = R(i + 40) * 6.283, r = .34 * (1 - Math.exp(-v * 4)) * R(i + 80), s = .03 + .07 * Math.sqrt(q); part(S, at[0] + Math.cos(a) * r, at[1] + Math.sin(a) * r * .25 - .03 * q, s * 1.3, s, a, [.36, .33, .31], .4 * p * (1 - q) ** 1.5 * seg(q, 0, .08), 1, R(i + 120)); } }
+    const k = env(u, d, .2, .3); if (up_ > .005) { for (let i = 0; i < 36; i++) { const q = (R(i + 200) + u * 1.6) % 1; part(S, at[0] + (R(i + 240) - .5) * .12, at[1] - up_ + q * Math.max(.06, up_ * .9), .02, .002, 1.57, c, k * (1 - q) * 2.6, 0); } light(S, [at[0], at[1] - up_], .25, .7 * k, c); }
+  },
+
+  // Invisible (needs cut): the place shows through them, bent like glass. dur, box: only the person inside it
+  invisible(e, u, t, S) { const d = e.dur ?? 2.5; if (!e.at || u < 0 || u > d + .5) return; const p = key(e.at, t); for (const v of [u, u - d + .6]) if (v > 0 && v < .8) for (let i = 0; i < 50; i++) { const q = v / .8, y = e.rnd(i) - .5; part(S, p[0] + (e.rnd(i + 60) - .5) * .2, p[1] + y * .55 - q * .05, .005, .0022, 1.57, e.rgb, Math.sin(q * 3.14) * e.rnd(i + 120) * 4, 0); } },
+
+  // Time stops. Everything outside "box" (the one who can still move) holds still for dur; at = where the wave starts. Needs a still camera
+  freeze(e, u, t, S) {
+    const d = e.dur ?? 2; if (u < 0 || u > d + .3) return; const p = key(e.at ?? [.5, .5], e.t), b = e.box ?? [0, 0, 0, 0]; S.fz = { e, k: 1 - ss(seg(u, d, d + .18)), p: [p[0] / ASP, p[1]], r: 2.4 * ss(seg(u, 0, .7)) + .001, b };
+    if (u < .7) S.w.push([p[0], p[1], 2.4 * ss(u / .7), .03 * (1 - u / .7), 1, .06]); if (u > d) S.flash += .1 * (1 - (u - d) / .3);
+    for (let i = 0; i < 90; i++) { const x = e.rnd(i) * ASP, y = e.rnd(i + 90), on = env(u, d + .2, .6, .2); part(S, x, y, .0035, .0035, .78, [.7, .9, 1], on * (.4 + .6 * Math.sin(t * 2 + i)) * 1.6, 0); }   // dust hanging in the air
+  },
+
   // Camera shake alone. dur, strength
   shake(e, u, t, S) { const d = e.dur ?? .6; if (u >= 0 && u <= d) shake(S, .02 * (e.strength ?? 1) * (1 - u / d) ** 1.5); },
 };
-const COLOR = { hit: '#ff8a2a', eyebeam: '#ff2a14', web: '#f4f6f8', ice: '#8fd8ff', aura: '#ffd23a', hex: '#ff1f4a', blast: '#4fb4ff', lightning: '#8f7bff', portal: '#35e0c8', slam: '#ff9a3d', disintegrate: '#ff7a2e', shake: '#ffffff', forcefield: '#3aa8ff', teleport: '#7a6bff', speed: '#ffc23a', hologram: '#3fd0ff', magic: '#ffa02e', flame: '#ff6a1e' };
+function bodyAt(t, only) {   // how the cut-out person is changed at t
+  const o = { sc: 1, up: 0, gone: 0, at: [.5, .9], box: [0, 0, 1, 1], on: false };
+  for (const e of only ? [only] : fx.filter(isBody)) { const u = t - e.t; if (u < 0 || (e.dur != null && u > e.dur + .6)) continue; const d = e.dur;
+    if (e.type === 'resize') { const w = v => { const q = clamp(v / .5); return 1 - Math.exp(-6 * q) * Math.cos(q * 9) * (1 - q); }; o.sc *= Math.exp(Math.log(e.to) * (w(u) - (d == null || u < d ? 0 : w(u - d)))); }
+    if (e.type === 'fly') o.up += (e.height ?? .25) * (ss(seg(u, 0, .8)) - ss(seg(u, d - .6, d))) + (u < d ? .012 * Math.sin(u * 3) * env(u, d, .8, .6) : 0);
+    if (e.type === 'invisible') o.gone = Math.max(o.gone, ss(seg(u, 0, .6)) * (1 - ss(seg(u, d - .6, d))));
+    if (e.at) { const p = key(e.at, t); if (e.type !== 'invisible') o.at = [p[0] / ASP, p[1]]; } if (e.box) o.box = e.box; o.on = true; }
+  return o;
+}
+const COLOR = { punch: '#ffc24a', resize: '#ff5a3c', fly: '#8fd0ff', invisible: '#7fd8ff', freeze: '#7fc8ff', hit: '#ff8a2a', eyebeam: '#ff2a14', web: '#f4f6f8', ice: '#8fd8ff', aura: '#ffd23a', hex: '#ff1f4a', blast: '#4fb4ff', lightning: '#8f7bff', portal: '#35e0c8', slam: '#ff9a3d', disintegrate: '#ff7a2e', shake: '#ffffff', forcefield: '#3aa8ff', teleport: '#7a6bff', speed: '#ffc23a', hologram: '#3fd0ff', magic: '#ffa02e', flame: '#ff6a1e' };
 const GRADE = {   // lift, gain, saturation, contrast
   none: [[0, 0, 0], [1, 1, 1], 1, 0], cinematic: [[-.012, .004, .022], [1.03, 1, .95], 1.04, .3], cold: [[0, .006, .03], [.94, .99, 1.07], .9, .2],
   warm: [[.016, .006, -.01], [1.06, 1.01, .92], 1.04, .15], night: [[-.01, 0, .035], [.48, .58, .82], .62, .1], bleak: [[.01, .01, .012], [.98, 1, 1], .45, .4],
@@ -377,8 +425,9 @@ const LOOK = { none: [[1, 1, 1], 1], dark: [[.22, .23, .27], .8], night: [[.1, .
 const fx = list.effects || [];
 for (const [i, e] of fx.entries()) {
   if (!FX[e.type]) throw new Error(`vfx.json: unknown effect "${e.type}" (known: ${Object.keys(FX).join(', ')})`);
-  for (const [k, types] of [['t', Object.keys(FX)], ['from', ['blast', 'web', 'ice']], ['to', ['blast', 'eyebeam', 'web', 'ice']], ['at', ['lightning', 'portal', 'slam', 'forcefield', 'hologram', 'magic', 'flame', 'eyebeam', 'aura', 'hex', 'hit']], ['box', ['disintegrate', 'teleport']], ['to', ['teleport']], ['plate', ['disintegrate', 'teleport', 'speed']]])
+  for (const [k, types] of [['t', Object.keys(FX)], ['from', ['blast', 'web', 'ice']], ['to', ['blast', 'eyebeam', 'web', 'ice']], ['at', ['lightning', 'portal', 'slam', 'forcefield', 'hologram', 'magic', 'flame', 'eyebeam', 'aura', 'hex', 'hit', 'punch', 'resize', 'fly']], ['to', ['punch', 'resize']], ['box', ['disintegrate', 'teleport']], ['to', ['teleport']], ['plate', ['disintegrate', 'teleport', 'speed']]])
     if (types.includes(e.type) && (e[k] ??= k === 'plate' ? list.plate : undefined) == null) throw new Error(`vfx.json: effect ${i + 1} (${e.type}) needs "${k}"`);
+  if (e.type === 'resize' && !(e.to >= .1 && e.to <= 4)) throw new Error(`vfx.json: effect ${i + 1} (resize): "to" is the new size, 0.1 to 4`); if (['fly', 'invisible'].includes(e.type)) e.dur ??= e.type === 'fly' ? 3 : 2.5;
   e.seed ??= i + 1; e.color ??= e.type === 'portal' && e.sparks ? '#ff9a1f' : COLOR[e.type]; e.rgb = rgb(e.color);
   const tab = Float32Array.from({ length: 2048 }, mulberry(e.seed * 7919 + 5)); e.rnd = n => tab[n & 2047];
   e.bitsRgb = rgb(e.bits ?? '#5a5560'); { const r = mulberry(e.seed * 401); e.wound = []; for (let i = 0; i < 8; i++) { let a = (i + r() * .7) / 8 * 6.283, x = 0, y = 0; const ln = [[0, 0]]; for (let j = 0, n = 3 + Math.floor(r() * 5); j < n; j++) { a += (r() - .5) * 1.1; x += Math.cos(a) * .17; y += Math.sin(a) * .17; ln.push([x, y]); } e.wound.push(ln); } }   // cracks of a wound, in units of its radius
@@ -429,8 +478,8 @@ if (D) {
   console.log(`disintegrate: ${D.bits.length} pieces`);
 }
 // the background: one entry, or a list of entries with from/to
-const bgs = [list.background ?? []].flat(), cut = use ? await json('cut.json').catch(() => { throw new Error('the person is not cut out yet: node tools/vfx.mjs cut <project>'); }) : null;
-const off = fx.find(e => ['teleport', 'disintegrate', 'speed', 'shake'].includes(e.type) && (e.behind || (use && e.type !== 'shake')));
+const bgs = [list.background ?? []].flat(), clean = use && fx.some(isBody) && list.plate != null ? { plain: true, replace: 'plate', flat: await image(typeof list.plate === 'number' ? frameSrc(list.plate) : list.plate), fit: [1, 1, 0, 0], relight: 0, match: [1, 1, 1], from: -1e9, to: 1e9 } : null, cut = use ? await json('cut.json').catch(() => { throw new Error('the person is not cut out yet: node tools/vfx.mjs cut <project>'); }) : null;
+const off = fx.find(e => ['teleport', 'disintegrate', 'speed', 'freeze', 'shake'].includes(e.type) && (e.behind || (use && e.type !== 'shake')));
 if (off) throw new Error(`vfx.json: ${off.type} can't be used ${off.behind ? 'behind the person' : 'together with a background change or an effect behind the person. Do it in two rounds: render the background first, then take that film in as a new clip for ' + off.type}`);
 const mean = im => { const c = document.createElement('canvas'); c.width = c.height = 16; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0, 16, 16); const d = g.getImageData(0, 0, 16, 16).data; return [0, 1, 2].map(i => { let s = 0; for (let j = i; j < d.length; j += 4) s += Math.pow(d[j] / 255, 2.2); return s / 256 + .004; }); };
 async function personLight(times) {   // the person's average colour over a few frames, null when nobody is in them
@@ -460,18 +509,19 @@ const grade = GRADE[list.grade ?? 'none']; if (!grade) throw new Error(`vfx.json
 
 // ---------- frame ----------
 let shown = '';
-const newS = () => ( { w: [], port: [], l: [], o: [], b: [], p: [[], [], []], shake: 0, flash: 0, dis: null, f: [], h: [], k: [], tp: null, ec: null, where: [] });
+const newS = () => ( { w: [], port: [], l: [], o: [], b: [], p: [[], [], []], shake: 0, flash: 0, dis: null, fz: null, f: [], h: [], k: [], tp: null, ec: null, where: [] });
 const arr = (P, n, a, f) => { if (a.length) gl[f](P.u(n), new Float32Array(a.flat())); };
 async function collect(t, S, list) {   // run the effects of one layer, filling S and the two drawing canvases
   const sp = list.find(e => e.type === 'speed' && t >= e.t && t <= e.t + (e.dur ?? 2));
   if (sp) for (let i = 0; i < 6; i++) S.where.push(await where(Math.max(sp.t, t - (sp.trail ?? .4) * i / 5)));
   gL.globalCompositeOperation = 'source-over'; gL.globalAlpha = 1; gL.fillStyle = '#000'; gL.fillRect(0, 0, W, H); gL.globalCompositeOperation = 'lighter'; gD.clearRect(0, 0, W, H); gP.clearRect(0, 0, W, H);
   for (const e of list) FX[e.type](e, t - e.t, t, S);
+  if (S.fz) up(tHold, await image(frameSrc(S.fz.e.t)));
   if (S.ec) for (const [i, x] of S.ec.times.entries()) up(tEch[i], await image(frameSrc(x)));
 }
 function draw(t, S, from, pre, em, target) {   // one layer of effects over "from", into "target"
   up(tLay, lay); up(tDark, dark); up(tPaint, paint); gl.viewport(0, 0, W, H); gl.bindFramebuffer(gl.FRAMEBUFFER, target); gl.disable(gl.BLEND); gl.bindVertexArray(vaoQ);
-  let P = pBase; gl.useProgram(P.p); [['uF', from], ['uEm', em], ['uMk', tMk], ['uPlate', tPlate], ['uRel', tRel], ['uIn', tIn], ['uDark', tDark], ['uPaint', tPaint], ...tEch.map((x, i) => ['uE' + i, x])].forEach(([n, x], i) => bind(P, n, x, i));
+  let P = pBase; gl.useProgram(P.p); [['uF', from], ['uEm', em], ['uMk', tMk], ['uPlate', tPlate], ['uRel', tRel], ['uIn', tIn], ['uDark', tDark], ['uPaint', tPaint], ['uHold', tHold], ...tEch.map((x, i) => ['uE' + i, x])].forEach(([n, x], i) => bind(P, n, x, i));
   gl.uniform1f(P.u('uAsp'), ASP); gl.uniform1f(P.u('uT'), t); gl.uniform1f(P.u('uInAsp'), inAsp); gl.uniform1i(P.u('uPre'), pre);
   S.w = S.w.slice(0, 6); S.port = S.port.slice(0, 2); S.b = S.b.slice(0, 3); S.o = S.o.slice(0, 6);
   gl.uniform1i(P.u('nW'), S.w.length); arr(P, 'uW', S.w.map(a => a.slice(0, 4)), 'uniform4fv'); arr(P, 'uWs', S.w.map(a => a.slice(4)), 'uniform2fv');
@@ -481,6 +531,7 @@ function draw(t, S, from, pre, em, target) {   // one layer of effects over "fro
   gl.uniform1f(P.u('uTh'), (S.tp?.e ?? S.ec?.e)?.threshold ?? .13); gl.uniform1i(P.u('nT'), S.tp ? 1 : 0); gl.uniform1i(P.u('nE'), S.ec ? 5 : 0);
   gl.uniform1i(P.u('uMask'), TP?.cut ? 1 : 0); if (S.tp) { gl.uniform4f(P.u('uTb'), ...S.tp.box); gl.uniform4f(P.u('uTo'), ...S.tp.to); gl.uniform4f(P.u('uTa'), ...S.tp.a.slice(0, 3), TP.mid); gl.uniform4f(P.u('uTz'), ...S.tp.z); gl.uniform3f(P.u('uTc'), ...TP.rgb); }
   if (S.ec) gl.uniform4f(P.u('uEc'), ...S.ec.e.rgb, S.ec.k);
+  gl.uniform4f(P.u('uFz'), S.fz?.k ?? 0, ...(S.fz?.p ?? [0, 0]), S.fz?.r ?? 1); gl.uniform4f(P.u('uFb'), ...(S.fz?.b ?? [0, 0, 0, 0]));
   gl.uniform1i(P.u('nD'), S.dis ? 1 : 0); if (S.dis) { gl.uniform4f(P.u('uBox'), ...S.dis.box); gl.uniform4f(P.u('uDis'), S.dis.prog, D.threshold ?? .13, 2.6 * (D.strength ?? 1), 0); gl.uniform3f(P.u('uDc'), ...D.rgb); }
   gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
@@ -502,7 +553,8 @@ async function backdrop(t, n, b, k, S) {
   P = pBgm; pass(P, fB); bind(P, 'uP', tP, 0); bind(P, 'uMk', tMk, 1); gl.uniform1f(P.u('uBlur'), (b?.blur ?? 0) * k * .03 * H); gl.uniform1f(P.u('uSat'), lerp(1, L[1], k)); gl.uniform3f(P.u('uGn'), ...L[0].map(v => lerp(1, v, k)));
   gl.uniform4f(P.u('uShd'), b?.ground ?? 0, b?.ground ? (b.shadow ?? .55) * k : 0, b?.lean ?? .5, .22); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tB); gl.generateMipmap(gl.TEXTURE_2D);
   await collect(t, S, fx.filter(e => e.behind)); draw(t, S, tB, 1, tP, f1);
-  P = pPer; pass(P, f1); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); bind(P, 'uFg', tFg, 0); bind(P, 'uMk', tMk, 1); bind(P, 'uBk', tB, 2); gl.uniform1f(P.u('uAsp'), ASP); gl.uniform1f(P.u('uWrap'), b?.replace ? .3 * k : 0);
+  P = pPer; pass(P, f1); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); bind(P, 'uFg', tFg, 0); bind(P, 'uMk', tMk, 1); bind(P, 'uBk', tB, 2); gl.uniform1f(P.u('uAsp'), ASP); gl.uniform1f(P.u('uWrap'), b?.replace && !b.plain ? .3 * k : 0);
+  const bd = bodyAt(t); gl.uniform1f(P.u('uT'), t); gl.uniform3f(P.u('uBc'), bd.on ? bd.sc : 0, bd.up, 0); gl.uniform4f(P.u('uBd'), ...bd.at, 0, bd.gone); gl.uniform4f(P.u('uBb'), ...bd.box);
   gl.uniform1f(P.u('uRl'), (b?.relight ?? 0) * k); gl.uniform4f(P.u('uSun'), ...(b?.sun?.at ?? [0, 0]), (b?.sun ? b.sun.strength ?? 1 : 0) * k, 0); gl.uniform3f(P.u('uSunC'), ...rgb(b?.sun?.color ?? '#ffd9a8'));
   const pr = (b?.person ?? (['night', 'dark'].includes(b?.look) ? .5 : 0)) * k; gl.uniform3f(P.u('uMt'), ...[0, 1, 2].map(i => lerp(1, b?.match?.[i] ?? 1, k) * lerp(1, L[0][i], pr)));
   gl.uniform1i(P.u('nL'), S.l.length); arr(P, 'uL', S.l.map(a => a.slice(0, 4)), 'uniform4fv'); arr(P, 'uLc', S.l.map(a => a[4]), 'uniform3fv'); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.disable(gl.BLEND);
@@ -510,9 +562,9 @@ async function backdrop(t, n, b, k, S) {
 const raw = /[?&]raw/.test(location.search);
 async function render(t) {
   const src = frameSrc(t), num = +src.match(/(\d+)\.jpg$/)[1]; if (src !== shown) { up(tF, await image(src)); shown = src; }
-  const S = newS(), B = newS(), b = raw ? null : bgs.find(b => t >= (b.from ?? 0) && t < (b.to ?? 1e9)), fd = b?.fade ?? .4;
+  const S = newS(), B = newS(), b = raw ? null : bgs.find(b => t >= (b.from ?? 0) && t < (b.to ?? 1e9)) ?? (bodyAt(t).on ? clean : null), fd = b?.fade ?? .4;
   const k = b ? Math.min(b.from == null || !fd ? 1 : ss(seg(t, b.from, b.from + fd)), b.to == null || !fd ? 1 : 1 - ss(seg(t, b.to - fd, b.to))) : 0;
-  const layered = !raw && (k > 0 || fx.some(e => e.behind && t > e.t - 1 && t < e.t + (e.dur ?? 4) + 3)); if (layered) await backdrop(t, num, b, k, B);
+  const layered = !raw && (k > 0 || fx.some(e => (e.behind || isBody(e)) && t > e.t - 1 && t < e.t + (e.dur ?? (isBody(e) ? 1e9 : 4)) + 3)); if (layered) await backdrop(t, num, b, k, B);
   if (!raw && TP?.cut) { up(tMk, await image(`mask/${String(num).padStart(6, '0')}.png`)); gl.generateMipmap(gl.TEXTURE_2D); }
   await collect(t, S, raw ? [] : fx.filter(e => !e.behind)); draw(t, S, layered ? tS1 : tF, layered ? 2 : 0, layered ? tE1 : tP, fS); S.shake += B.shake; S.flash += B.flash;
  gl.bindVertexArray(vaoQ); gl.useProgram(pBlur.p); let from = tE, fw = W, fh = H;

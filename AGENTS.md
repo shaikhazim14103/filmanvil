@@ -1,4 +1,4 @@
-# Framecraft: instructions for agents
+# FilmAnvil: instructions for agents
 
 This repository is a library of film styles. Each style has a `styles/<slug>/STYLE.md` (what the style is) and one demo film made entirely in code (`DEMO.md` and `demo/`). People pick a style and ask for a film about **their own** topic. Your job is to direct and produce that film.
 
@@ -12,14 +12,14 @@ This repository is a library of film styles. Each style has a `styles/<slug>/STY
 | Tool commands and flags | [`core/README.md`](core/README.md) |
 | Effects (VFX) or a new background on the user's own video clip or a finished film | [`core/vfx/README.md`](core/vfx/README.md) (no style or treatment needed) |
 | Editing the user's own clips into one video: cutting, transitions, captions, music, cuts on the beat | [`core/edit/README.md`](core/edit/README.md) (no style or treatment needed) |
-| The user wants to change a style and keep it as their own, or make their own style from a blank page, or names a style in `~/framecraft-my-styles/` | [`MY-STYLES.md`](MY-STYLES.md) |
+| The user wants to change a style and keep it as their own, or make their own style from a blank page, or names a style in `~/filmanvil-my-styles/` | [`MY-STYLES.md`](MY-STYLES.md) |
 | Adding a style to the library (owner only) | [`MAINTAINING.md`](MAINTAINING.md) |
 
 **Films outside `styles/` are the user's: no library credit, no watermark.**
 
 ## Start
 
-- **Their own styles first.** If `~/framecraft-my-styles/README.md` exists, read it: it lists every style the user has saved, wherever it's kept, and their own styles ([`MY-STYLES.md`](MY-STYLES.md)) count like library styles. When they name a style, look there first, then in the library.
+- **Their own styles first.** If `~/filmanvil-my-styles/README.md` exists (or `~/framecraft-my-styles/README.md`, the folder's name before the project was renamed), read it: it lists every style the user has saved, wherever it's kept, and their own styles ([`MY-STYLES.md`](MY-STYLES.md)) count like library styles. When they name a style, look there first, then in the library.
 - **Their language.** Talk to them in the language they write in. When they started the skill without writing anything, your first question is always the language, even when their settings, memory or earlier messages suggest one: the `AskUserQuestion` tool, a question of its own headed "Language 语言" with two options, 中文 and English (the tool adds Other, where they type any other language). Use it from then on, and as the film's default language.
 - **No request yet** (they only started the skill, or said hello): offer the ways in with one question, using the `AskUserQuestion` tool, in their language, with the first as the recommended one:
   1. a film in a library style (**Finding the style**);
@@ -71,7 +71,7 @@ All 66 styles · 全部风格:
    - whether they have material of their own: a voice recording or a preferred voice, music, photos, logos, fonts, and for a style built from real material, their own data or scans;
    - the film's language, if it isn't obvious (default: the language they write in or chose, for voice and subtitles);
    - whether they want to review a storyboard first (default: no);
-   - anything missing on their machine: first run `sh plugin/skills/framecraft/scripts/setup.sh deps` from the library root (core only) and include what it reports. Add the voice and music tiers later, only if the film needs them (TECHNIQUE.md §1).
+   - anything missing on their machine: first run `sh plugin/skills/filmanvil/scripts/setup.sh deps` from the library root (core only) and include what it reports. Add the voice and music tiers later, only if the film needs them (TECHNIQUE.md §1).
 
    Skip what their request already answers. Wait for the reply, fill every other gap with a sensible default, sum up the brief in a few lines and start. Don't come back with more questions.
 2. **Treatment.** Write `TREATMENT.md` in the project folder (DIRECTOR.md §4), before you open the demo (an Edit & Documentary style gathers its material first: **Treatment first** above). Then start the project from the style's starter kit: `node tools/new-film.mjs <style> <project> --force` (the folder already holds the treatment). It copies the page contract, `timeline.json`, mix, placeholder score and a one-command `build.sh`, plus the style's engine and a starter `film.js` where the style has a kit; its `KIT.md` maps the files. Build on it instead of writing those from scratch.

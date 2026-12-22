@@ -1,8 +1,8 @@
 {
-  "name": "framecraft",
+  "name": "filmanvil",
   "description": "Movie effects, new backgrounds and beat-synced edits for your own videos, plus whole films in 66 code-drawn styles, made by your agent.",
-  "author": { "name": "Framecraft", "url": "https://github.com/shaikhazim14103/framecraft" },
-  "homepage": "https://github.com/shaikhazim14103/framecraft",
-  "repository": "https://github.com/shaikhazim14103/framecraft",
+  "author": { "name": "FilmAnvil", "url": "https://github.com/shaikhazim14103/filmanvil" },
+  "homepage": "https://github.com/shaikhazim14103/filmanvil",
+  "repository": "https://github.com/shaikhazim14103/filmanvil",
   "license": "MIT"
 }

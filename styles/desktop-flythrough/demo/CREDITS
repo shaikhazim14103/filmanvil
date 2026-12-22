@@ -1,6 +1,6 @@
 Desktop Flythrough 桌面穿梭 — demo film 叮之前 · Before the Ding
 
-Code: written for this film. src/post.js depth-of-field shaders are adapted from the Framecraft library (core/three/post.js, MIT, see LICENSE).
+Code: written for this film. src/post.js depth-of-field shaders are adapted from the FilmAnvil library (core/three/post.js, MIT, see LICENSE).
 The page contract, renderer, reading-time check, TTS and speech-check wrappers, sampler and procedural foley helpers come from the library's core/ (MIT).
 three.js (MIT), loaded from the library's node_modules.
 

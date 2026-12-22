@@ -1,15 +1,15 @@
-# Framecraft
+# FilmAnvil
 
 **{STYLES} film styles, each with a short film made entirely in code.**<br>
 {STYLES} 种影片风格，每种都配一支完全用代码做出来的短片。
 
 Pick a style, bring your own story, and let Claude direct the film. Claude writes the treatment, draws every frame in code, writes an original score, mixes the sound and renders a finished MP4. No video model, no stock footage.
 
-This is the plugin directory edition (version {VERSION}): the guides, the {STYLES} style prompts and the rendering tools, without the demo films. **The films, the gallery and the newest styles live in the main repository: [github.com/shaikhazim14103/framecraft](https://github.com/shaikhazim14103/framecraft).** Watch every demo film on the [gallery](https://github.com/shaikhazim14103/framecraft).
+This is the plugin directory edition (version {VERSION}): the guides, the {STYLES} style prompts and the rendering tools, without the demo films. **The films, the gallery and the newest styles live in the main repository: [github.com/shaikhazim14103/filmanvil](https://github.com/shaikhazim14103/filmanvil).** Watch every demo film on the [gallery](https://github.com/shaikhazim14103/filmanvil).
 
 ## Try it
 
-Install the plugin from the Claude plugin directory. (The full edition, with the demo sources, installs from the main repository instead: `claude plugin marketplace add shaikhazim14103/framecraft --sparse .claude-plugin plugin`, then `claude plugin install framecraft@framecraft`. Use one or the other.)
+Install the plugin from the Claude plugin directory. (The full edition, with the demo sources, installs from the main repository instead: `claude plugin marketplace add shaikhazim14103/filmanvil --sparse .claude-plugin plugin`, then `claude plugin install filmanvil@filmanvil`. Use one or the other.)
 
 Open Claude Code in a folder for your film, and ask:
 
@@ -27,7 +27,7 @@ Open Claude Code in a folder for your film, and ask:
 
 Name a style in English or Chinese, or describe your topic and let Claude suggest two or three. Claude asks you once, up front: anything about your topic it can't decide, whether you have your own voice, music or photos, and whether you want to see a storyboard first. Then it makes the film in a project folder where you started.
 
-To make a style your own, change a library style or start from a blank page: Claude plans it with you one question at a time (each with a recommended answer), shows you a style frame, makes a 15–30 second demo film, and keeps the style, with the film's source, in `~/framecraft-my-styles/<name>/` (outside the plugin, so updates never touch it). After that, name your style like any other; start the skill without a request and your own styles are listed first.
+To make a style your own, change a library style or start from a blank page: Claude plans it with you one question at a time (each with a recommended answer), shows you a style frame, makes a 15–30 second demo film, and keeps the style, with the film's source, in `~/filmanvil-my-styles/<name>/` (outside the plugin, so updates never touch it). After that, name your style like any other; start the skill without a request and your own styles are listed first.
 
 ## Before you start
 
@@ -38,7 +38,7 @@ To make a style your own, change a library style or start from a blank page: Cla
 
 ## What it downloads
 
-The library ships inside the plugin. On first use it is copied to `~/.framecraft` (set `FRAMECRAFT_HOME` for another folder), and packages install there, so they survive plugin updates. Nothing is installed system-wide. Claude downloads only what your film needs:
+The library ships inside the plugin. On first use it is copied to `~/.filmanvil` (set `FILMANVIL_HOME` for another folder), and packages install there, so they survive plugin updates. Nothing is installed system-wide. Claude downloads only what your film needs:
 
 | What | From | When | Size |
 |---|---|---|---|
@@ -46,7 +46,7 @@ The library ships inside the plugin. On first use it is copied to `~/.framecraft
 | Headless Chromium for frame-by-frame rendering | Playwright's download servers (Microsoft) | first film | ~100–200 MB |
 | Python packages: numpy, scipy, soundfile, soxr, pillow | PyPI | first film | ~150 MB |
 | Voice tier: kokoro-onnx, edge-tts, faster-whisper | PyPI | only for a film with narration | ~200 MB |
-| Kokoro voice model (offline TTS) | this project's [GitHub Releases](https://github.com/shaikhazim14103/framecraft/releases/tag/assets) | only for a film with narration | 354 MB |
+| Kokoro voice model (offline TTS) | this project's [GitHub Releases](https://github.com/shaikhazim14103/filmanvil/releases/tag/assets) | only for a film with narration | 354 MB |
 | Whisper model for the speech check | Hugging Face (or the mirror you set in `HF_ENDPOINT`) | first narration check | ~145 MB (English), ~480 MB (Chinese) |
 | numba, for plucked strings | PyPI | only if the score uses them | ~140 MB |
 | Instrument sample libraries (VSCO 2 CE, VCSL, FreePats, Karoryfer, Salamander) | this project's GitHub Releases | only the libraries the score uses | 70–400 MB each |
@@ -66,4 +66,4 @@ The library ships inside the plugin. On first use it is copied to `~/.framecraft
 
 MIT. Fonts in `core/fonts/` are OFL; the sample libraries and HDRIs keep their own licences (listed in `core/audio/INSTRUMENTS.md` and `core/assets/polyhaven/SOURCES.md`). You are responsible for the material you put in your films.
 
-Problems or ideas: [open an issue](https://github.com/shaikhazim14103/framecraft/issues) in the main repository.
+Problems or ideas: [open an issue](https://github.com/shaikhazim14103/filmanvil/issues) in the main repository.

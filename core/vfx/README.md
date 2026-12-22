@@ -90,7 +90,7 @@ Then in `vfx.json`:
 
 | Key | What it does |
 |---|---|
-| `replace` | a picture, a video (a Framecraft film too; it loops when it is shorter; its sound isn't used) or a colour "#rrggbb" |
+| `replace` | a picture, a video (a FilmAnvil film too; it loops when it is shorter; its sound isn't used) or a colour "#rrggbb" |
 | `blur` | 0 to 1 |
 | `look` | background only: `dark`, `night`, `bw`, `cold`, `warm`, `bright` |
 | `ground` | the height of the person's feet: lays their shadow on the new ground. `shadow` strength (0.55), `lean` to the side (0.5) |

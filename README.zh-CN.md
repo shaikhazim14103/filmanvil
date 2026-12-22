@@ -1,6 +1,6 @@
 <div align="center">
 
-# Framecraft
+# FilmAnvil
 
 **给你自己拍的视频加上电影特效。想要什么，直接告诉 AI agent。**
 
@@ -99,8 +99,8 @@ agent 会在画面里找准位置，先给你看静帧，再渲染成片，音�
 ### 方式一：clone 这个仓库
 
 ```sh
-git clone --depth 1 https://github.com/shaikhazim14103/framecraft.git framecraft
-cd framecraft
+git clone --depth 1 https://github.com/shaikhazim14103/filmanvil.git filmanvil
+cd filmanvil
 claude
 ```
 
@@ -109,14 +109,14 @@ claude
 ### 方式二：装成 skill
 
 ```sh
-claude plugin marketplace add shaikhazim14103/framecraft --sparse .claude-plugin plugin
-claude plugin install framecraft@framecraft
+claude plugin marketplace add shaikhazim14103/filmanvil --sparse .claude-plugin plugin
+claude plugin install filmanvil@filmanvil
 ```
 
 - 请保留 `--sparse` 这一段：它只下载很小的插件。去掉的话会下载整个库，可能超过 Claude Code 的两分钟限制。
-- 第一次使用时，它会把指南、工具和风格提示词下载到 `~/framecraft`，所有片子共用这一份。
+- 第一次使用时，它会把指南、工具和风格提示词下载到 `~/filmanvil`，所有片子共用这一份。
 - 每个工程都放在你发起时所在的文件夹里。
-- 其他 agent 可以把 [`plugin/skills/framecraft/`](plugin/skills/framecraft/) 复制到它们的 skills 目录。
+- 其他 agent 可以把 [`plugin/skills/filmanvil/`](plugin/skills/filmanvil/) 复制到它们的 skills 目录。
 
 指南是英文写给 agent 看的，你用中文跟它说就行。
 
@@ -125,7 +125,7 @@ claude plugin install framecraft@framecraft
 这些工具就是普通命令。在仓库文件夹里，给一段视频加上能量波：
 
 ```sh
-sh plugin/skills/framecraft/scripts/setup.sh deps          # 只需一次
+sh plugin/skills/filmanvil/scripts/setup.sh deps          # 只需一次
 node tools/vfx.mjs new my-clip.mp4 films/blast             # 导入视频
 node tools/vfx.mjs look films/blast 1 2 3 --raw            # 带位置网格的静帧
 ```
@@ -156,7 +156,7 @@ node tools/vfx.mjs render films/blast                      # → films/blast/my-
 
 ## 还有：66 种影片风格
 
-没有素材？Framecraft 也能从一个想法做出整支片子：水彩、1920s 默片、像素 RPG、卫星简报等 66 种风格，画面、音乐和旁白全都包办。
+没有素材？FilmAnvil 也能从一个想法做出整支片子：水彩、1920s 默片、像素 RPG、卫星简报等 66 种风格，画面、音乐和旁白全都包办。
 
 ![全部风格](docs/cover.jpg)
 
@@ -166,7 +166,7 @@ node tools/vfx.mjs render films/blast                      # → films/blast/my-
 
 风格用中文名、英文名或文件夹名都行。全部风格见[风格索引](styles/README.md)，[下面的画廊](#风格)里每种都有一张图。
 
-还没想好也没关系：装成 skill 的，输入 `/framecraft:framecraft` 直接启动。它先问你用什么语言，再问这次想做什么。
+还没想好也没关系：装成 skill 的，输入 `/filmanvil:filmanvil` 直接启动。它先问你用什么语言，再问这次想做什么。
 
 它开工前只问你一次：
 
@@ -212,7 +212,7 @@ node tools/vfx.mjs render films/blast                      # → films/blast/my-
 4. **一支 15–30 秒的 demo 片。** 每一处改动都在画面里出现，配音乐和音效。它自己检查、修一轮再交给你。
 5. **满意了再固化。** 它问你：固化、再改一轮，还是先不固化。你点头之前，一切都只在这次的项目文件夹里。
 
-固化以后，风格存在 `~/framecraft-my-styles/<名字>/`，和库里的风格同一个结构：风格说明、改了什么、demo 片和它的源码，以后做片能接着用这些技法。之后像用库里的风格一样叫它的名字：“用我的**夜浮世绘**风格做一支 30 秒的片子，讲……”。挑风格时，你自己的风格排在最前面。
+固化以后，风格存在 `~/filmanvil-my-styles/<名字>/`，和库里的风格同一个结构：风格说明、改了什么、demo 片和它的源码，以后做片能接着用这些技法。之后像用库里的风格一样叫它的名字：“用我的**夜浮世绘**风格做一支 30 秒的片子，讲……”。挑风格时，你自己的风格排在最前面。
 
 库更新、重装 skill 都不会动它们。底子风格以后更新了，它会提一句，问你要不要把有用的修复同步过来。Claude 照着 [`MY-STYLES.md`](MY-STYLES.md) 一步步做。
 
@@ -220,21 +220,21 @@ node tools/vfx.mjs render films/blast                      # → films/blast/my-
 
 ## 更新和卸载
 
-更新，然后重启 Claude Code（`~/framecraft` 里的库会在下一次做片时自动更新）：
+更新，然后重启 Claude Code（`~/filmanvil` 里的库会在下一次做片时自动更新）：
 
 ```sh
-claude plugin marketplace update framecraft && claude plugin update framecraft@framecraft
+claude plugin marketplace update filmanvil && claude plugin update filmanvil@filmanvil
 ```
 
 更新后照常说要做什么片；想把风格改成自己的，看[上面](#改成你自己的风格)。
 
-卸载，然后删除 `~/framecraft`：
+卸载，然后删除 `~/filmanvil`：
 
 ```sh
-claude plugin uninstall framecraft@framecraft
+claude plugin uninstall filmanvil@filmanvil
 ```
 
-你自己的风格存在 `~/framecraft-my-styles/`，更新和卸载都不会删；不要了就自己删掉这个文件夹。
+你自己的风格存在 `~/filmanvil-my-styles/`，更新和卸载都不会删；不要了就自己删掉这个文件夹。
 
 一直卡住就看 [`MANUAL.md`](MANUAL.md) 的 FAQ，或者直接把报错贴给 Claude。
 
@@ -432,7 +432,7 @@ claude plugin uninstall framecraft@framecraft
 
 ## 授权
 
-Framecraft 基于 LemoLab 的开源项目 [lemo-opuscar](https://github.com/lemomo-ai/lemo-opuscar)，影片风格和样片来自该项目。特效工具、剪辑工具、质量关和风格起步包是 Framecraft 新增的。完整署名见 [`NOTICE.md`](NOTICE.md)。
+FilmAnvil 基于 LemoLab 的开源项目 [lemo-opuscar](https://github.com/lemomo-ai/lemo-opuscar)，影片风格和样片来自该项目。特效工具、剪辑工具、质量关和风格起步包是 FilmAnvil 新增的。完整署名见 [`NOTICE.md`](NOTICE.md)。
 
 - **代码和文档**：MIT 协议（见 [`LICENSE`](LICENSE)）。
 - **样片视频及其静帧**（`styles/`、画廊页和 Releases 中的）：[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.zh-hans)。可以转载、改编和商用，须按 [`NOTICE.md`](NOTICE.md) 署名，改动过的须注明。

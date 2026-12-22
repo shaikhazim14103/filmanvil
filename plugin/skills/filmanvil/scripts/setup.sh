@@ -1,21 +1,21 @@
 #!/bin/sh
-# Framecraft skill: find or install the style library, then print its path.
+# FilmAnvil skill: find or install the style library, then print its path.
 #   sh setup.sh                    library ready? (clone on first run, update later) → which package tiers are installed, LIB=<path>
 #   sh setup.sh deps [voice] [music]
 #                                  install packages: core = Node packages, headless browser, Python core tier;
 #                                  voice = TTS and speech check (+ the English voice model); music = pluck.py (numba)
 #   sh setup.sh demo <slug>        add one style's demo source and poster to the library (reference only)
 # The library is a sparse clone of the main branch: guides, core/ tools and every STYLE.md. Big assets: tools/fetch.sh.
-# FRAMECRAFT_HOME = where the library lives (default: the clone you stand in, else ~/framecraft).
+# FILMANVIL_HOME = where the library lives (default: the clone you stand in, else ~/filmanvil).
 set -e
-# Where the library is cloned from (FRAMECRAFT_REPO overrides it).
-REPO=${FRAMECRAFT_REPO:-https://github.com/shaikhazim14103/framecraft.git}
+# Where the library is cloned from (FILMANVIL_REPO overrides it).
+REPO=${FILMANVIL_REPO:-https://github.com/shaikhazim14103/filmanvil.git}
 
-# 1. Which library: $FRAMECRAFT_HOME, else the clone we are standing in, else ~/framecraft
+# 1. Which library: $FILMANVIL_HOME, else the clone we are standing in, else ~/filmanvil
 is_lib() { [ -f "$1/AGENTS.md" ] && [ -d "$1/core/render" ]; }
-if [ -n "$FRAMECRAFT_HOME" ]; then LIB=$FRAMECRAFT_HOME
+if [ -n "$FILMANVIL_HOME" ]; then LIB=$FILMANVIL_HOME
 elif top=$(git rev-parse --show-toplevel 2>/dev/null) && is_lib "$top"; then LIB=$top
-else LIB=$HOME/framecraft
+else LIB=$HOME/filmanvil
 fi
 case "$LIB" in /*|[A-Za-z]:[/\\]*) ;; *) LIB=$(pwd)/$LIB ;; esac   # C:/… is absolute too (Windows git prints paths that way)
 
@@ -30,18 +30,18 @@ apply_sparse() {
   sparse set --no-cone "$@" 2>/dev/null || git -C "$LIB" sparse-checkout disable || true
 }
 
-if [ "$(git -C "$LIB" config --get framecraft.managed 2>/dev/null)" = true ]; then
+if [ "$(git -C "$LIB" config --get filmanvil.managed 2>/dev/null)" = true ]; then
   # our own clone (nothing of the user's lives in it): match main, whatever happened upstream
   [ "$(git -C "$LIB" remote get-url origin 2>/dev/null)" = "$REPO" ] || git -C "$LIB" remote set-url origin "$REPO"
   if err=$(git -C "$LIB" fetch --quiet --depth 1 origin main 2>&1 && git -C "$LIB" reset --quiet --hard FETCH_HEAD 2>&1); then apply_sparse
   else echo "! could not update $LIB (offline?); using the local copy. git: $err" | head -3; fi
 elif ! is_lib "$LIB"; then
-  [ -e "$LIB" ] && [ -n "$(ls -A "$LIB" 2>/dev/null)" ] && { echo "✗ $LIB exists but is not the Framecraft library. Set FRAMECRAFT_HOME to another folder."; exit 1; }
+  [ -e "$LIB" ] && [ -n "$(ls -A "$LIB" 2>/dev/null)" ] && { echo "✗ $LIB exists but is not the FilmAnvil library. Set FILMANVIL_HOME to another folder."; exit 1; }
   command -v git >/dev/null || { echo "✗ git is needed to download the library"; exit 1; }
   echo "↓ downloading the style library into $LIB"
   git clone --quiet --depth 1 --filter=blob:none --sparse --branch main "$REPO" "$LIB" || { rm -rf "$LIB"; echo "✗ download failed (offline?)"; exit 1; }
   apply_sparse
-  git -C "$LIB" config framecraft.managed true
+  git -C "$LIB" config filmanvil.managed true
 fi
 LIB=$(cd "$LIB" && pwd -P)
 
@@ -50,8 +50,8 @@ LIB=$(cd "$LIB" && pwd -P)
 sig() { cat "$@" 2>/dev/null | cksum | cut -d' ' -f1; }
 pysig() { echo "$(sig "$1")-$("$LIB/.venv/bin/python" -V 2>&1 | cut -d. -f1,2)"; }
 req() { [ "$1" = core ] && echo "$LIB/requirements.txt" || echo "$LIB/requirements-$1.txt"; }
-node_ok() { [ "$(cat "$LIB/node_modules/.framecraft-ok" 2>/dev/null)" = "$(sig "$LIB/package.json" "$LIB/package-lock.json")" ]; }
-py_ok() { [ "$(cat "$LIB/.venv/.framecraft-$1" 2>/dev/null)" = "$(pysig "$(req "$1")")" ]; }
+node_ok() { [ "$(cat "$LIB/node_modules/.filmanvil-ok" 2>/dev/null)" = "$(sig "$LIB/package.json" "$LIB/package-lock.json")" ]; }
+py_ok() { [ "$(cat "$LIB/.venv/.filmanvil-$1" 2>/dev/null)" = "$(pysig "$(req "$1")")" ]; }
 # a Python 3.11+ for the venv when uv is absent; kokoro-onnx (voice tier) needs < 3.14, so those come first
 find_py() {
   for c in python3.12 python3.13 python3.11 python3 python; do
@@ -70,7 +70,7 @@ win_shim() {
 # One deps run per library at a time (#23): two sessions sharing a library would otherwise half-install, or remove,
 # each other's packages. A lock folder holds the run's pid; a lock whose run is gone is taken over.
 lock_deps() {
-  lock=$LIB/.framecraft-deps.lock; n=0
+  lock=$LIB/.filmanvil-deps.lock; n=0
   until mkdir "$lock" 2>/dev/null; do
     p=$(cat "$lock/pid" 2>/dev/null || true)
     if [ -n "$p" ] && ! kill -0 "$p" 2>/dev/null; then rm -rf "$lock"; continue; fi
@@ -91,8 +91,8 @@ case "$1" in
     if ! node_ok; then
       npm install --no-audit --no-fund --loglevel=error
       # npm may rewrite package-lock.json; in our own clone put it back, so the checksum stays the same
-      [ "$(git config --get framecraft.managed 2>/dev/null)" = true ] && git checkout -q -- package.json package-lock.json 2>/dev/null || true
-      sig package.json package-lock.json > node_modules/.framecraft-ok
+      [ "$(git config --get filmanvil.managed 2>/dev/null)" = true ] && git checkout -q -- package.json package-lock.json 2>/dev/null || true
+      sig package.json package-lock.json > node_modules/.filmanvil-ok
     fi
     node node_modules/playwright-core/cli.js install chromium-headless-shell   # the renderer's browser (a no-op when present)
     # a venv whose Python is gone (after a Python upgrade) can't be repaired in place: make it again
@@ -109,7 +109,7 @@ case "$1" in
       py_ok "$t" && continue
       if command -v uv >/dev/null; then uv pip install --quiet --python "$upy" -r "$(req "$t")"
       else .venv/bin/python -m pip install --quiet --disable-pip-version-check -r "$(req "$t")"; fi
-      pysig "$(req "$t")" > ".venv/.framecraft-$t"
+      pysig "$(req "$t")" > ".venv/.filmanvil-$t"
     done
     case " $tiers " in *" voice "*) [ -f core/tts/kokoro-v1.0.onnx ] && [ -f core/tts/voices-v1.0.bin ] || sh tools/fetch.sh voice ;; esac
     ;;

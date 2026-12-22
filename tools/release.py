@@ -15,7 +15,7 @@ Needs the GitHub CLI (`gh auth login`) for upload and verify. Usually run throug
 import glob, hashlib, json, os, re, shutil, subprocess, sys, tarfile, tempfile
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
-REPO = 'shaikhazim14103/framecraft'
+REPO = 'shaikhazim14103/filmanvil'
 OUT = os.path.join(ROOT, '.release')
 MANIFEST = os.path.join(ROOT, 'tools', 'assets.json')
 MAX_MB = 5
@@ -43,7 +43,7 @@ def git(*a):
     if os.path.isdir(os.path.join(ROOT, '.git')):
         cmd = ['git', '-C', ROOT]
     else:
-        gd = os.path.join(tempfile.gettempdir(), 'framecraft-probe.git')
+        gd = os.path.join(tempfile.gettempdir(), 'filmanvil-probe.git')
         if not os.path.isdir(gd): subprocess.run(['git', 'init', '-q', '--bare', gd], check=True)
         cmd = ['git', f'--git-dir={gd}', f'--work-tree={ROOT}']
     return subprocess.run(cmd + list(a), cwd=ROOT, capture_output=True, text=True, check=True).stdout.split('\0')

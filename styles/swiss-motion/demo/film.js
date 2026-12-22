@@ -374,13 +374,13 @@ function drawEndCard(g, t, opt = {}) {
   if (t < T.home - E8) return;
   const p = snap(t, T.home + E8, E8);
   if (opt.poster) {      // poster: the film title as main headline
-    captionRow(g, 0, 1, 0, 'Swiss Motion Graphics', 'A Framecraft film', 'Made with Claude Opus 5.5');
+    captionRow(g, 0, 1, 0, 'Swiss Motion Graphics', 'A FilmAnvil film', 'Made with Claude Opus 5.5');
     font(g, 700, 120); g.fillStyle = C.ink; g.fillText('Five Rules', fx(0), 168); g.fillText('for a Poster', fx(0), 276);
     font(g, 500, 19); ['Typeface Archivo', 'Score A dorian \u00b7 120 bpm', 'Grid 7 \u00d7 16'].forEach((s, i) => g.fillText(s, fx(4), 992 + i * 26));
     g.fillRect(fx(4), 962, FC * 2 + FG, 1);
     return;
   }
-  captionRow(g, 0, p, 0, 'Five Rules for a Poster', 'A Framecraft film', '2026');
+  captionRow(g, 0, p, 0, 'Five Rules for a Poster', 'A FilmAnvil film', '2026');
   font(g, 700, 120); g.fillStyle = C.ink;
   let x = fx(0); ['Swiss', 'Motion'].forEach((w, i) => { revealText(g, w, x, 168, 120, snap(t, T.home + E8 + i * E8, E16)); x += textW(g, w + ' '); });
   x = fx(0); revealText(g, 'Graphics', x, 276, 120, snap(t, T.home + E8 + 2 * E8, E16));

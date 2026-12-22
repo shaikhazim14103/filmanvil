@@ -27,7 +27,7 @@ try:
     import soundfile as sf
     from scipy.signal import butter, sosfilt, stft
 except ImportError:
-    print("FAIL setup - numpy/scipy/soundfile not installed (run: sh plugin/skills/framecraft/scripts/setup.sh deps)")
+    print("FAIL setup - numpy/scipy/soundfile not installed (run: sh plugin/skills/filmanvil/scripts/setup.sh deps)")
     sys.exit(1)
 
 

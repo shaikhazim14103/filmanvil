@@ -55,6 +55,6 @@ The Claude plugin directory lists a self-contained build of the plugin, on the o
 
 After a release on `main` (new styles, changed guides or tools):
 
-1. `git worktree add ../framecraft-directory directory` (once; reuse it afterwards).
-2. `python3 tools/directory.py <version> --into ../framecraft-directory`, with a version above the branch's current `.claude-plugin/plugin.json` (new styles or features: 1.1.0; fixes only: 1.0.1). The directory treats each version number as a release, so the script refuses the same or a lower one; `--same-version` is only for fixing a version that was never published. It also stops when a guide changed so much that one of its edits no longer applies: update `EDITS` in the script.
-3. `claude plugin validate ../framecraft-directory`, then commit there (`Framecraft <version>, plugin directory edition`) and push `directory`. The directory scans each push and publishes the new version.
+1. `git worktree add ../filmanvil-directory directory` (once; reuse it afterwards).
+2. `python3 tools/directory.py <version> --into ../filmanvil-directory`, with a version above the branch's current `.claude-plugin/plugin.json` (new styles or features: 1.1.0; fixes only: 1.0.1). The directory treats each version number as a release, so the script refuses the same or a lower one; `--same-version` is only for fixing a version that was never published. It also stops when a guide changed so much that one of its edits no longer applies: update `EDITS` in the script.
+3. `claude plugin validate ../filmanvil-directory`, then commit there (`FilmAnvil <version>, plugin directory edition`) and push `directory`. The directory scans each push and publishes the new version.

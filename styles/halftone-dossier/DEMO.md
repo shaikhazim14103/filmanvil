@@ -128,7 +128,7 @@ styles/halftone-dossier/demo/
   fonts/ fonts.css  local font slices (OFL)       CREDITS   licences
   stills/           styleframe.jpg                   out/     intermediates (gitignored)
 ```
-Run from the repo root (`framecraft/`); all paths inside the scripts are relative to `demo/`.
+Run from the repo root (`filmanvil/`); all paths inside the scripts are relative to `demo/`.
 
 1. (Only when changing fonts) `cd styles/halftone-dossier/demo && node fetch_fonts.mjs` — needs network; rewrites `fonts/`, and `fonts.css` when the families or their slicing change.
 2. Voice/TTS: none in this style (skip). If you add narration, time scenes to it first.

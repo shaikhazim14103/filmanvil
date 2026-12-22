@@ -1,15 +1,15 @@
 {
-  "name": "framecraft",
+  "name": "filmanvil",
   "owner": {
-    "name": "Framecraft",
-    "url": "https://github.com/shaikhazim14103/framecraft"
+    "name": "FilmAnvil",
+    "url": "https://github.com/shaikhazim14103/filmanvil"
   },
   "metadata": {
-    "description": "Framecraft skills: film styles for coding agents, with an automated quality gate before delivery."
+    "description": "FilmAnvil skills: film styles for coding agents, with an automated quality gate before delivery."
   },
   "plugins": [
     {
-      "name": "framecraft",
+      "name": "filmanvil",
       "source": "./plugin",
       "description": "Movie effects, new backgrounds and beat-synced edits for your own videos, plus whole films in 66 code-drawn styles, made by your agent."
     }

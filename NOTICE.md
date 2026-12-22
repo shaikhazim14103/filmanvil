@@ -2,13 +2,13 @@
 
 The full credits for the original project. Both licences below require them.
 
-- **Code and docs.** Framecraft is based on [lemo-opuscar](https://github.com/lemomo-ai/lemo-opuscar),
+- **Code and docs.** FilmAnvil is based on [lemo-opuscar](https://github.com/lemomo-ai/lemo-opuscar),
   Copyright (c) 2026 LemoLab, used and modified under the MIT License (see `LICENSE`).
 - **Demo films, posters and stills** (in `styles/`, `docs/` and `styleboard/img/`): by LemoLab,
   [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The demo sources, the names on their end cards
   and the cover picture have been changed here. If you share them, keep this credit.
 
-Added in Framecraft: the quality gate (`qa/`, see `qa/README.md`), the effects tool (`core/vfx/`, `tools/vfx.mjs`),
+Added in FilmAnvil: the quality gate (`qa/`, see `qa/README.md`), the effects tool (`core/vfx/`, `tools/vfx.mjs`),
 the clip editor (below) and the style starter kits (`tools/kit/`, `tools/new-film.mjs`).
 
 Large voice, instrument and lighting files are not in this repository; `tools/fetch.sh` downloads them from the

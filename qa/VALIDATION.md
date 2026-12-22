@@ -43,10 +43,10 @@ set (19.9dB), which independently supports the idea that enough RMS separation d
 prevent spectral masking too; it's a correlation, just a loose and unreliable one across the
 other 10 styles.
 
-None of these are bugs in our tooling — every flagged mix is framecraft's own unmodified
+None of these are bugs in our tooling — every flagged mix is filmanvil's own unmodified
 reference demo (styles/ content isn't ours to rewrite per `AGENTS.md`), so these are real,
 previously-invisible findings about the upstream library's own audio design, surfaced for the
-first time by a check framecraft doesn't have.
+first time by a check filmanvil doesn't have.
 
 ## Second finding: the visual rubric caught a real render bug mechanical checks can't see
 

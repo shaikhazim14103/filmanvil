@@ -8,9 +8,9 @@ Talk to the user in their language. Write the files in English, like the library
 
 ## Where it lives
 
-Until the user confirms it (§6), a style is a draft in the demo film's project folder. Confirmed styles live in **`~/framecraft-my-styles/`**, outside the library, so library updates and uninstalling never touch them. `~/framecraft-my-styles/README.md` lists every style, one row each (English and Chinese name, slug, base, one line on what it is, and the folder when it isn't in `~/framecraft-my-styles/`): it's how a later session finds a style by name. If the user wants a style kept in another folder, keep it there and still add its row, with the full path, to `~/framecraft-my-styles/README.md`.
+Until the user confirms it (§6), a style is a draft in the demo film's project folder. Confirmed styles live in **`~/filmanvil-my-styles/`**, outside the library, so library updates and uninstalling never touch them. `~/filmanvil-my-styles/README.md` lists every style, one row each (English and Chinese name, slug, base, one line on what it is, and the folder when it isn't in `~/filmanvil-my-styles/`): it's how a later session finds a style by name. If the user wants a style kept in another folder, keep it there and still add its row, with the full path, to `~/filmanvil-my-styles/README.md`.
 
-Each style has its own folder, `~/framecraft-my-styles/<slug>/`, shaped like a library style (`MAINTAINING.md` **Add a style**, without the gallery and the release):
+Each style has its own folder, `~/filmanvil-my-styles/<slug>/`, shaped like a library style (`MAINTAINING.md` **Add a style**, without the gallery and the release):
 
 | File | What it holds |
 |---|---|
@@ -23,7 +23,7 @@ Each style has its own folder, `~/framecraft-my-styles/<slug>/`, shaped like a l
 | `styleframe-vs-base.jpg` | changing a library style only: the same frame, base on the left, theirs on the right |
 | `test.mp4`, `test.jpg` | the demo film and its poster |
 
-Never write into `styles/` or edit the library's guides for this. The name and slug must not match a library style or a row in `~/framecraft-my-styles/README.md`.
+Never write into `styles/` or edit the library's guides for this. The name and slug must not match a library style or a row in `~/filmanvil-my-styles/README.md`.
 
 ## 1. Where to start
 
@@ -90,8 +90,8 @@ When the plan is complete, show the user a short summary in their language: each
 Make the demo film's project folder now (`films/<slug>-test/` in a clone, `<slug>-test/` in the user's folder in skill mode) and work only there until §6. The draft style goes in its `style/` folder, with the files of the table above.
 
 - **`STYLE.md`**:
-  - *Change a library style*: a full copy of the base `STYLE.md` with the changes written into their sections, so it reads like any style prompt (no "see the base" gaps). Change the title to the new name and add one line under it: `Based on <base name> (<base slug>) from Framecraft.`
-  - *From a blank page*: all 11 sections written from the plan, with §10 engine from the technique base for now (§5 points it at the style's own code). Under the title: `Made from a blank page; techniques from <base name> (<base slug>) in Framecraft.`
+  - *Change a library style*: a full copy of the base `STYLE.md` with the changes written into their sections, so it reads like any style prompt (no "see the base" gaps). Change the title to the new name and add one line under it: `Based on <base name> (<base slug>) from FilmAnvil.`
+  - *From a blank page*: all 11 sections written from the plan, with §10 engine from the technique base for now (§5 points it at the style's own code). Under the title: `Made from a blank page; techniques from <base name> (<base slug>) in FilmAnvil.`
   - When the default size isn't 1920×1080, one more line under the title: `Default size: 1080×1440.`
   - Links: the style's own `DEMO.md` and `demo/` (they exist after §5) stay relative; links to the base become `$LIB/styles/<base slug>/…`. Keep every pitfall in §9 that still applies, and add the ones the changes bring.
 - **`CHANGES.md`** and **`style.json`** as in the table above.
@@ -126,7 +126,7 @@ Then save it into `style/`:
 
 Show the user the demo film: where it is, and each change with the second where it can be seen. Then ask with `AskUserQuestion`:
 
-1. **Keep it as my style** (Recommended): check that the name and slug are still free, copy `style/` to `~/framecraft-my-styles/<slug>/` (or the folder they want), add its row to `~/framecraft-my-styles/README.md` (create it if it's missing: a title and a table with one row per style), and tell them where it is and how to use it ("Make a film in my <name> style about…").
+1. **Keep it as my style** (Recommended): check that the name and slug are still free, copy `style/` to `~/filmanvil-my-styles/<slug>/` (or the folder they want), add its row to `~/filmanvil-my-styles/README.md` (create it if it's missing: a title and a table with one row per style), and tell them where it is and how to use it ("Make a film in my <name> style about…").
 2. **One more round**: change what they ask (§7), then ask again.
 3. **Not now**: leave it in the project folder. Tell them its path, and that saying "keep the style in <path> as my style" later saves it then.
 
@@ -135,5 +135,5 @@ Only a kept style is theirs: listed when the skill starts, and found by name.
 ## 7. Revise or use it
 
 - **Not right yet**: change `STYLE.md` and `CHANGES.md`, then render the style frame and the demo film again and replace `demo/` and `DEMO.md`. Change only what the user asks.
-- **Using it**: find it through `~/framecraft-my-styles/README.md`. Read its `STYLE.md` in place of a library `STYLE.md` and follow the normal workflow in `AGENTS.md`, treatment first, at the style's default size unless the user asks for another. For techniques, read the style's own `DEMO.md` and `demo/` first, then the base's (`$LIB/styles/<based_on>/DEMO.md`). The demo film is one example: never reuse its story, shots or timeline. The films are the user's: no library credit, no watermark.
+- **Using it**: find it through `~/filmanvil-my-styles/README.md`. Read its `STYLE.md` in place of a library `STYLE.md` and follow the normal workflow in `AGENTS.md`, treatment first, at the style's default size unless the user asks for another. For techniques, read the style's own `DEMO.md` and `demo/` first, then the base's (`$LIB/styles/<based_on>/DEMO.md`). The demo film is one example: never reuse its story, shots or timeline. The films are the user's: no library credit, no watermark.
 - **After a library update**: if the base `STYLE.md` changed since `library_version`, mention it once and offer to bring the useful fixes into their copy. Don't change their style without asking.

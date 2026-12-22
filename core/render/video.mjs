@@ -71,7 +71,7 @@ try { await Promise.all([...Array(WK)].map(async (_, w) => {
     for (let k = 0; k < BLUR && !dead; k++) {
     await page.evaluate(t => window.render(t), BLUR > 1 ? Math.min(DUR, Math.max(0, (f + ((k + .5) / BLUR - .5) * SHUT / 360) / FPS)) : f / FPS);
     // default Playwright screenshot timeout (30s) is too short for a complex 3D frame under software
-    // rendering (FRAMECRAFT_ANGLE=swiftshader, used when the GPU is virtualized/unavailable - see glLost below)
+    // rendering (FILMANVIL_ANGLE=swiftshader, used when the GPU is virtualized/unavailable - see glLost below)
     const buf = await page.screenshot({ type: 'jpeg', quality: 95, timeout: 120000 });
     if (dead) break;
     if (!ff.stdin.write(buf)) await Promise.race([new Promise(r => ff.stdin.once('drain', r)), closed]);

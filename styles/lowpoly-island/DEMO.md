@@ -58,7 +58,7 @@ Camera settings used: azimuth 45° by default, elevation **30°** (build), **33�
 
 ## End card
 
-The night scale-reveal frame, darkened; the same title block (static), hex icon, `LOW-POLY ISLAND · FRAMECRAFT`, `Made with Claude Opus 5.5`, credits, laid out so the tiny lit island stays visible in a gap between the text blocks. The "Made with Claude Opus 5.5" sign-off (and the FRAMECRAFT line) belongs to this library's demo only; a user's film carries no such credit and no copy of this card.
+The night scale-reveal frame, darkened; the same title block (static), hex icon, `LOW-POLY ISLAND · FILMANVIL`, `Made with Claude Opus 5.5`, credits, laid out so the tiny lit island stays visible in a gap between the text blocks. The "Made with Claude Opus 5.5" sign-off (and the FILMANVIL line) belongs to this library's demo only; a user's film carries no such credit and no copy of this card.
 
 ## Build notes
 

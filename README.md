@@ -1,6 +1,6 @@
 <div align="center">
 
-# Framecraft
+# FilmAnvil
 
 **Movie effects on your own videos. Just tell your AI agent what you want.**
 
@@ -9,7 +9,7 @@ Made with code, on your own computer. No AI video generator, no editing software
 
 <img src="docs/effects.webp" width="800" alt="A hero and a robot villain fight on a rooftop, with the original clip in a small window: energy blast, force field, magic circle, ground slam, a jump to a lava world, lightning, and the villain turning to pieces">
 
-<sub>Seven effects and a new background on one clip. The characters are original and computer-made; the small window shows the clip before Framecraft’s effects.</sub>
+<sub>Seven effects and a new background on one clip. The characters are original and computer-made; the small window shows the clip before FilmAnvil’s effects.</sub>
 
 </div>
 
@@ -99,8 +99,8 @@ You need Node 20+, ffmpeg 7+, Python 3.11+ (or [uv](https://docs.astral.sh/uv/))
 ### Option 1: clone this repo
 
 ```sh
-git clone --depth 1 https://github.com/shaikhazim14103/framecraft.git framecraft
-cd framecraft
+git clone --depth 1 https://github.com/shaikhazim14103/filmanvil.git filmanvil
+cd filmanvil
 claude
 ```
 
@@ -109,21 +109,21 @@ claude
 ### Option 2: install as a skill
 
 ```sh
-claude plugin marketplace add shaikhazim14103/framecraft --sparse .claude-plugin plugin
-claude plugin install framecraft@framecraft
+claude plugin marketplace add shaikhazim14103/filmanvil --sparse .claude-plugin plugin
+claude plugin install filmanvil@filmanvil
 ```
 
 - Keep the `--sparse` part: it fetches only the small plugin. Without it the whole library is downloaded, which can run into Claude Code's two-minute limit.
-- On first use it downloads the guides, tools and style prompts to `~/framecraft`, shared by all your films.
+- On first use it downloads the guides, tools and style prompts to `~/filmanvil`, shared by all your films.
 - Each project goes in the folder you started from.
-- For other agents, copy [`plugin/skills/framecraft/`](plugin/skills/framecraft/) into their skills folder.
+- For other agents, copy [`plugin/skills/filmanvil/`](plugin/skills/filmanvil/) into their skills folder.
 
 ### Without an agent
 
 The tools are plain commands. From the repo folder, put an energy blast on a clip:
 
 ```sh
-sh plugin/skills/framecraft/scripts/setup.sh deps          # once
+sh plugin/skills/filmanvil/scripts/setup.sh deps          # once
 node tools/vfx.mjs new my-clip.mp4 films/blast             # take the clip in
 node tools/vfx.mjs look films/blast 1 2 3 --raw            # stills with a position grid
 ```
@@ -154,7 +154,7 @@ Cutting people out without a green screen needs one extra model, downloaded once
 
 ## Also inside: 66 film styles
 
-No footage? Framecraft can also make a whole film from an idea: watercolor, 1920s silent film, pixel RPG, satellite briefing and 62 more, with its own picture, music and narration.
+No footage? FilmAnvil can also make a whole film from an idea: watercolor, 1920s silent film, pixel RPG, satellite briefing and 62 more, with its own picture, music and narration.
 
 ![All styles](docs/cover.jpg)
 
@@ -164,7 +164,7 @@ No footage? Framecraft can also make a whole film from an idea: watercolor, 1920
 
 Name the style in English or Chinese; the [style index](styles/README.md) lists them all, and the [gallery below](#the-styles) shows a frame of each.
 
-Not sure yet? With the skill installed, type `/framecraft:framecraft` and nothing else. It asks which language to use, then what you'd like to do.
+Not sure yet? With the skill installed, type `/filmanvil:filmanvil` and nothing else. It asks which language to use, then what you'd like to do.
 
 It asks you once, up front:
 
@@ -210,7 +210,7 @@ Everyone wants something different: their own brand colours, logo, characters, t
 4. **A 15–30 second demo film.** Every change is on screen, with music and sound effects. It checks the film and fixes it once before handing it over.
 5. **Keep it when you're happy.** It asks: keep it as my style, another round, or not now. Until you say yes, everything stays in that project's folder.
 
-Once kept, the style lives in `~/framecraft-my-styles/<name>/`, shaped like a library style: the style prompt, what changed, the demo film and its source, so later films can reuse the techniques. Then name it like any other style: *"Make a 30-second film in my **Night Ukiyo-e** style about…"*. When you pick a style, your own are listed first.
+Once kept, the style lives in `~/filmanvil-my-styles/<name>/`, shaped like a library style: the style prompt, what changed, the demo film and its source, so later films can reuse the techniques. Then name it like any other style: *"Make a 30-second film in my **Night Ukiyo-e** style about…"*. When you pick a style, your own are listed first.
 
 Library updates and reinstalling never touch them. When the base style is updated later, Claude mentions it once and asks whether to bring the useful fixes into your copy. The steps Claude follows are in [`MY-STYLES.md`](MY-STYLES.md).
 
@@ -218,21 +218,21 @@ Library updates and reinstalling never touch them. When the base style is update
 
 ## Update or uninstall
 
-Update, then restart Claude Code (the library in `~/framecraft` updates itself on the next film):
+Update, then restart Claude Code (the library in `~/filmanvil` updates itself on the next film):
 
 ```sh
-claude plugin marketplace update framecraft && claude plugin update framecraft@framecraft
+claude plugin marketplace update filmanvil && claude plugin update filmanvil@filmanvil
 ```
 
 After an update, ask for a film as usual; to make a style your own, see [above](#make-a-style-your-own).
 
-Uninstall, then delete `~/framecraft`:
+Uninstall, then delete `~/filmanvil`:
 
 ```sh
-claude plugin uninstall framecraft@framecraft
+claude plugin uninstall filmanvil@filmanvil
 ```
 
-Your own styles in `~/framecraft-my-styles/` stay through updates and uninstalls; delete that folder yourself if you don't want them.
+Your own styles in `~/filmanvil-my-styles/` stay through updates and uninstalls; delete that folder yourself if you don't want them.
 
 If a step stays stuck, see `MANUAL.md`'s FAQ, or just paste the error to Claude.
 
@@ -430,7 +430,7 @@ If a step stays stuck, see `MANUAL.md`'s FAQ, or just paste the error to Claude.
 
 ## Credits and licence
 
-Framecraft is built on [lemo-opuscar](https://github.com/lemomo-ai/lemo-opuscar), an open-source project by LemoLab. The film styles and their demo films come from there. The effects tool, the clip editor, the quality gate and the style starter kits were added in Framecraft. Full credits: [`NOTICE.md`](NOTICE.md).
+FilmAnvil is built on [lemo-opuscar](https://github.com/lemomo-ai/lemo-opuscar), an open-source project by LemoLab. The film styles and their demo films come from there. The effects tool, the clip editor, the quality gate and the style starter kits were added in FilmAnvil. Full credits: [`NOTICE.md`](NOTICE.md).
 
 - **Code and docs**: MIT (see [`LICENSE`](LICENSE)).
 - **Demo films and their stills** (in `styles/`, the gallery and the Releases): [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). You may share, adapt and use them commercially; credit them as [`NOTICE.md`](NOTICE.md) says, and say if you changed them.

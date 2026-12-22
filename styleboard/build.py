@@ -1,4 +1,4 @@
-# Framecraft gallery: styles/*/style.json → catalog.json, index.html, and the generated parts of README.md, README.zh-CN.md, styles/README.md, AGENTS.md
+# FilmAnvil gallery: styles/*/style.json → catalog.json, index.html, and the generated parts of README.md, README.zh-CN.md, styles/README.md, AGENTS.md
 # Local:          python3 styleboard/build.py                 (also refreshes each style.json "dur" from its mp4)
 # GitHub Pages:   python3 styleboard/build.py --site _site
 # README frames:  python3 styleboard/build.py --frames <slug>… (docs/frames/<slug>.jpg at the style's frame_sec)
@@ -7,7 +7,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, '..')
 CATALOG = os.path.join(HERE, 'catalog.json')   # generated; CI and tools/release.py read it
 
-REPO = 'shaikhazim14103/framecraft'
+REPO = 'shaikhazim14103/filmanvil'
 FILMS_URL = f'https://github.com/{REPO}/releases/download/films'   # full films live on the "films" release as <slug>.mp4
 BLOB_URL = f'https://github.com/{REPO}/blob/main'
 
@@ -164,10 +164,10 @@ n_all = len(styles)
 # What search engines and AI answer engines read: canonical URL, share cards, JSON-LD naming the repo.
 REPO_URL = f'https://github.com/{REPO}'
 SITE_URL = 'https://' + REPO.replace('/', '.github.io/') + '/'
-AUTHOR = {'@type': 'Organization', '@id': REPO_URL + '#author', 'name': 'Framecraft', 'url': REPO_URL}
-GALLERY_DESC = (f'Framecraft: {n_all} film styles for Claude Code. Each style is a reusable prompt plus a short film made entirely in code '
+AUTHOR = {'@type': 'Organization', '@id': REPO_URL + '#author', 'name': 'FilmAnvil', 'url': REPO_URL}
+GALLERY_DESC = (f'FilmAnvil: {n_all} film styles for Claude Code. Each style is a reusable prompt plus a short film made entirely in code '
                 'by Claude Opus 5.5, with no video model.')
-REPO_LD = {'@type': 'SoftwareSourceCode', '@id': REPO_URL, 'name': 'Framecraft', 'url': REPO_URL, 'codeRepository': REPO_URL,
+REPO_LD = {'@type': 'SoftwareSourceCode', '@id': REPO_URL, 'name': 'FilmAnvil', 'url': REPO_URL, 'codeRepository': REPO_URL,
            'description': f'{n_all} film styles, each a style prompt plus a demo film made entirely in code, packaged as a Claude Code skill.',
            'license': 'https://opensource.org/licenses/MIT', 'author': {'@id': AUTHOR['@id']},
            'keywords': ['Claude Code skill', 'Claude Opus 5.5', 'film styles', 'no video model', 'motion graphics', 'creative coding']}
@@ -176,7 +176,7 @@ def head_meta(url, title, desc, image, ld):
     """canonical + Open Graph + Twitter card + one JSON-LD block, for the <head> of a site page."""
     e = html.escape
     tags = [f'<link rel="canonical" href="{url}">',
-            '<meta property="og:type" content="website">', '<meta property="og:site_name" content="Framecraft">',
+            '<meta property="og:type" content="website">', '<meta property="og:site_name" content="FilmAnvil">',
             f'<meta property="og:url" content="{url}">', f'<meta property="og:title" content="{e(title)}">',
             f'<meta property="og:description" content="{e(desc)}">', f'<meta property="og:image" content="{image}">',
             '<meta name="twitter:card" content="summary_large_image">',
@@ -186,8 +186,8 @@ def head_meta(url, title, desc, image, ld):
     return '\n'.join(tags) + f'\n<script type="application/ld+json">\n{data}\n</script>'
 
 poster_abs = SITE_URL + f'img/{styles[0]["imgs"][0]}'
-gallery_meta = head_meta(SITE_URL, f'Framecraft · {n_all} film styles for Claude Code, made in code', GALLERY_DESC, poster_abs,
-                         [{'@type': 'CollectionPage', '@id': SITE_URL, 'url': SITE_URL, 'name': 'Framecraft gallery', 'description': GALLERY_DESC,
+gallery_meta = head_meta(SITE_URL, f'FilmAnvil · {n_all} film styles for Claude Code, made in code', GALLERY_DESC, poster_abs,
+                         [{'@type': 'CollectionPage', '@id': SITE_URL, 'url': SITE_URL, 'name': 'FilmAnvil gallery', 'description': GALLERY_DESC,
                            'about': {'@id': REPO_URL}, 'author': {'@id': AUTHOR['@id']}}, REPO_LD, AUTHOR])
 def fill(name, extra):
     page = open(os.path.join(HERE, name), encoding='utf-8').read()
@@ -204,7 +204,7 @@ open(os.path.join(out_dir, 'index.html'), 'w', encoding='utf-8').write(fill('tem
 
 def llms_txt():
     """llms.txt (llmstxt.org): what the project is, where the repo is, and a link per style."""
-    out = ['# Framecraft', '',
+    out = ['# FilmAnvil', '',
            f'> {n_all} film styles for Claude Code. Each style is a reusable style prompt (STYLE.md) plus a short demo film made entirely in code '
            'by Claude Opus 5.5, with no video model. Install it as a Claude Code skill, pick a style, bring your own topic, and your agent directs the film.', '',
            f'Repository: {REPO_URL}', '',

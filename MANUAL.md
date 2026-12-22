@@ -1,4 +1,4 @@
-# Framecraft: the manual
+# FilmAnvil: the manual
 
 This walks through everything that happens, step by step, from "I want a film" to a finished
 video sitting on your disk. `README.md` is the pitch; this is the how-to. It's written for the
@@ -23,14 +23,14 @@ Just talk to it, in one line. Name a style (English or Chinese) and your topic:
 
 > Make a 45-second film in the **watercolor** style about the coffee farm my family runs. Warm female narrator.
 
-Don't know which style? Say your topic and ask for suggestions, or type `/framecraft:framecraft`
+Don't know which style? Say your topic and ask for suggestions, or type `/filmanvil:filmanvil`
 with nothing else — it asks what language to use, then whether you want a library style, your own
 saved style, or to make a new style from scratch.
 
 **Two ways to run it:**
 - **Clone mode**: you cloned this repo yourself and are running `claude` inside it. Films land in
   `films/<name>/` inside the repo.
-- **Skill mode**: installed as a Claude Code plugin. The library itself lives once in `~/framecraft`
+- **Skill mode**: installed as a Claude Code plugin. The library itself lives once in `~/filmanvil`
   (shared across every film you make); your film's own folder is wherever you started Claude from.
 
 Either way you don't need to know which mode you're in — it behaves the same from your side.
@@ -143,7 +143,7 @@ for one film), that's a separate five-step process — see the **"Make a style y
 of `README.md` and the full detail in `MY-STYLES.md`. Short version: you describe what to change,
 Claude sorts it into safe-to-change / changes-the-style's-character / can't-change, you approve a
 summary before anything is drawn, then it proves the look with a side-by-side frame and a short
-demo film before saving it to `~/framecraft-my-styles/`.
+demo film before saving it to `~/filmanvil-my-styles/`.
 
 ## FAQ / troubleshooting
 

@@ -152,7 +152,7 @@ Cutting people out without a green screen needs one extra model, downloaded once
 - Hair, fingers and very fast movement are the hardest to cut out cleanly.
 - Some effects flash brightly. Take care with viewers who are sensitive to flashes.
 
-## Also inside: 67 film styles
+## Also inside: 100 film styles
 
 No footage? FilmAnvil can also make a whole film from an idea: watercolor, 1920s silent film, pixel RPG, satellite briefing and 63 more, with its own picture, music and narration.
 
@@ -239,27 +239,9 @@ If a step stays stuck, see `MANUAL.md`'s FAQ, or just paste the error to Claude.
 ## The styles
 
 <details>
-<summary><b>Show all 67 styles</b> (click a frame for its <code>STYLE.md</code>)</summary>
+<summary><b>Show all 100 styles</b> (click a frame for its <code>STYLE.md</code>)</summary>
 
 <!-- styles:start -->
-
-### 🆕 New · 2026-10-29
-
-<table>
-<tr>
-<td width="33%" valign="top"><a href="styles/memphis-diorama/STYLE.md"><img src="docs/frames/memphis-diorama.jpg" alt="Memphis Diorama"></a><br><b>Memphis Diorama</b><br><i>Four Seasons in Pomelo Town</i><br><sub>One river bend, four seasons, one take; each turns when the big tree squats and springs back.</sub><br><sub>Contributed by <a href="https://x.com/EianLu">@EianLu</a></sub></td>
-<td width="33%" valign="top"><a href="styles/transit-map/STYLE.md"><img src="docs/frames/transit-map.jpg" alt="Transit Map"></a><br><b>Transit Map</b><br><i>6 Kilometres</i><br><sub>A printed metro map grows from one 6 km line in 1993 to 21 lines and 906 km.</sub></td>
-<td width="33%" valign="top"><a href="styles/chalkboard/STYLE.md"><img src="docs/frames/chalkboard.jpg" alt="Chalkboard"></a><br><b>Chalkboard</b><br><i>The Story of Chinese Characters</i><br><sub>Chalk writes a popular claim about two characters, wipes it, and traces 射 back three thousand years.</sub></td>
-</tr>
-<tr>
-<td width="33%" valign="top"><a href="styles/isometric-picture-book/STYLE.md"><img src="docs/frames/isometric-picture-book.jpg" alt="Isometric Picture Book"></a><br><b>Isometric Picture Book</b><br><i>Seventy-Two Seats</i><br><sub>Travellers board an isometric plane, and the order shows why one way is nearly twice as fast.</sub></td>
-<td width="33%" valign="top"><a href="styles/printed-long-take/STYLE.md"><img src="docs/frames/printed-long-take.jpg" alt="Printed Long Take"></a><br><b>Printed Long Take</b><br><i>Thirty-Three Cranes</i><br><sub>Red-crowned cranes in a Hokkaido valley, one scratchboard take, counted back from 33 to 1,927.</sub></td>
-<td width="33%" valign="top"><a href="styles/circuit-board/STYLE.md"><img src="docs/frames/circuit-board.jpg" alt="Circuit Board"></a><br><b>Circuit Board</b><br><i>Seven Milliseconds</i><br><sub>Rivers become copper traces as current runs 2,080 km from a dam to a phone charger.</sub></td>
-</tr>
-<tr>
-<td width="33%" valign="top"><a href="styles/desktop-flythrough/STYLE.md"><img src="docs/frames/desktop-flythrough.jpg" alt="Desktop Flythrough"></a><br><b>Desktop Flythrough</b><br><i>Before the Ding</i><br><sub>A cat photo hops across app cards on a sunlit desk, from one phone to a friend&#x27;s.</sub></td>
-</tr>
-</table>
 
 ### Edit & Documentary
 
@@ -270,7 +252,7 @@ If a step stays stuck, see `MANUAL.md`'s FAQ, or just paste the error to Claude.
 <td width="33%" valign="top"><a href="styles/countdown/STYLE.md"><img src="docs/frames/countdown.jpg" alt="Live Countdown Split-screen"></a><br><b>Live Countdown Split-screen</b><br><i>Counting Itself Down</i><br><sub>The last minute of the Artemis II launch, uncut: one cell opens to nine, and they merge into one at ignition.</sub></td>
 </tr>
 <tr>
-<td width="33%" valign="top"><a href="styles/city-symphony/STYLE.md"><img src="docs/frames/city-symphony.jpg" alt="Time-lapse Symphony"></a><br><b>Time-lapse Symphony</b><br><i>One Day in New York</i><br><sub>One day in New York in time-lapse: rivers of light, a grid on the sixteenths, 1899 beside today.</sub></td>
+<td width="33%" valign="top"><a href="styles/city-symphony/STYLE.md"><img src="docs/frames/city-symphony.jpg" alt="City Symphony"></a><br><b>City Symphony</b><br><i>One Day in New York</i><br><sub>One day in New York in time-lapse: rivers of light, a grid on the sixteenths, 1899 beside today.</sub></td>
 <td width="33%" valign="top"><a href="styles/visual-investigation/STYLE.md"><img src="docs/frames/visual-investigation.jpg" alt="Visual Investigation"></a><br><b>Visual Investigation</b><br><i>The Hindenburg: Four Minutes, 32 Seconds</i><br><sub>Newsreel, photos, testimony and the 1937 inquiry on one clock: five sources point to the same spot.</sub></td>
 <td width="33%" valign="top"><a href="styles/kino-montage/STYLE.md"><img src="docs/frames/kino-montage.jpg" alt="Constructivist Montage"></a><br><b>Constructivist Montage</b><br><i>410 Days</i><br><sub>The Empire State&#x27;s 1931 brochure credits its builders; the site film and Hine&#x27;s photos answer: 2,500 a day.</sub></td>
 </tr>
@@ -281,53 +263,53 @@ If a step stays stuck, see `MANUAL.md`'s FAQ, or just paste the error to Claude.
 </tr>
 </table>
 
-### Evidence Films
-
-<table>
-<tr>
-<td width="33%" valign="top"><a href="styles/satellite-briefing/STYLE.md"><img src="docs/frames/satellite-briefing.jpg" alt="Satellite Briefing"></a><br><b>Satellite Briefing</b><br><i>The Map Still Says Sea</i><br><sub>A satellite follows the map to the Aral Sea and finds a desert; only the part someone dammed came back.</sub></td>
-<td width="33%" valign="top"><a href="styles/briefing-board/STYLE.md"><img src="docs/frames/briefing-board.jpg" alt="Engineering Briefing Board"></a><br><b>Engineering Briefing Board</b><br><i>The Ship Decides</i><br><sub>Four bridge types are tested on one briefing wall, and the ship that must pass under picks the winner.</sub></td>
-<td width="33%" valign="top"><a href="styles/lidar-survey/STYLE.md"><img src="docs/frames/lidar-survey.jpg" alt="LiDAR Survey"></a><br><b>LiDAR Survey</b><br><i>The Fields Under the Forest</i><br><sub>A laser survey strips the canopy off a Connecticut forest and finds 3.4 km of old farm walls.</sub></td>
-</tr>
-<tr>
-<td width="33%" valign="top"><a href="styles/white-model/STYLE.md"><img src="docs/frames/white-model.jpg" alt="Projection on White Model"></a><br><b>Projection on White Model</b><br><i>How a Flattened City Grew Back</i><br><sub>A projector paints Rotterdam&#x27;s white model layer by layer, from the 1940 gap to today&#x27;s towers.</sub></td>
-<td width="33%" valign="top"><a href="styles/data-physical/STYLE.md"><img src="docs/frames/data-physical.jpg" alt="Data Physicalization"></a><br><b>Data Physicalization</b><br><i>Two Spirals</i><br><sub>Twelve years of wind and solar stacked as real plates, spiralling round a walnut dial until solar overtakes.</sub></td>
-<td width="33%" valign="top"><a href="styles/teardown/STYLE.md"><img src="docs/frames/teardown.jpg" alt="Exploded Teardown"></a><br><b>Exploded Teardown</b><br><i>21 Keys, Opened</i><br><sub>Half an open-source keyboard comes apart in one orbit, down to the chip, then closes with its real dimensions.</sub></td>
-</tr>
-<tr>
-<td width="33%" valign="top"><a href="styles/microscope/STYLE.md"><img src="docs/frames/microscope.jpg" alt="Microscope Story"></a><br><b>Microscope Story</b><br><i>Measured Blue</i><br><sub>One continuous move from a liver slide to a single nucleus; two circles, counted pixel by pixel, differ 2.4 times in blue.</sub></td>
-<td width="33%" valign="top"><a href="styles/archive-lighttable/STYLE.md"><img src="docs/frames/archive-lighttable.jpg" alt="Archive Light Table"></a><br><b>Archive Light Table</b><br><i>Two Seconds Short</i><br><sub>The telegram said 57 seconds; under a loupe, the Wrights&#x27; glass negatives and the archive say 59.</sub></td>
-</tr>
-</table>
-
-### Hand-drawn & Painting
+### Painting & Illustration
 
 <table>
 <tr>
 <td width="33%" valign="top"><a href="styles/crayon-book/STYLE.md"><img src="docs/frames/crayon-book.jpg" alt="Crayon Picture Book"></a><br><b>Crayon Picture Book</b><br><i>The Moon Can&#x27;t Sleep</i><br><sub>The moon can&#x27;t sleep, so a little girl climbs onto the roof to sing it a lullaby.</sub></td>
 <td width="33%" valign="top"><a href="styles/watercolor/STYLE.md"><img src="docs/frames/watercolor.jpg" alt="Watercolor Brush"></a><br><b>Watercolor Brush</b><br><i>Follow the Rain</i><br><sub>Follow the rain from Australia&#x27;s red desert heart to its green coast in one unbroken painted walk.</sub></td>
-<td width="33%" valign="top"><a href="styles/ink-wash/STYLE.md"><img src="docs/frames/ink-wash.jpg" alt="Chinese Ink Wash"></a><br><b>Chinese Ink Wash</b><br><i>The Swordsman and the River</i><br><sub>A swordsman crosses the river on the water and splits the current with a single stroke.</sub></td>
-</tr>
-<tr>
 <td width="33%" valign="top"><a href="styles/impasto/STYLE.md"><img src="docs/frames/impasto.jpg" alt="Impasto Oil Painting"></a><br><b>Impasto Oil Painting</b><br><i>The Colour of Rain</i><br><sub>In a grey, rainy square one red umbrella opens, and a waltz paints the whole plaza in colour.</sub></td>
-<td width="33%" valign="top"><a href="styles/one-line/STYLE.md"><img src="docs/frames/one-line.jpg" alt="One-line Drawing"></a><br><b>One-line Drawing</b><br><i>The Line That Never Lifted</i><br><sub>One unbroken line draws a whole life, then the pen passes to a child.</sub></td>
-<td width="33%" valign="top"><a href="styles/whiteboard/STYLE.md"><img src="docs/frames/whiteboard.jpg" alt="Whiteboard Explainer"></a><br><b>Whiteboard Explainer</b><br><i>Einstein in Your Pocket</i><br><sub>How your phone knows where you are: GPS, atomic clocks, and the 38 microseconds relativity adds every day.</sub></td>
 </tr>
 <tr>
 <td width="33%" valign="top"><a href="styles/urban-sketch/STYLE.md"><img src="docs/frames/urban-sketch.jpg" alt="Urban Sketch · Pen &amp; Wash"></a><br><b>Urban Sketch · Pen &amp; Wash</b><br><i>Where the Wind Went</i><br><sub>A park that is only a pen sketch; wherever the wind carries her straw hat, colour follows.</sub></td>
+<td width="33%" valign="top"><a href="styles/colored-pencil/STYLE.md"><img src="docs/frames/colored-pencil.jpg" alt="Colored-Pencil Science Illustration"></a><br><b>Colored-Pencil Science Illustration</b><br><i>The Other Half</i><br><sub>Do trees feed each other? A pencil drawing sinks below the grass, follows one grain of sugar along a fungal thread to the next tree, and pulls back over a whole wood joined underground.</sub></td>
 </tr>
 </table>
 
-### East Asian Traditions
+### Sketch & Board
 
 <table>
 <tr>
-<td width="33%" valign="top"><a href="styles/shadow-puppet/STYLE.md"><img src="docs/frames/shadow-puppet.jpg" alt="Shadow Puppetry"></a><br><b>Shadow Puppetry</b><br><i>Hou Yi Shoots the Suns</i><br><sub>Ten suns scorch the earth until the archer Hou Yi draws his bow, told with leather puppets on a lit screen.</sub></td>
-<td width="33%" valign="top"><a href="styles/ukiyoe/STYLE.md"><img src="docs/frames/ukiyoe.jpg" alt="Ukiyo-e"></a><br><b>Ukiyo-e</b><br><i>Toward the Mountain</i><br><sub>A traveller walks toward a distant mountain; every shot is a woodblock print, a great wave at the climax, the mountain and the whole scroll at the end.</sub></td>
-<td width="33%" valign="top"><a href="styles/papercut-red/STYLE.md"><img src="docs/frames/papercut-red.jpg" alt="Red Paper-cut"></a><br><b>Red Paper-cut</b><br><i>Nian Comes to Town</i><br><sub>On New Year&#x27;s Eve the beast Nian comes to town, and one girl&#x27;s giant paper-cut lights up the village to scare it off.</sub></td>
+<td width="33%" valign="top"><a href="styles/one-line/STYLE.md"><img src="docs/frames/one-line.jpg" alt="One-line Drawing"></a><br><b>One-line Drawing</b><br><i>The Line That Never Lifted</i><br><sub>One unbroken line draws a whole life, then the pen passes to a child.</sub></td>
+<td width="33%" valign="top"><a href="styles/whiteboard/STYLE.md"><img src="docs/frames/whiteboard.jpg" alt="Whiteboard Explainer"></a><br><b>Whiteboard Explainer</b><br><i>Einstein in Your Pocket</i><br><sub>How your phone knows where you are: GPS, atomic clocks, and the 38 microseconds relativity adds every day.</sub></td>
+<td width="33%" valign="top"><a href="styles/chalkboard/STYLE.md"><img src="docs/frames/chalkboard.jpg" alt="Chalkboard"></a><br><b>Chalkboard</b><br><i>The Story of Chinese Characters</i><br><sub>Chalk writes a popular claim about two characters, wipes it, and traces 射 back three thousand years.</sub></td>
 </tr>
 <tr>
+<td width="33%" valign="top"><a href="styles/sketchnote/STYLE.md"><img src="docs/frames/sketchnote.jpg" alt="Sketchnote"></a><br><b>Sketchnote</b><br><i>How Bees Make Honey</i><br><sub>One bee makes 1/12 of a teaspoon of honey in her life; the pen follows one yellow drop from flower to jar until the whole page is a poster.</sub></td>
+<td width="33%" valign="top"><a href="styles/stick-explainer/STYLE.md"><img src="docs/frames/stick-explainer.jpg" alt="Stick-figure Explainer"></a><br><b>Stick-figure Explainer</b><br><i>Six Hands Away</i><br><sub>A chain of hands from you to a stranger: tested with letters in 1967, explained by rings that outgrow the Earth, closed around the globe.</sub></td>
+<td width="33%" valign="top"><a href="styles/ipad-sketch/STYLE.md"><img src="docs/frames/ipad-sketch.jpg" alt="Tablet Sketch Explainer"></a><br><b>Tablet Sketch Explainer</b><br><i>From Cherry to Cup</i><br><sub>The coffee in your cup turns into a red cherry, then walks back to the cup: ripening, drying, roasting and grinding, one colour change at a time on a single pencil page.</sub></td>
+</tr>
+<tr>
+<td width="33%" valign="top"><a href="styles/marker-paper/STYLE.md"><img src="docs/frames/marker-paper.jpg" alt="Marker on Paper"></a><br><b>Marker on Paper</b><br><i>How Far Can You See?</i><br><sub>A felt-tip marker works out how far the horizon is from a beach, then shows that climbing a hundred times higher only lets you see ten times farther.</sub></td>
+</tr>
+</table>
+
+### Traditional Crafts
+
+<table>
+<tr>
+<td width="33%" valign="top"><a href="styles/ink-wash/STYLE.md"><img src="docs/frames/ink-wash.jpg" alt="Chinese Ink Wash"></a><br><b>Chinese Ink Wash</b><br><i>The Swordsman and the River</i><br><sub>A swordsman crosses the river on the water and splits the current with a single stroke.</sub></td>
+<td width="33%" valign="top"><a href="styles/shadow-puppet/STYLE.md"><img src="docs/frames/shadow-puppet.jpg" alt="Shadow Puppetry"></a><br><b>Shadow Puppetry</b><br><i>Hou Yi Shoots the Suns</i><br><sub>Ten suns scorch the earth until the archer Hou Yi draws his bow, told with leather puppets on a lit screen.</sub></td>
+<td width="33%" valign="top"><a href="styles/ukiyoe/STYLE.md"><img src="docs/frames/ukiyoe.jpg" alt="Ukiyo-e"></a><br><b>Ukiyo-e</b><br><i>Toward the Mountain</i><br><sub>A traveller walks toward a distant mountain; every shot is a woodblock print, a great wave at the climax, the mountain and the whole scroll at the end.</sub></td>
+</tr>
+<tr>
+<td width="33%" valign="top"><a href="styles/papercut-red/STYLE.md"><img src="docs/frames/papercut-red.jpg" alt="Red Paper-cut"></a><br><b>Red Paper-cut</b><br><i>Nian Comes to Town</i><br><sub>On New Year&#x27;s Eve the beast Nian comes to town, and one girl&#x27;s giant paper-cut lights up the village to scare it off.</sub></td>
 <td width="33%" valign="top"><a href="styles/paper-lantern/STYLE.md"><img src="docs/frames/paper-lantern.jpg" alt="Paper-cut Lightbox"></a><br><b>Paper-cut Lightbox</b><br><i>The Last Night Train</i><br><sub>An old night train makes its last run, from a snowy mountain halt through a long tunnel to the sea, its lit windows going out one by one at the end of the line.</sub></td>
+<td width="33%" valign="top"><a href="styles/stained-glass/STYLE.md"><img src="docs/frames/stained-glass.jpg" alt="Stained Glass"></a><br><b>Stained Glass</b><br><i>The Dragon of the East Window</i><br><sub>Sunlight crosses a cathedral window from dawn to dusk, waking each pane of a knight-and-dragon tale.</sub></td>
+</tr>
+<tr>
+<td width="33%" valign="top"><a href="styles/gilded-illumination/STYLE.md"><img src="docs/frames/gilded-illumination.jpg" alt="Gilded Illumination"></a><br><b>Gilded Illumination</b><br><i>Borrowed Light</i><br><sub>In a painted world where only gold shines, the sun goes out; a girl carries the last lamp up the mountain and gives it its light back.</sub></td>
 </tr>
 </table>
 
@@ -342,6 +324,11 @@ If a step stays stuck, see `MANUAL.md`'s FAQ, or just paste the error to Claude.
 <tr>
 <td width="33%" valign="top"><a href="styles/engraving/STYLE.md"><img src="docs/frames/engraving.jpg" alt="Copperplate Engraving"></a><br><b>Copperplate Engraving</b><br><i>The Honeybee, Plate VII</i><br><sub>A natural-history plate engraves itself: the burin cuts the copper, the bee builds up line by line, and a watercolour wash brings it to life.</sub></td>
 <td width="33%" valign="top"><a href="styles/silkscreen-poster/STYLE.md"><img src="docs/frames/silkscreen-poster.jpg" alt="Silkscreen Travel Poster"></a><br><b>Silkscreen Travel Poster</b><br><i>The Long Way Home</i><br><sub>A traveller crosses the world one full-bleed screen print at a time, a ticket stub counting the distance from home, until the far side turns into the way back.</sub></td>
+<td width="33%" valign="top"><a href="styles/printed-long-take/STYLE.md"><img src="docs/frames/printed-long-take.jpg" alt="Scratchboard Long Take"></a><br><b>Scratchboard Long Take</b><br><i>Thirty-Three Cranes</i><br><sub>Red-crowned cranes in a Hokkaido valley, one scratchboard take, counted back from 33 to 1,927.</sub></td>
+</tr>
+<tr>
+<td width="33%" valign="top"><a href="styles/pop-art/STYLE.md"><img src="docs/frames/pop-art.jpg" alt="Pop Art"></a><br><b>Pop Art</b><br><i>The Same Banana</i><br><sub>Almost every banana in the shops is one plant, copied: a wall of identical prints, an old banana eaten black by dots, and a wave of colour that turns into many bananas.</sub></td>
+<td width="33%" valign="top"><a href="styles/vintage-collage/STYLE.md"><img src="docs/frames/vintage-collage.jpg" alt="Vintage Engraving Collage"></a><br><b>Vintage Engraving Collage</b><br><i>The Inverted Jenny</i><br><sub>A 1918 airmail sheet printed with its plane upside down: bought for $24, cut up and scattered, and number 66 is still missing.</sub></td>
 </tr>
 </table>
 
@@ -354,30 +341,36 @@ If a step stays stuck, see `MANUAL.md`'s FAQ, or just paste the error to Claude.
 <td width="33%" valign="top"><a href="styles/art-deco/STYLE.md"><img src="docs/frames/art-deco.jpg" alt="Art Deco"></a><br><b>Art Deco</b><br><i>Midnight at the Starlight Hotel</i><br><sub>A grand hotel, 1930: a bellboy races lifts and revolving doors to deliver one letter before midnight.</sub></td>
 </tr>
 <tr>
-<td width="33%" valign="top"><a href="styles/blueprint/STYLE.md"><img src="docs/frames/blueprint.jpg" alt="Blueprint"></a><br><b>Blueprint</b><br><i>Patent Pending: The Cloud Catcher</i><br><sub>An inventor&#x27;s blueprint draws, explodes and assembles a cloud-catching machine, and its revision cloud starts to rain.</sub></td>
-<td width="33%" valign="top"><a href="styles/stained-glass/STYLE.md"><img src="docs/frames/stained-glass.jpg" alt="Stained Glass"></a><br><b>Stained Glass</b><br><i>The Dragon of the East Window</i><br><sub>Sunlight crosses a cathedral window from dawn to dusk, waking each pane of a knight-and-dragon tale.</sub></td>
 <td width="33%" valign="top"><a href="styles/pictogram-motion/STYLE.md"><img src="docs/frames/pictogram-motion.jpg" alt="Pictogram Motion"></a><br><b>Pictogram Motion</b><br><i>Left Behind</i><br><sub>A yellow umbrella left on a bus waits out a sunny day on the lost-property shelf, then opens with 312 others when the storm comes back: objects, vehicles, weather and signs as beat-locked geometric pictograms.</sub></td>
+<td width="33%" valign="top"><a href="styles/bauhaus-shapes/STYLE.md"><img src="docs/frames/bauhaus-shapes.jpg" alt="Bauhaus Shapes"></a><br><b>Bauhaus Shapes</b><br><i>COMPOUND</i><br><sub>One dot doubles every ten years: 128 after seventy, 6.02 without compounding, and the last ten years are worth all the rest.</sub></td>
+<td width="33%" valign="top"><a href="styles/flat-space-explainer/STYLE.md"><img src="docs/frames/flat-space-explainer.jpg" alt="Scale Zoom Explainer"></a><br><b>Scale Zoom Explainer</b><br><i>The Long Way Down</i><br><sub>A little probe whose eye is a zoom lens fires a dotted sight line at each next stop and takes us from the Milky Way down to a virus.</sub></td>
 </tr>
 <tr>
-<td width="33%" valign="top"><a href="styles/ascii-crt/STYLE.md"><img src="docs/frames/ascii-crt.jpg" alt="ASCII / CRT Terminal"></a><br><b>ASCII / CRT Terminal</b><br><i>Tranquility.log</i><br><sub>A moon-base AI wakes after forty years to a signal from Earth, and replies by drawing “home” in characters.</sub></td>
+<td width="33%" valign="top"><a href="styles/text-flash-cuts/STYLE.md"><img src="docs/frames/text-flash-cuts.jpg" alt="Text Flash Cuts"></a><br><b>Text Flash Cuts</b><br><i>Behind You</i><br><sub>A letter, a phone call, a wall of windows, thirteen steps: the girl who told him not to look back is always one step closer, until she turns her head.</sub></td>
+<td width="33%" valign="top"><a href="styles/silhouette-rhythm/STYLE.md"><img src="docs/frames/silhouette-rhythm.jpg" alt="Silhouette Rhythm"></a><br><b>Silhouette Rhythm</b><br><i>Half a Beat</i><br><sub>A flock of flamingos moves on every beat, and one young bird is always half a beat late; the ripples the others left on the water teach it the beat.</sub></td>
 </tr>
 </table>
 
-### Information & Keynote
+### Line Diagrams
 
 <table>
 <tr>
-<td width="33%" valign="top"><a href="styles/dataviz/STYLE.md"><img src="docs/frames/dataviz.jpg" alt="Data Storytelling"></a><br><b>Data Storytelling</b><br><i>A Hundred Summers</i><br><sub>A hundred years of summer temperatures, where the chart itself tells the story.</sub></td>
+<td width="33%" valign="top"><a href="styles/blueprint/STYLE.md"><img src="docs/frames/blueprint.jpg" alt="Blueprint"></a><br><b>Blueprint</b><br><i>Patent Pending: The Cloud Catcher</i><br><sub>An inventor&#x27;s blueprint draws, explodes and assembles a cloud-catching machine, and its revision cloud starts to rain.</sub></td>
 <td width="33%" valign="top"><a href="styles/iso-infographic/STYLE.md"><img src="docs/frames/iso-infographic.jpg" alt="Isometric Infographic"></a><br><b>Isometric Infographic</b><br><i>From Bean to Cup</i><br><sub>A coffee&#x27;s journey from the plantation to your hands, across one isometric world.</sub></td>
-<td width="33%" valign="top"><a href="styles/dark-keynote/STYLE.md"><img src="docs/frames/dark-keynote.jpg" alt="Dark Tech Keynote"></a><br><b>Dark Tech Keynote</b><br><i>Room to Think</i><br><sub>Launch film for Tidy, a fictional app: one buried cursor snaps hundreds of windows back into place.</sub></td>
+<td width="33%" valign="top"><a href="styles/teardown/STYLE.md"><img src="docs/frames/teardown.jpg" alt="Exploded Teardown"></a><br><b>Exploded Teardown</b><br><i>21 Keys, Opened</i><br><sub>Half an open-source keyboard comes apart in one orbit, down to the chip, then closes with its real dimensions.</sub></td>
 </tr>
 <tr>
-<td width="33%" valign="top"><a href="styles/living-screencast/STYLE.md"><img src="docs/frames/living-screencast.jpg" alt="Living Screencast"></a><br><b>Living Screencast</b><br><i>Clawd Moves In</i><br><sub>Clawd hops out of the terminal into the Claude app and acts out plan mode and self-checks in one take.</sub></td>
-<td width="33%" valign="top"><a href="styles/hologram-hud/STYLE.md"><img src="docs/frames/hologram-hud.jpg" alt="Sci-fi Hologram HUD"></a><br><b>Sci-fi Hologram HUD</b><br><i>Volt · Spec Scan</i><br><sub>An e-bike is scanned into a hologram; target boxes lock onto the battery, motor and brakes.</sub></td>
+<td width="33%" valign="top"><a href="styles/hardcore-info/STYLE.md"><img src="docs/frames/hardcore-info.jpg" alt="Line-Art Cutaway"></a><br><b>Line-Art Cutaway</b><br><i>Where Is Your Phone&#x27;s Antenna?</i><br><sub>A phone loses signal when held by the corner; taken apart, its metal frame turns out to be the antenna, cut into pieces your hand can bridge.</sub></td>
+<td width="33%" valign="top"><a href="styles/precise-mechanism/STYLE.md"><img src="docs/frames/precise-mechanism.jpg" alt="Color-Coded Mechanism"></a><br><b>Color-Coded Mechanism</b><br><i>Three Systems Keep the Time</i><br><sub>A watch with no battery is cut open: its three systems are dyed one by one, the train races when the escapement is pulled out, and one slowed tick lets it all out again.</sub></td>
+<td width="33%" valign="top"><a href="styles/instruction-manual/STYLE.md"><img src="docs/frames/instruction-manual.jpg" alt="Instruction Manual Art"></a><br><b>Instruction Manual Art</b><br><i>Step Ten</i><br><sub>Two first-timers build a crib from a flat-pack manual, ten steps on one 45° page; step ten was never in the manual.</sub></td>
+</tr>
+<tr>
+<td width="33%" valign="top"><a href="styles/pen-plotter/STYLE.md"><img src="docs/frames/pen-plotter.jpg" alt="Pen Plotter"></a><br><b>Pen Plotter</b><br><i>8848.86</i><br><sub>At night under a desk lamp, a pen plotter draws Mount Qomolangma from real elevation data with four pens, and writes its height last.</sub></td>
+<td width="33%" valign="top"><a href="styles/assembly-line-diagram/STYLE.md"><img src="docs/frames/assembly-line-diagram.jpg" alt="Assembly-Line Diagram"></a><br><b>Assembly-Line Diagram</b><br><i>The Disassembly Line</i><br><sub>A body cut open as a factory that runs backwards: a 12:30 sandwich is taken apart station by station, and six hours later it runs for the bus.</sub></td>
 </tr>
 </table>
 
-### Cartoon & Anime
+### Cartoons
 
 <table>
 <tr>
@@ -387,6 +380,8 @@ If a step stays stuck, see `MANUAL.md`'s FAQ, or just paste the error to Claude.
 </tr>
 <tr>
 <td width="33%" valign="top"><a href="styles/midcentury-toon/STYLE.md"><img src="docs/frames/midcentury-toon.jpg" alt="Mid-century Cartoon"></a><br><b>Mid-century Cartoon</b><br><i>Meet Pip</i><br><sub>A robot vacuum set up in three steps, told like a 1950s classroom film.</sub></td>
+<td width="33%" valign="top"><a href="styles/comic-history/STYLE.md"><img src="docs/frames/comic-history.jpg" alt="Comic History Cartoon"></a><br><b>Comic History Cartoon</b><br><i>One Piece of Paper</i><br><sub>Alsace-Lorraine changed hands four times between 1871 and 1945: each time someone tore off the paper and pasted a new piece, and the woman living on it never moved.</sub></td>
+<td width="33%" valign="top"><a href="styles/manga-panels/STYLE.md"><img src="docs/frames/manga-panels.jpg" alt="Manga Panels"></a><br><b>Manga Panels</b><br><i>KOMA ONE: Thirty Frames a Second</i><br><sub>A street photographer chases a running light to the moment the pigeons rise; her pocket camera splits that second into thirty panels.</sub></td>
 </tr>
 </table>
 
@@ -395,24 +390,58 @@ If a step stays stuck, see `MANUAL.md`'s FAQ, or just paste the error to Claude.
 <table>
 <tr>
 <td width="33%" valign="top"><a href="styles/pixel-rpg/STYLE.md"><img src="docs/frames/pixel-rpg.jpg" alt="16-bit Pixel RPG"></a><br><b>16-bit Pixel RPG</b><br><i>The Last Save Point</i><br><sub>At the final boss door a hero saves the game, and the save screen replays the whole journey.</sub></td>
-<td width="33%" valign="top"><a href="styles/hd-2d/STYLE.md"><img src="docs/frames/hd-2d.jpg" alt="HD-2D"></a><br><b>HD-2D</b><br><i>The Lampbearer</i><br><sub>The lighthouse goes dark; a girl carries the last flame through a night forest and up the storm cliffs.</sub></td>
+<td width="33%" valign="top"><a href="styles/hd-2d/STYLE.md"><img src="docs/frames/hd-2d.jpg" alt="2.5D Pixel Art"></a><br><b>2.5D Pixel Art</b><br><i>The Lampbearer</i><br><sub>The lighthouse goes dark; a girl carries the last flame through a night forest and up the storm cliffs.</sub></td>
 <td width="33%" valign="top"><a href="styles/microgame/STYLE.md"><img src="docs/frames/microgame.jpg" alt="Microgame Frenzy"></a><br><b>Microgame Frenzy</b><br><i>Five-Second Astronaut</i><br><sub>A clumsy cadet survives a five-second boot camp, faster and faster, until the boss: landing home.</sub></td>
 </tr>
 <tr>
-<td width="33%" valign="top"><a href="styles/game-show/STYLE.md"><img src="docs/frames/game-show.jpg" alt="Game Show Flat"></a><br><b>Game Show Flat</b><br><i>Rhythm of AI, 1997 → 2026</i><br><sub>The history of AI as a rhythm game: models take the stage on the beat, and a report card closes the show.</sub></td>
+<td width="33%" valign="top"><a href="styles/game-show/STYLE.md"><img src="docs/frames/game-show.jpg" alt="Rhythm Game Show"></a><br><b>Rhythm Game Show</b><br><i>Rhythm of AI, 1997 → 2026</i><br><sub>The history of AI as a rhythm game: models take the stage on the beat, and a report card closes the show.</sub></td>
 </tr>
 </table>
 
-### Cinema & Eras
+### Film & Tape
 
 <table>
 <tr>
+<td width="33%" valign="top"><a href="styles/ascii-crt/STYLE.md"><img src="docs/frames/ascii-crt.jpg" alt="CRT ASCII Terminal"></a><br><b>CRT ASCII Terminal</b><br><i>Tranquility.log</i><br><sub>A moon-base AI wakes after forty years to a signal from Earth, and replies by drawing “home” in characters.</sub></td>
 <td width="33%" valign="top"><a href="styles/silent-film/STYLE.md"><img src="docs/frames/silent-film.jpg" alt="1920s Silent Film"></a><br><b>1920s Silent Film</b><br><i>The Runaway Loaf</i><br><sub>A baker&#x27;s boy chases a runaway loaf downhill, then breaks it in half for a hungry girl.</sub></td>
 <td width="33%" valign="top"><a href="styles/backrooms/STYLE.md"><img src="docs/frames/backrooms.jpg" alt="Liminal Found Footage"></a><br><b>Liminal Found Footage</b><br><i>Night Shift Orientation</i><br><sub>A new night-shift hire films their first night in an endless yellow office, following the rules on the wall.</sub></td>
 </tr>
+<tr>
+<td width="33%" valign="top"><a href="styles/scratch-film/STYLE.md"><img src="docs/frames/scratch-film.jpg" alt="Scratch Film"></a><br><b>Scratch Film</b><br><i>The Night Climb</i><br><sub>A finger-long lanternfish climbs half a kilometre in the dark, hides its shadow with its own lights, and turns out to be one of countless animals rising every night.</sub></td>
+<td width="33%" valign="top"><a href="styles/double-exposure/STYLE.md"><img src="docs/frames/double-exposure.jpg" alt="Double Exposure"></a><br><b>Double Exposure</b><br><i>Mountains and Seas</i><br><sub>From the mountains to the sea as night falls: a stag, a wolf, an eagle, a salmon and a whale, each carrying its own place inside its silhouette, until the whale&#x27;s harbour lands on the real shore.</sub></td>
+</tr>
 </table>
 
-### Materials & 3D
+### Screens & Interfaces
+
+<table>
+<tr>
+<td width="33%" valign="top"><a href="styles/dark-keynote/STYLE.md"><img src="docs/frames/dark-keynote.jpg" alt="Dark Tech Keynote"></a><br><b>Dark Tech Keynote</b><br><i>Room to Think</i><br><sub>Launch film for Tidy, a fictional app: one buried cursor snaps hundreds of windows back into place.</sub></td>
+<td width="33%" valign="top"><a href="styles/living-screencast/STYLE.md"><img src="docs/frames/living-screencast.jpg" alt="Mascot Screencast"></a><br><b>Mascot Screencast</b><br><i>Clawd Moves In</i><br><sub>Clawd hops out of the terminal into the Claude app and acts out plan mode and self-checks in one take.</sub></td>
+<td width="33%" valign="top"><a href="styles/hologram-hud/STYLE.md"><img src="docs/frames/hologram-hud.jpg" alt="Sci-fi Hologram HUD"></a><br><b>Sci-fi Hologram HUD</b><br><i>Volt · Spec Scan</i><br><sub>An e-bike is scanned into a hologram; target boxes lock onto the battery, motor and brakes.</sub></td>
+</tr>
+<tr>
+<td width="33%" valign="top"><a href="styles/desktop-flythrough/STYLE.md"><img src="docs/frames/desktop-flythrough.jpg" alt="Tabletop App Flythrough"></a><br><b>Tabletop App Flythrough</b><br><i>Before the Ding</i><br><sub>A cat photo hops across app cards on a sunlit desk, from one phone to a friend&#x27;s.</sub></td>
+<td width="33%" valign="top"><a href="styles/spreadsheet/STYLE.md"><img src="docs/frames/spreadsheet.jpg" alt="Spreadsheet Film"></a><br><b>Spreadsheet Film</b><br><i>The Hidden Column</i><br><sub>The total says treatment B; unhide the stone-size columns and A wins every group. Simpson&#x27;s paradox told in one sheet, 1 cell = 1 patient.</sub></td>
+<td width="33%" valign="top"><a href="styles/one-bit-dither/STYLE.md"><img src="docs/frames/one-bit-dither.jpg" alt="1-bit Dither"></a><br><b>1-bit Dither</b><br><i>The Moon&#x27;s Fax</i><br><sub>February 1966: the first close-up of the Moon arrives at an English radio telescope as a newspaper fax, printed one line at a time in two inks, a day early and stretched too tall.</sub></td>
+</tr>
+</table>
+
+### Light & Lines
+
+<table>
+<tr>
+<td width="33%" valign="top"><a href="styles/circuit-board/STYLE.md"><img src="docs/frames/circuit-board.jpg" alt="Circuit Board"></a><br><b>Circuit Board</b><br><i>Seven Milliseconds</i><br><sub>Rivers become copper traces as current runs 2,080 km from a dam to a phone charger.</sub></td>
+<td width="33%" valign="top"><a href="styles/firefly-pointillism/STYLE.md"><img src="docs/frames/firefly-pointillism.jpg" alt="Firefly Pointillism"></a><br><b>Firefly Pointillism</b><br><i>Shine Back</i><br><sub>A firefly&#x27;s blink is a question: a girl gets her answer as a deer, loses every light in a storm, and asks the whole dark with the last one.</sub></td>
+<td width="33%" valign="top"><a href="styles/flow-field/STYLE.md"><img src="docs/frames/flow-field.jpg" alt="Flow-field Wind Lines"></a><br><b>Flow-field Wind Lines</b><br><i>Typhoon Yagi over Qiongzhou</i><br><sub>Thousands of ink wind lines, computed from the best track, draw Super Typhoon Yagi: the eye opening over the South China Sea, the landfall on Hainan, the spiral coming apart in Vietnam, and a whole week folded into one last line.</sub></td>
+</tr>
+<tr>
+<td width="33%" valign="top"><a href="styles/oscilloscope-math/STYLE.md"><img src="docs/frames/oscilloscope-math.jpg" alt="Oscilloscope Math"></a><br><b>Oscilloscope Math</b><br><i>The Gibbs Phenomenon</i><br><sub>How do you roll a square out of circles? Spinning circles stack into a square wave, until a dive into one corner finds the 9% spike that never goes away.</sub></td>
+<td width="33%" valign="top"><a href="styles/neon-tubes/STYLE.md"><img src="docs/frames/neon-tubes.jpg" alt="Neon Tubes"></a><br><b>Neon Tubes</b><br><i>Midnight Snack</i><br><sub>A neon cat goes out for the goldfish on the sign at the end of the street, cracks its bowl, and runs the fading fish home through the rain to the goblet on its own sign.</sub></td>
+</tr>
+</table>
+
+### 3D & Miniature
 
 <table>
 <tr>
@@ -423,6 +452,45 @@ If a step stays stuck, see `MANUAL.md`'s FAQ, or just paste the error to Claude.
 <tr>
 <td width="33%" valign="top"><a href="styles/lowpoly-island/STYLE.md"><img src="docs/frames/lowpoly-island.jpg" alt="Low-poly Isometric Island"></a><br><b>Low-poly Isometric Island</b><br><i>The Island That Grew</i><br><sub>An island and its village grow tile by tile from an empty sea, each tile a note, into a starry night.</sub></td>
 <td width="33%" valign="top"><a href="styles/glass-product/STYLE.md"><img src="docs/frames/glass-product.jpg" alt="Glass Product Render"></a><br><b>Glass Product Render</b><br><i>Aura — Hear the Light</i><br><sub>Unboxing and close-ups of Aura, fictional glass earbuds, in strip-light sweeps and caustics.</sub></td>
+<td width="33%" valign="top"><a href="styles/memphis-diorama/STYLE.md"><img src="docs/frames/memphis-diorama.jpg" alt="Memphis Diorama"></a><br><b>Memphis Diorama</b><br><i>Four Seasons in Pomelo Town</i><br><sub>One river bend, four seasons, one take; each turns when the big tree squats and springs back.</sub><br><sub>Contributed by <a href="https://x.com/EianLu">@EianLu</a></sub></td>
+</tr>
+<tr>
+<td width="33%" valign="top"><a href="styles/isometric-picture-book/STYLE.md"><img src="docs/frames/isometric-picture-book.jpg" alt="Isometric People Scene"></a><br><b>Isometric People Scene</b><br><i>Seventy-Two Seats</i><br><sub>Travellers board an isometric plane, and the order shows why one way is nearly twice as fast.</sub></td>
+<td width="33%" valign="top"><a href="styles/crayon-world/STYLE.md"><img src="docs/frames/crayon-world.jpg" alt="Crayon World 3D"></a><br><b>Crayon World 3D</b><br><i>The Butterfly</i><br><sub>A first-person flight over a crayon village to one flower in an old man&#x27;s garden; then his eyes, and what he says.</sub><br><sub>Contributed by <a href="https://github.com/2nd1st">@2nd1st</a></sub></td>
+</tr>
+</table>
+
+### Instruments & Evidence
+
+<table>
+<tr>
+<td width="33%" valign="top"><a href="styles/satellite-briefing/STYLE.md"><img src="docs/frames/satellite-briefing.jpg" alt="Satellite Briefing"></a><br><b>Satellite Briefing</b><br><i>The Map Still Says Sea</i><br><sub>A satellite follows the map to the Aral Sea and finds a desert; only the part someone dammed came back.</sub></td>
+<td width="33%" valign="top"><a href="styles/briefing-board/STYLE.md"><img src="docs/frames/briefing-board.jpg" alt="Engineering Briefing Board"></a><br><b>Engineering Briefing Board</b><br><i>The Ship Decides</i><br><sub>Four bridge types are tested on one briefing wall, and the ship that must pass under picks the winner.</sub></td>
+<td width="33%" valign="top"><a href="styles/lidar-survey/STYLE.md"><img src="docs/frames/lidar-survey.jpg" alt="LiDAR Survey"></a><br><b>LiDAR Survey</b><br><i>The Fields Under the Forest</i><br><sub>A laser survey strips the canopy off a Connecticut forest and finds 3.4 km of old farm walls.</sub></td>
+</tr>
+<tr>
+<td width="33%" valign="top"><a href="styles/microscope/STYLE.md"><img src="docs/frames/microscope.jpg" alt="Under the Microscope"></a><br><b>Under the Microscope</b><br><i>Measured Blue</i><br><sub>One continuous move from a liver slide to a single nucleus; two circles, counted pixel by pixel, differ 2.4 times in blue.</sub></td>
+<td width="33%" valign="top"><a href="styles/archive-lighttable/STYLE.md"><img src="docs/frames/archive-lighttable.jpg" alt="Archive Light Table"></a><br><b>Archive Light Table</b><br><i>Two Seconds Short</i><br><sub>The telegram said 57 seconds; under a loupe, the Wrights&#x27; glass negatives and the archive say 59.</sub></td>
+<td width="33%" valign="top"><a href="styles/security-xray/STYLE.md"><img src="docs/frames/security-xray.jpg" alt="Security X-ray"></a><br><b>Security X-ray</b><br><i>Night Shift at Lane 3</i><br><sub>One night at an airport screening console: a power bank, a bottle of water, and six live crabs that move in the CT.</sub></td>
+</tr>
+<tr>
+<td width="33%" valign="top"><a href="styles/dark-documentary/STYLE.md"><img src="docs/frames/dark-documentary.jpg" alt="Radar Sweep Documentary"></a><br><b>Radar Sweep Documentary</b><br><i>Catching the Moon</i><br><sub>A storm at Parkes, 21 July 1969: a 64-metre dish tipped to its limit holds on and catches the moonwalk for the world.</sub></td>
+<td width="33%" valign="top"><a href="styles/thermal-camera/STYLE.md"><img src="docs/frames/thermal-camera.jpg" alt="Thermal Camera"></a><br><b>Thermal Camera</b><br><i>A Building on a Winter Night</i><br><sub>A thermal camera circles an old apartment block on a snowy night: a leaking window, pipes inside the walls, a cat asleep on a warm bonnet, and the same block a year after its retrofit.</sub></td>
+</tr>
+</table>
+
+### Data & Maps
+
+<table>
+<tr>
+<td width="33%" valign="top"><a href="styles/dataviz/STYLE.md"><img src="docs/frames/dataviz.jpg" alt="Data Storytelling"></a><br><b>Data Storytelling</b><br><i>A Hundred Summers</i><br><sub>A hundred years of summer temperatures, where the chart itself tells the story.</sub></td>
+<td width="33%" valign="top"><a href="styles/white-model/STYLE.md"><img src="docs/frames/white-model.jpg" alt="Projection-Mapped Model"></a><br><b>Projection-Mapped Model</b><br><i>How a Flattened City Grew Back</i><br><sub>A projector paints Rotterdam&#x27;s white model layer by layer, from the 1940 gap to today&#x27;s towers.</sub></td>
+<td width="33%" valign="top"><a href="styles/data-physical/STYLE.md"><img src="docs/frames/data-physical.jpg" alt="Data Physicalization"></a><br><b>Data Physicalization</b><br><i>Two Spirals</i><br><sub>Twelve years of wind and solar stacked as real plates, spiralling round a walnut dial until solar overtakes.</sub></td>
+</tr>
+<tr>
+<td width="33%" valign="top"><a href="styles/transit-map/STYLE.md"><img src="docs/frames/transit-map.jpg" alt="Transit Map"></a><br><b>Transit Map</b><br><i>6 Kilometres</i><br><sub>A printed metro map grows from one 6 km line in 1993 to 21 lines and 906 km.</sub></td>
+<td width="33%" valign="top"><a href="styles/map-explainer/STYLE.md"><img src="docs/frames/map-explainer.jpg" alt="3D Map Explainer"></a><br><b>3D Map Explainer</b><br><i>Strait of Hormuz</i><br><sub>From the globe down into the strait a fifth of the world&#x27;s oil squeezes through: two lanes, a cut through the sea floor, and pipelines that can carry only a fraction of it around.</sub></td>
+<td width="33%" valign="top"><a href="styles/pip-simulation/STYLE.md"><img src="docs/frames/pip-simulation.jpg" alt="Blob Simulation"></a><br><b>Blob Simulation</b><br><i>Is Faster Better?</i><br><sub>160 flocked Pips race for beans: the fast ones eat first and run dry first, and after 20 generations the board turns blue.</sub></td>
 </tr>
 </table>
 <!-- styles:end -->
@@ -433,10 +501,11 @@ If a step stays stuck, see `MANUAL.md`'s FAQ, or just paste the error to Claude.
 
 FilmAnvil is built on [lemo-opuscar](https://github.com/lemomo-ai/lemo-opuscar), an open-source project by LemoLab. The film styles and their demo films come from there. The effects tool, the clip editor, the quality gate and the style starter kits were added in FilmAnvil. Full credits: [`NOTICE.md`](NOTICE.md).
 
-- **Code and docs**: MIT (see [`LICENSE`](LICENSE)).
+- **Code**: MIT (see [`LICENSE`](LICENSE)).
+- **Guides and style documents** (every Markdown file that comes from lemo-opuscar, including each `STYLE.md`): [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/), **non-commercial**. You may use them to make your own films, commercial ones included. Selling them, or building them into a commercial product or service, needs a licence from LemoLab: see [`LICENSE-UPSTREAM`](LICENSE-UPSTREAM).
 - **Demo films and their stills** (in `styles/`, the gallery and the Releases): [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). You may share, adapt and use them commercially; credit them as [`NOTICE.md`](NOTICE.md) says, and say if you changed them.
 - **Films you make with the library**: yours, no credit needed.
 - **Third-party assets in the demos**: they keep their own licences (see each demo's `CREDITS`).
-- **Six voice tracks are not CC BY 4.0**: the narration in Chalkboard, Circuit Board, Desktop Flythrough, Isometric Picture Book and Printed Long Take (Microsoft Edge TTS, an online service) and in Broadcast News Package (Doubao TTS, under Volcengine's terms). They are excluded from the licence above. Don't reuse them; in your own films use Kokoro (the default) or a voice you have the right to use.
+- **Six voice tracks are not CC BY 4.0**: the narration in Chalkboard, Circuit Board, Tabletop App Flythrough, Isometric People Scene and Scratchboard Long Take (Microsoft Edge TTS, an online service) and in Broadcast News Package (Doubao TTS, under Volcengine's terms). They are excluded from the licence above. Don't reuse them; in your own films use Kokoro (the default) or a voice you have the right to use.
 
 You are responsible for the materials you use in your films.

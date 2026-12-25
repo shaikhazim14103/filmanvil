@@ -11,13 +11,16 @@ REPO = 'shaikhazim14103/filmanvil'
 FILMS_URL = f'https://github.com/{REPO}/releases/download/films'   # full films live on the "films" release as <slug>.mp4
 BLOB_URL = f'https://github.com/{REPO}/blob/main'
 
-# The ten categories, in gallery order. A style.json must name one of them (both languages, exactly).
-CATEGORIES = [('剪辑与纪实', 'Edit & Documentary'), ('实证影像', 'Evidence Films'), ('手绘与绘画', 'Hand-drawn & Painting'), ('东方传统', 'East Asian Traditions'), ('印刷与版画', 'Print & Printmaking'),
-              ('图形与排版', 'Graphic & Type'), ('信息与发布', 'Information & Keynote'), ('卡通与动画', 'Cartoon & Anime'),
-              ('游戏', 'Games'), ('电影与时代', 'Cinema & Eras'), ('材质与 3D', 'Materials & 3D')]
+# The fifteen categories, in gallery order. A style.json must name one of them (both languages, exactly).
+CATEGORIES = [('剪辑纪实', 'Edit & Documentary'), ('绘画插画', 'Painting & Illustration'), ('速写板书', 'Sketch & Board'), ('传统工艺', 'Traditional Crafts'),
+              ('印刷版画', 'Print & Printmaking'), ('平面排版', 'Graphic & Type'), ('线稿图解', 'Line Diagrams'), ('卡通动画', 'Cartoons'), ('电子游戏', 'Games'),
+              ('胶片录像', 'Film & Tape'), ('屏幕界面', 'Screens & Interfaces'), ('发光线条', 'Light & Lines'), ('立体微缩', '3D & Miniature'),
+              ('仪器实证', 'Instruments & Evidence'), ('数据地图', 'Data & Maps')]
 # The latest release's styles: the README shows them in a group of their own above the categories (and not again in their category). Empty it to drop the group.
-NEWEST = ('2026-10-29', ['memphis-diorama', 'transit-map', 'chalkboard', 'isometric-picture-book', 'printed-long-take', 'circuit-board', 'desktop-flythrough'])
+NEWEST = ('', [])
 FIELDS = ('slug', 'num', 'en', 'cn', 'category_en', 'category_cn', 'film', 'line', 'line_cn', 'uses', 'frame_sec', 'dur')
+# optional: film_cn (the demo film's Chinese title; the Chinese site shows it, else the English one), aka, by, needs
+NEEDS = {'image-generation': 'an image generator'}   # "needs": what a film in the style requires beyond the library (marked in AGENTS.md and styles/README.md)
 
 
 def film_seconds(mp4):
@@ -42,6 +45,12 @@ def load_styles(refresh_dur):
         if j['slug'] != slug: bad.append(f'styles/{slug}/style.json: slug is "{j["slug"]}", folder is "{slug}"')
         if (j['category_cn'], j['category_en']) not in CATEGORIES:
             bad.append(f'styles/{slug}/style.json: unknown category "{j["category_en"]} / {j["category_cn"]}" (see CATEGORIES in styleboard/build.py)')
+        aka = j.get('aka', [])   # optional: names the style went by before (English or Chinese), so a user or agent using an old name still finds it
+        if not (isinstance(aka, list) and all(isinstance(a, str) and a for a in aka)):
+            bad.append(f'styles/{slug}/style.json: "aka" must be a list of names'); aka = []
+        needs = j.get('needs', [])
+        if not (isinstance(needs, list) and all(n in NEEDS for n in needs)):
+            bad.append(f'styles/{slug}/style.json: "needs" must be a list of {", ".join(NEEDS)}'); needs = []
         mp4 = os.path.join(ROOT, 'styles', slug, slug + '.mp4')
         if refresh_dur and os.path.exists(mp4):
             d = film_seconds(mp4)
@@ -52,6 +61,7 @@ def load_styles(refresh_dur):
                 open(p, 'w', encoding='utf-8').write(json.dumps(j, ensure_ascii=False, indent=1) + '\n')
         out.append(dict(slug=slug, num=j['num'], en=j['en'], cn=j['cn'], cat=j['category_cn'], cat_en=j['category_en'],
                         film=j['film'], line=j['line'], line_cn=j['line_cn'], uses=j['uses'], dur=j['dur'], frame_sec=j['frame_sec'],
+                        **({'aka': aka} if aka else {}), **({'needs': needs} if needs else {}),
                         **({'by': j['by']} if j.get('by') else {})))   # optional {"name", "url"}: a style contributed from outside, credited on its card and README cell
     if bad: raise SystemExit('styleboard/build.py:\n  ' + '\n  '.join(bad))
     order = {c: i for i, c in enumerate(CATEGORIES)}
@@ -60,15 +70,16 @@ def load_styles(refresh_dur):
 
 
 def grab_frames(styles, slugs):
-    """docs/frames/<slug>.jpg for the README grid: one frame of the film at the style's frame_sec."""
+    """docs/frames/<slug>.jpg for the README grid: one frame of the film at the style's frame_sec, or the gallery card when the film isn't here."""
     by = {s['slug']: s for s in styles}
     os.makedirs(os.path.join(ROOT, 'docs', 'frames'), exist_ok=True)
     for slug in slugs:
         s = by.get(slug) or exit(f'no style "{slug}"')
         mp4 = os.path.join(ROOT, 'styles', slug, slug + '.mp4')
-        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-ss', str(s['frame_sec']), '-i', mp4, '-frames:v', '1', '-vf', 'scale=800:450', '-q:v', '3',
+        src = ['-ss', str(s['frame_sec']), '-i', mp4] if os.path.exists(mp4) else ['-i', os.path.join(HERE, 'img', slug + '_0.jpg')]
+        subprocess.run(['ffmpeg', '-v', 'error', '-y', *src, '-frames:v', '1', '-vf', 'scale=800:450', '-q:v', '3',
                         os.path.join(ROOT, 'docs', 'frames', slug + '.jpg')], check=True)
-        print(f'docs/frames/{slug}.jpg ← {slug}.mp4 @ {s["frame_sec"]}s')
+        print(f'docs/frames/{slug}.jpg ← ' + (f'{slug}.mp4 @ {s["frame_sec"]}s' if os.path.exists(mp4) else 'gallery card'))
 
 
 ap = argparse.ArgumentParser()
@@ -169,7 +180,7 @@ GALLERY_DESC = (f'FilmAnvil: {n_all} film styles for Claude Code. Each style is 
                 'by Claude Opus 5.5, with no video model.')
 REPO_LD = {'@type': 'SoftwareSourceCode', '@id': REPO_URL, 'name': 'FilmAnvil', 'url': REPO_URL, 'codeRepository': REPO_URL,
            'description': f'{n_all} film styles, each a style prompt plus a demo film made entirely in code, packaged as a Claude Code skill.',
-           'license': 'https://opensource.org/licenses/MIT', 'author': {'@id': AUTHOR['@id']},
+           'license': f'{BLOB_URL}/LICENSE', 'author': {'@id': AUTHOR['@id']},
            'keywords': ['Claude Code skill', 'Claude Opus 5.5', 'film styles', 'no video model', 'motion graphics', 'creative coding']}
 
 def head_meta(url, title, desc, image, ld):
@@ -274,18 +285,23 @@ for fn, zh in (('README.md', False), ('README.zh-CN.md', True)):
     if t2 != t: open(p, 'w', encoding='utf-8').write(t2)
 
 
+MARK = ' ✦'
+NEEDS_NOTE = ("✦ draws with an image generator: the user's Codex CLI, or another image tool they have. "
+              'Without one the film cannot start (core/README.md, "Image generation"). Say so when you suggest the style.')
+
+
 def style_index():
     """styles/README.md: style name (English / Chinese) → folder. Agents look up the STYLE.md for the name a user gives here."""
     out = ['# Style index · 风格索引', '',
-           'Users may name a style in English, in Chinese, or by its folder. Find it here, then read `styles/<folder>/STYLE.md`.',
-           '用户可能用英文名、中文名或文件夹名来指定风格。在这里查到文件夹，再读 `styles/<文件夹>/STYLE.md`。', '<!-- generated by styleboard/build.py from styles/*/style.json; do not edit by hand -->', '']
+           'Users may name a style in English, in Chinese, by a name it had before (Formerly), or by its folder. Find it here, then read `styles/<folder>/STYLE.md`.',
+           '用户可能用英文名、中文名、曾用名或文件夹名来指定风格。在这里查到文件夹，再读 `styles/<文件夹>/STYLE.md`。', '<!-- generated by styleboard/build.py from styles/*/style.json; do not edit by hand -->', '']
     for cn, en in cats:
         group = [x for x in styles if x['cat'] == cn and x['stylemd']]
         if not group: continue
-        out += [f'## {en} · {cn}', '', '| Style | 风格 | Folder | Our demo |', '|---|---|---|---|']
-        out += [f'| {s["en"]} | {s["cn"]} | [`{s["slug"]}`]({s["slug"]}/STYLE.md) | *{s["film"]}* |' for s in group]
+        out += [f'## {en} · {cn}', '', '| Style | 风格 | Folder | Our demo | Formerly · 曾用名 |', '|---|---|---|---|---|']
+        out += [f'| {s["en"]}{MARK if s.get("needs") else ""} | {s["cn"]} | [`{s["slug"]}`]({s["slug"]}/STYLE.md) | *{s["film"]}* | {" · ".join(s.get("aka", []))} |' for s in group]
         out.append('')
-    return '\n'.join(out)
+    return '\n'.join(out + [NEEDS_NOTE, ''])
 
 
 def style_list():
@@ -294,9 +310,9 @@ def style_list():
     for cn, en in cats:
         group = [x for x in styles if x['cat'] == cn and x['stylemd']]
         if not group: continue
-        names = ', '.join(s['en'] if s['cn'] == s['en'] else f'{s["cn"]} {s["en"]}' for s in group)
+        names = ', '.join((s['en'] if s['cn'] == s['en'] else f'{s["cn"]} {s["en"]}') + (MARK if s.get('needs') else '') for s in group)
         out.append(f'- **{cn} {en}** ({len(group)}): {names}')
-    return '\n'.join(out) + '\n'
+    return '\n'.join(out + ['', NEEDS_NOTE]) + '\n'
 
 
 if not site:

@@ -11,7 +11,7 @@ P="$(cd "$(dirname "$0")" && pwd)"; FILM="$(cd "$P/.." && pwd)"; NAME="viral-exp
 LIB="${LIB:-$(cd "$P/../../.." && pwd)}"; export LIB
 [ -f "$LIB/core/README.md" ] || { echo "library not found at $LIB: set LIB=<library root>" >&2; exit 2; }
 cd "$LIB"
-if [ -x .venv/bin/python ]; then PY=.venv/bin/python; elif [ -x .venv/Scripts/python.exe ]; then PY=.venv/Scripts/python.exe; else echo "no .venv: run sh plugin/skills/lemo-opuscar/scripts/setup.sh deps" >&2; exit 2; fi
+if [ -x .venv/bin/python ]; then PY=.venv/bin/python; elif [ -x .venv/Scripts/python.exe ]; then PY=.venv/Scripts/python.exe; else echo "no .venv: run sh plugin/skills/filmanvil/scripts/setup.sh deps" >&2; exit 2; fi
 mkdir -p "$P/logs" "$P/out"
 FROM="${1:-prep}"; TO="${2:-gate}"; on=0; FPS=24
 

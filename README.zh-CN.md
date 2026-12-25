@@ -154,9 +154,9 @@ node tools/vfx.mjs render films/blast                      # → films/blast/my-
 - 头发、手指和很快的动作最难抠干净。
 - 有些特效会强烈闪光，给对闪光敏感的人看时请注意。
 
-## 还有：67 种影片风格
+## 还有：100 种影片风格
 
-没有素材？FilmAnvil 也能从一个想法做出整支片子：水彩、1920s 默片、像素 RPG、卫星简报等 67 种风格，画面、音乐和旁白全都包办。
+没有素材？FilmAnvil 也能从一个想法做出整支片子：水彩、1920s 默片、像素 RPG、卫星简报等 100 种风格，画面、音乐和旁白全都包办。
 
 ![全部风格](docs/cover.jpg)
 
@@ -241,29 +241,11 @@ claude plugin uninstall filmanvil@filmanvil
 ## 风格
 
 <details>
-<summary><b>展开全部 67 种风格</b>（点图片看它的 <code>STYLE.md</code>）</summary>
+<summary><b>展开全部 100 种风格</b>（点图片看它的 <code>STYLE.md</code>）</summary>
 
 <!-- styles:start -->
 
-### 🆕 最新 · 2026-10-29
-
-<table>
-<tr>
-<td width="33%" valign="top"><a href="styles/memphis-diorama/STYLE.md"><img src="docs/frames/memphis-diorama.jpg" alt="孟菲斯微缩景观"></a><br><b>孟菲斯微缩景观</b><br>Memphis Diorama<br><i>Four Seasons in Pomelo Town</i><br><sub>一个河湾一镜过完四季，大树一蹲一弹，就换一季。</sub><br><sub>由 <a href="https://x.com/EianLu">@EianLu</a> 提供</sub></td>
-<td width="33%" valign="top"><a href="styles/transit-map/STYLE.md"><img src="docs/frames/transit-map.jpg" alt="地铁线路图"></a><br><b>地铁线路图</b><br>Transit Map<br><i>6 Kilometres</i><br><sub>一张纸上的线路图，从 1993 年的 6 公里长到 21 条线、906 公里。</sub></td>
-<td width="33%" valign="top"><a href="styles/chalkboard/STYLE.md"><img src="docs/frames/chalkboard.jpg" alt="黑板粉笔"></a><br><b>黑板粉笔</b><br>Chalkboard<br><i>The Story of Chinese Characters</i><br><sub>粉笔写下网上的说法，再一擦，把「射」写回三千年前。</sub></td>
-</tr>
-<tr>
-<td width="33%" valign="top"><a href="styles/isometric-picture-book/STYLE.md"><img src="docs/frames/isometric-picture-book.jpg" alt="等距绘本"></a><br><b>等距绘本</b><br>Isometric Picture Book<br><i>Seventy-Two Seats</i><br><sub>等距的登机口和机舱里，小人按顺序登机，讲清哪种叫法快将近一半。</sub></td>
-<td width="33%" valign="top"><a href="styles/printed-long-take/STYLE.md"><img src="docs/frames/printed-long-take.jpg" alt="印刷长镜头"></a><br><b>印刷长镜头</b><br>Printed Long Take<br><i>Thirty-Three Cranes</i><br><sub>刮版画的北海道河谷一镜到底，丹顶鹤从 33 只数回到 1,927 只。</sub></td>
-<td width="33%" valign="top"><a href="styles/circuit-board/STYLE.md"><img src="docs/frames/circuit-board.jpg" alt="电路板"></a><br><b>电路板</b><br>Circuit Board<br><i>Seven Milliseconds</i><br><sub>江河变成电路板上的走线，电流从水坝跑 2,080 公里进手机充电器。</sub></td>
-</tr>
-<tr>
-<td width="33%" valign="top"><a href="styles/desktop-flythrough/STYLE.md"><img src="docs/frames/desktop-flythrough.jpg" alt="桌面穿梭"></a><br><b>桌面穿梭</b><br>Desktop Flythrough<br><i>Before the Ding</i><br><sub>一张猫照片跳过桌上的应用卡片，从一台手机飞到朋友手机里，一镜跟到底。</sub></td>
-</tr>
-</table>
-
-### 剪辑与纪实
+### 剪辑纪实
 
 <table>
 <tr>
@@ -272,7 +254,7 @@ claude plugin uninstall filmanvil@filmanvil
 <td width="33%" valign="top"><a href="styles/countdown/STYLE.md"><img src="docs/frames/countdown.jpg" alt="实时倒计时分屏"></a><br><b>实时倒计时分屏</b><br>Live Countdown Split-screen<br><i>Counting Itself Down</i><br><sub>阿尔忒弥斯二号发射的最后一分钟，一秒不剪：格子从 1 开到 9，点火合成 1。</sub></td>
 </tr>
 <tr>
-<td width="33%" valign="top"><a href="styles/city-symphony/STYLE.md"><img src="docs/frames/city-symphony.jpg" alt="延时交响"></a><br><b>延时交响</b><br>Time-lapse Symphony<br><i>One Day in New York</i><br><sub>纽约的一天：延时光河、踩着十六分音符的网格，1899 年和今天并排。</sub></td>
+<td width="33%" valign="top"><a href="styles/city-symphony/STYLE.md"><img src="docs/frames/city-symphony.jpg" alt="城市交响曲"></a><br><b>城市交响曲</b><br>City Symphony<br><i>One Day in New York</i><br><sub>纽约的一天：延时光河、踩着十六分音符的网格，1899 年和今天并排。</sub></td>
 <td width="33%" valign="top"><a href="styles/visual-investigation/STYLE.md"><img src="docs/frames/visual-investigation.jpg" alt="视觉调查"></a><br><b>视觉调查</b><br>Visual Investigation<br><i>The Hindenburg: Four Minutes, 32 Seconds</i><br><sub>新闻片、照片、证词和调查报告排上同一条时间轴，五路来源指向一处。</sub></td>
 <td width="33%" valign="top"><a href="styles/kino-montage/STYLE.md"><img src="docs/frames/kino-montage.jpg" alt="构成主义蒙太奇"></a><br><b>构成主义蒙太奇</b><br>Constructivist Montage<br><i>410 Days</i><br><sub>帝国大厦的小册子写着建造者，工地实拍和老照片给出答案：每天 2,500 人。</sub></td>
 </tr>
@@ -283,71 +265,76 @@ claude plugin uninstall filmanvil@filmanvil
 </tr>
 </table>
 
-### 实证影像
-
-<table>
-<tr>
-<td width="33%" valign="top"><a href="styles/satellite-briefing/STYLE.md"><img src="docs/frames/satellite-briefing.jpg" alt="卫星简报"></a><br><b>卫星简报</b><br>Satellite Briefing<br><i>The Map Still Says Sea</i><br><sub>卫星照着地图去找咸海，找到的是沙漠；只有筑了坝的那一块回来了。</sub></td>
-<td width="33%" valign="top"><a href="styles/briefing-board/STYLE.md"><img src="docs/frames/briefing-board.jpg" alt="工程简报板"></a><br><b>工程简报板</b><br>Engineering Briefing Board<br><i>The Ship Decides</i><br><sub>一条河要架桥，四种桥型在一面简报墙上逐个受检，拍板的是桥下要过的船。</sub></td>
-<td width="33%" valign="top"><a href="styles/lidar-survey/STYLE.md"><img src="docs/frames/lidar-survey.jpg" alt="点云测绘"></a><br><b>点云测绘</b><br>LiDAR Survey<br><i>The Fields Under the Forest</i><br><sub>激光点云剥掉一片森林的树冠，露出当年农田的石墙：3.4 公里。</sub></td>
-</tr>
-<tr>
-<td width="33%" valign="top"><a href="styles/white-model/STYLE.md"><img src="docs/frames/white-model.jpg" alt="白模投影"></a><br><b>白模投影</b><br>Projection on White Model<br><i>How a Flattened City Grew Back</i><br><sub>投影机把数据一层层刷上鹿特丹白模：从 1940 年的空洞到今天的塔楼。</sub></td>
-<td width="33%" valign="top"><a href="styles/data-physical/STYLE.md"><img src="docs/frames/data-physical.jpg" alt="数据实物化"></a><br><b>数据实物化</b><br>Data Physicalization<br><i>Two Spirals</i><br><sub>十二年风电和太阳能装机叠成实物，绕表盘升成两条螺旋，2021 年太阳能反超。</sub></td>
-<td width="33%" valign="top"><a href="styles/teardown/STYLE.md"><img src="docs/frames/teardown.jpg" alt="产品拆解"></a><br><b>产品拆解</b><br>Exploded Teardown<br><i>21 Keys, Opened</i><br><sub>开源键盘的一半在一次环绕中逐层拆开，看到主控再合拢，标上真实尺寸。</sub></td>
-</tr>
-<tr>
-<td width="33%" valign="top"><a href="styles/microscope/STYLE.md"><img src="docs/frames/microscope.jpg" alt="显微叙事"></a><br><b>显微叙事</b><br>Microscope Story<br><i>Measured Blue</i><br><sub>一镜从肝组织玻片推到单个细胞核，两个圆逐像素数出 2.4 倍的蓝。</sub></td>
-<td width="33%" valign="top"><a href="styles/archive-lighttable/STYLE.md"><img src="docs/frames/archive-lighttable.jpg" alt="档案灯台"></a><br><b>档案灯台</b><br>Archive Light Table<br><i>Two Seconds Short</i><br><sub>电报说最长飞了 57 秒；放大镜下，莱特兄弟的底片和档案说是 59 秒。</sub></td>
-</tr>
-</table>
-
-### 手绘与绘画
+### 绘画插画
 
 <table>
 <tr>
 <td width="33%" valign="top"><a href="styles/crayon-book/STYLE.md"><img src="docs/frames/crayon-book.jpg" alt="蜡笔儿童绘本"></a><br><b>蜡笔儿童绘本</b><br>Crayon Picture Book<br><i>The Moon Can&#x27;t Sleep</i><br><sub>月亮失眠了，小女孩爬上屋顶给它唱摇篮曲。</sub></td>
 <td width="33%" valign="top"><a href="styles/watercolor/STYLE.md"><img src="docs/frames/watercolor.jpg" alt="水彩笔刷"></a><br><b>水彩笔刷</b><br>Watercolor Brush<br><i>Follow the Rain</i><br><sub>跟着降雨从澳洲红色腹地一路画到绿色海岸，一镜到底。</sub></td>
-<td width="33%" valign="top"><a href="styles/ink-wash/STYLE.md"><img src="docs/frames/ink-wash.jpg" alt="中国水墨"></a><br><b>中国水墨</b><br>Chinese Ink Wash<br><i>The Swordsman and the River</i><br><sub>侠客踏水过江，一剑断流。</sub></td>
-</tr>
-<tr>
 <td width="33%" valign="top"><a href="styles/impasto/STYLE.md"><img src="docs/frames/impasto.jpg" alt="油画厚涂"></a><br><b>油画厚涂</b><br>Impasto Oil Painting<br><i>The Colour of Rain</i><br><sub>灰色雨中广场，第一把红伞撑开，圆舞曲把整个广场刷上颜色。</sub></td>
-<td width="33%" valign="top"><a href="styles/one-line/STYLE.md"><img src="docs/frames/one-line.jpg" alt="一笔画"></a><br><b>一笔画</b><br>One-line Drawing<br><i>The Line That Never Lifted</i><br><sub>一根不离纸的线画完一个人的一生，再把笔交给孩子。</sub></td>
-<td width="33%" valign="top"><a href="styles/whiteboard/STYLE.md"><img src="docs/frames/whiteboard.jpg" alt="白板讲解"></a><br><b>白板讲解</b><br>Whiteboard Explainer<br><i>Einstein in Your Pocket</i><br><sub>手机怎么知道你在哪：GPS、原子钟，和相对论每天多出的 38 微秒。</sub></td>
 </tr>
 <tr>
 <td width="33%" valign="top"><a href="styles/urban-sketch/STYLE.md"><img src="docs/frames/urban-sketch.jpg" alt="钢笔淡彩"></a><br><b>钢笔淡彩</b><br>Urban Sketch · Pen &amp; Wash<br><i>Where the Wind Went</i><br><sub>公园只是一张钢笔速写，风把草帽吹到哪里，哪里才有颜色。</sub></td>
+<td width="33%" valign="top"><a href="styles/colored-pencil/STYLE.md"><img src="docs/frames/colored-pencil.jpg" alt="彩铅科普插画"></a><br><b>彩铅科普插画</b><br>Colored-Pencil Science Illustration<br><i>The Other Half</i><br><sub>树会互相喂食吗？一张彩铅画沉到草地下面，跟着一粒糖沿菌丝走到下一棵树，再拉开看整片森林在地下连在一起。</sub></td>
 </tr>
 </table>
 
-### 东方传统
+### 速写板书
 
 <table>
 <tr>
+<td width="33%" valign="top"><a href="styles/one-line/STYLE.md"><img src="docs/frames/one-line.jpg" alt="一笔画"></a><br><b>一笔画</b><br>One-line Drawing<br><i>The Line That Never Lifted</i><br><sub>一根不离纸的线画完一个人的一生，再把笔交给孩子。</sub></td>
+<td width="33%" valign="top"><a href="styles/whiteboard/STYLE.md"><img src="docs/frames/whiteboard.jpg" alt="白板讲解"></a><br><b>白板讲解</b><br>Whiteboard Explainer<br><i>Einstein in Your Pocket</i><br><sub>手机怎么知道你在哪：GPS、原子钟，和相对论每天多出的 38 微秒。</sub></td>
+<td width="33%" valign="top"><a href="styles/chalkboard/STYLE.md"><img src="docs/frames/chalkboard.jpg" alt="黑板粉笔"></a><br><b>黑板粉笔</b><br>Chalkboard<br><i>The Story of Chinese Characters</i><br><sub>粉笔写下网上的说法，再一擦，把「射」写回三千年前。</sub></td>
+</tr>
+<tr>
+<td width="33%" valign="top"><a href="styles/sketchnote/STYLE.md"><img src="docs/frames/sketchnote.jpg" alt="视觉笔记"></a><br><b>视觉笔记</b><br>Sketchnote<br><i>How Bees Make Honey</i><br><sub>一只蜜蜂一辈子只酿 1/12 茶匙蜜；笔跟着一滴黄从花走到罐子，最后整页成了一张海报。</sub></td>
+<td width="33%" valign="top"><a href="styles/stick-explainer/STYLE.md"><img src="docs/frames/stick-explainer.jpg" alt="火柴人讲解"></a><br><b>火柴人讲解</b><br>Stick-figure Explainer<br><i>Six Hands Away</i><br><sub>从你到一个陌生人，一串手拉起来：1967 年用信验证，一圈圈的人算到超过地球，最后围着地球合上。</sub></td>
+<td width="33%" valign="top"><a href="styles/ipad-sketch/STYLE.md"><img src="docs/frames/ipad-sketch.jpg" alt="平板速写讲解"></a><br><b>平板速写讲解</b><br>Tablet Sketch Explainer<br><i>From Cherry to Cup</i><br><sub>杯里的咖啡变成一颗红果子，再一路走回杯子：成熟、晒干、烘焙、磨粉，一张铅笔速写页上一次换一种颜色。</sub></td>
+</tr>
+<tr>
+<td width="33%" valign="top"><a href="styles/marker-paper/STYLE.md"><img src="docs/frames/marker-paper.jpg" alt="马克笔白纸速写"></a><br><b>马克笔白纸速写</b><br>Marker on Paper<br><i>How Far Can You See?</i><br><sub>一支马克笔在白纸上算出海边能看多远，再告诉你：爬高 100 倍，只能多看远 10 倍。</sub></td>
+</tr>
+</table>
+
+### 传统工艺
+
+<table>
+<tr>
+<td width="33%" valign="top"><a href="styles/ink-wash/STYLE.md"><img src="docs/frames/ink-wash.jpg" alt="中国水墨"></a><br><b>中国水墨</b><br>Chinese Ink Wash<br><i>The Swordsman and the River</i><br><sub>侠客踏水过江，一剑断流。</sub></td>
 <td width="33%" valign="top"><a href="styles/shadow-puppet/STYLE.md"><img src="docs/frames/shadow-puppet.jpg" alt="皮影戏"></a><br><b>皮影戏</b><br>Shadow Puppetry<br><i>Hou Yi Shoots the Suns</i><br><sub>十日炙烤大地，后羿张弓射日。</sub></td>
 <td width="33%" valign="top"><a href="styles/ukiyoe/STYLE.md"><img src="docs/frames/ukiyoe.jpg" alt="浮世绘"></a><br><b>浮世绘</b><br>Ukiyo-e<br><i>Toward the Mountain</i><br><sub>旅人走向远山，每个镜头都是一幅版画；巨浪是高潮，结尾是远山与整幅画轴拉远。</sub></td>
-<td width="33%" valign="top"><a href="styles/papercut-red/STYLE.md"><img src="docs/frames/papercut-red.jpg" alt="红色窗花剪纸"></a><br><b>红色窗花剪纸</b><br>Red Paper-cut<br><i>Nian Comes to Town</i><br><sub>除夕年兽进村，小女孩剪出的大窗花照亮全村，把它吓跑。</sub></td>
 </tr>
 <tr>
+<td width="33%" valign="top"><a href="styles/papercut-red/STYLE.md"><img src="docs/frames/papercut-red.jpg" alt="红色窗花剪纸"></a><br><b>红色窗花剪纸</b><br>Red Paper-cut<br><i>Nian Comes to Town</i><br><sub>除夕年兽进村，小女孩剪出的大窗花照亮全村，把它吓跑。</sub></td>
 <td width="33%" valign="top"><a href="styles/paper-lantern/STYLE.md"><img src="docs/frames/paper-lantern.jpg" alt="纸雕灯影"></a><br><b>纸雕灯影</b><br>Paper-cut Lightbox<br><i>The Last Night Train</i><br><sub>一列老夜车跑最后一趟：从雪山小站穿过长隧道开到海边，到站后车窗一扇扇熄灭。</sub></td>
+<td width="33%" valign="top"><a href="styles/stained-glass/STYLE.md"><img src="docs/frames/stained-glass.jpg" alt="彩色玻璃窗"></a><br><b>彩色玻璃窗</b><br>Stained Glass<br><i>The Dragon of the East Window</i><br><sub>阳光从清晨移到黄昏，照到哪一格花窗，哪一格的故事就动起来。</sub></td>
+</tr>
+<tr>
+<td width="33%" valign="top"><a href="styles/gilded-illumination/STYLE.md"><img src="docs/frames/gilded-illumination.jpg" alt="金箔彩绘"></a><br><b>金箔彩绘</b><br>Gilded Illumination<br><i>Borrowed Light</i><br><sub>画里的世界只有金子会发光，可太阳熄了；一个女孩提着最后一盏灯上山，把光还给了太阳。</sub></td>
 </tr>
 </table>
 
-### 印刷与版画
+### 印刷版画
 
 <table>
 <tr>
-<td width="33%" valign="top"><a href="styles/risograph/STYLE.md"><img src="docs/frames/risograph.jpg" alt="Risograph 孔版印刷"></a><br><b>Risograph 孔版印刷</b><br>Risograph Print<br><i>Sunday Ride</i><br><sub>周日早晨骑车穿过城市：面包店、公园、河边，每到一处加一版油墨，最后三版套印。</sub></td>
-<td width="33%" valign="top"><a href="styles/halftone-dossier/STYLE.md"><img src="docs/frames/halftone-dossier.jpg" alt="复古半调案卷"></a><br><b>复古半调案卷</b><br>Halftone Dossier<br><i>Case File: Chubby</i><br><sub>橘猫胖橘被立案审查：测试重力、凌晨跑酷，最后无罪释放。</sub></td>
+<td width="33%" valign="top"><a href="styles/risograph/STYLE.md"><img src="docs/frames/risograph.jpg" alt="孔版印刷"></a><br><b>孔版印刷</b><br>Risograph Print<br><i>Sunday Ride</i><br><sub>周日早晨骑车穿过城市：面包店、公园、河边，每到一处加一版油墨，最后三版套印。</sub></td>
+<td width="33%" valign="top"><a href="styles/halftone-dossier/STYLE.md"><img src="docs/frames/halftone-dossier.jpg" alt="网点档案"></a><br><b>网点档案</b><br>Halftone Dossier<br><i>Case File: Chubby</i><br><sub>橘猫胖橘被立案审查：测试重力、凌晨跑酷，最后无罪释放。</sub></td>
 <td width="33%" valign="top"><a href="styles/woodcut/STYLE.md"><img src="docs/frames/woodcut.jpg" alt="木刻版画"></a><br><b>木刻版画</b><br>Woodcut Print<br><i>The Bell Founder</i><br><sub>村子用一整个冬天铸一口钟，钟声第一次响起，雪停了。</sub></td>
 </tr>
 <tr>
 <td width="33%" valign="top"><a href="styles/engraving/STYLE.md"><img src="docs/frames/engraving.jpg" alt="铜版画"></a><br><b>铜版画</b><br>Copperplate Engraving<br><i>The Honeybee, Plate VII</i><br><sub>一张博物志图版自己刻出来：雕刀推开铜版，蜜蜂一线线成形，最后手工水彩上色。</sub></td>
 <td width="33%" valign="top"><a href="styles/silkscreen-poster/STYLE.md"><img src="docs/frames/silkscreen-poster.jpg" alt="丝印旅行海报"></a><br><b>丝印旅行海报</b><br>Silkscreen Travel Poster<br><i>The Long Way Home</i><br><sub>一张满屏丝印海报一座城，票根数着离家的公里数，走到世界的另一头，才发现那是回家的路。</sub></td>
+<td width="33%" valign="top"><a href="styles/printed-long-take/STYLE.md"><img src="docs/frames/printed-long-take.jpg" alt="刮版画长镜头"></a><br><b>刮版画长镜头</b><br>Scratchboard Long Take<br><i>Thirty-Three Cranes</i><br><sub>刮版画的北海道河谷一镜到底，丹顶鹤从 33 只数回到 1,927 只。</sub></td>
+</tr>
+<tr>
+<td width="33%" valign="top"><a href="styles/pop-art/STYLE.md"><img src="docs/frames/pop-art.jpg" alt="波普艺术"></a><br><b>波普艺术</b><br>Pop Art<br><i>The Same Banana</i><br><sub>超市里几乎每根香蕉都是同一株植物的复制：一面一模一样的版画墙，一根被网点吃黑的老香蕉，最后一波换色翻出上千种香蕉。</sub></td>
+<td width="33%" valign="top"><a href="styles/vintage-collage/STYLE.md"><img src="docs/frames/vintage-collage.jpg" alt="复古版画拼贴"></a><br><b>复古版画拼贴</b><br>Vintage Engraving Collage<br><i>The Inverted Jenny</i><br><sub>1918 年一整版印反了的航空邮票：24 美元买下、剪开散落，66 号至今下落不明。</sub></td>
 </tr>
 </table>
 
-### 图形与排版
+### 平面排版
 
 <table>
 <tr>
@@ -356,30 +343,36 @@ claude plugin uninstall filmanvil@filmanvil
 <td width="33%" valign="top"><a href="styles/art-deco/STYLE.md"><img src="docs/frames/art-deco.jpg" alt="装饰艺术"></a><br><b>装饰艺术</b><br>Art Deco<br><i>Midnight at the Starlight Hotel</i><br><sub>1930 年的大饭店，门童赶在午夜前把一封信送上顶楼。</sub></td>
 </tr>
 <tr>
-<td width="33%" valign="top"><a href="styles/blueprint/STYLE.md"><img src="docs/frames/blueprint.jpg" alt="蓝图 / 工程制图"></a><br><b>蓝图 / 工程制图</b><br>Blueprint<br><i>Patent Pending: The Cloud Catcher</i><br><sub>发明家的蓝图自己画出一台接云机器，修订云线变成了真的雨云。</sub></td>
-<td width="33%" valign="top"><a href="styles/stained-glass/STYLE.md"><img src="docs/frames/stained-glass.jpg" alt="彩色玻璃窗"></a><br><b>彩色玻璃窗</b><br>Stained Glass<br><i>The Dragon of the East Window</i><br><sub>阳光从清晨移到黄昏，照到哪一格花窗，哪一格的故事就动起来。</sub></td>
 <td width="33%" valign="top"><a href="styles/pictogram-motion/STYLE.md"><img src="docs/frames/pictogram-motion.jpg" alt="象形运动图形"></a><br><b>象形运动图形</b><br>Pictogram Motion<br><i>Left Behind</i><br><sub>一把被落在公交车上的黄伞，晴天里在失物招领的货架上等了一整天，暴雨回来时和另外 312 把一起撑开：物件、交通、天气和标识，都是卡着节拍的几何象形符号。</sub></td>
+<td width="33%" valign="top"><a href="styles/bauhaus-shapes/STYLE.md"><img src="docs/frames/bauhaus-shapes.jpg" alt="包豪斯几何"></a><br><b>包豪斯几何</b><br>Bauhaus Shapes<br><i>COMPOUND</i><br><sub>一个点每十年翻一倍：七十年后是 128，不复利只有 6.02，最后十年抵得上之前的全部。</sub></td>
+<td width="33%" valign="top"><a href="styles/flat-space-explainer/STYLE.md"><img src="docs/frames/flat-space-explainer.jpg" alt="扁平尺度漫游"></a><br><b>扁平尺度漫游</b><br>Scale Zoom Explainer<br><i>The Long Way Down</i><br><sub>眼睛就是变焦镜头的小探测器，一站站打出点线，带我们从银河一路缩到病毒。</sub></td>
 </tr>
 <tr>
-<td width="33%" valign="top"><a href="styles/ascii-crt/STYLE.md"><img src="docs/frames/ascii-crt.jpg" alt="ASCII / CRT 终端"></a><br><b>ASCII / CRT 终端</b><br>ASCII / CRT Terminal<br><i>Tranquility.log</i><br><sub>月球基地的 AI 沉睡 40 年后被唤醒，用字符画出“家”来回复。</sub></td>
+<td width="33%" valign="top"><a href="styles/text-flash-cuts/STYLE.md"><img src="docs/frames/text-flash-cuts.jpg" alt="文字闪切"></a><br><b>文字闪切</b><br>Text Flash Cuts<br><i>Behind You</i><br><sub>一封信、一通电话、一面窗墙、十三级台阶：叫他别回头的她每一话都更近一步，直到她自己猛地回头。</sub></td>
+<td width="33%" valign="top"><a href="styles/silhouette-rhythm/STYLE.md"><img src="docs/frames/silhouette-rhythm.jpg" alt="剪影律动"></a><br><b>剪影律动</b><br>Silhouette Rhythm<br><i>Half a Beat</i><br><sub>一群踩着拍子的火烈鸟里，只有一只小火烈鸟总慢半拍；鸟群留在水面上的涟漪，教会了它拍子。</sub></td>
 </tr>
 </table>
 
-### 信息与发布
+### 线稿图解
 
 <table>
 <tr>
-<td width="33%" valign="top"><a href="styles/dataviz/STYLE.md"><img src="docs/frames/dataviz.jpg" alt="数据叙事"></a><br><b>数据叙事</b><br>Data Storytelling<br><i>A Hundred Summers</i><br><sub>一百年的夏季气温，图表本身就是故事。</sub></td>
+<td width="33%" valign="top"><a href="styles/blueprint/STYLE.md"><img src="docs/frames/blueprint.jpg" alt="工程蓝图"></a><br><b>工程蓝图</b><br>Blueprint<br><i>Patent Pending: The Cloud Catcher</i><br><sub>发明家的蓝图自己画出一台接云机器，修订云线变成了真的雨云。</sub></td>
 <td width="33%" valign="top"><a href="styles/iso-infographic/STYLE.md"><img src="docs/frames/iso-infographic.jpg" alt="等距信息图"></a><br><b>等距信息图</b><br>Isometric Infographic<br><i>From Bean to Cup</i><br><sub>一杯咖啡从种植园到你手里的旅程。</sub></td>
-<td width="33%" valign="top"><a href="styles/dark-keynote/STYLE.md"><img src="docs/frames/dark-keynote.jpg" alt="暗色科技发布"></a><br><b>暗色科技发布</b><br>Dark Tech Keynote<br><i>Room to Think</i><br><sub>虚构 app Tidy 的发布片：被埋掉的光标一键把几百个窗口归位。</sub></td>
+<td width="33%" valign="top"><a href="styles/teardown/STYLE.md"><img src="docs/frames/teardown.jpg" alt="产品拆解"></a><br><b>产品拆解</b><br>Exploded Teardown<br><i>21 Keys, Opened</i><br><sub>开源键盘的一半在一次环绕中逐层拆开，看到主控再合拢，标上真实尺寸。</sub></td>
 </tr>
 <tr>
-<td width="33%" valign="top"><a href="styles/living-screencast/STYLE.md"><img src="docs/frames/living-screencast.jpg" alt="活体实机录屏"></a><br><b>活体实机录屏</b><br>Living Screencast<br><i>Clawd Moves In</i><br><sub>像素小人 Clawd 搬进 Claude 应用，一镜到底演示 Plan 模式和自检。</sub></td>
-<td width="33%" valign="top"><a href="styles/hologram-hud/STYLE.md"><img src="docs/frames/hologram-hud.jpg" alt="科幻全息界面"></a><br><b>科幻全息界面</b><br>Sci-fi Hologram HUD<br><i>Volt · Spec Scan</i><br><sub>电助力车被扫描成全息线框，目标框依次锁定电池、电机、刹车。</sub></td>
+<td width="33%" valign="top"><a href="styles/hardcore-info/STYLE.md"><img src="docs/frames/hardcore-info.jpg" alt="线稿剖面图解"></a><br><b>线稿剖面图解</b><br>Line-Art Cutaway<br><i>Where Is Your Phone&#x27;s Antenna?</i><br><sub>一部手机握住底角就掉信号；拆开才发现金属边框就是天线，被切成几段，手一握就把缝连上了。</sub></td>
+<td width="33%" valign="top"><a href="styles/precise-mechanism/STYLE.md"><img src="docs/frames/precise-mechanism.jpg" alt="分色机械图解"></a><br><b>分色机械图解</b><br>Color-Coded Mechanism<br><i>Three Systems Keep the Time</i><br><sub>剖开一块不用电的表：三套系统按能量流向逐一染色，抽走擒纵后齿轮疯转，最后放慢到 1/40 等那一声滴答。</sub></td>
+<td width="33%" valign="top"><a href="styles/instruction-manual/STYLE.md"><img src="docs/frames/instruction-manual.jpg" alt="说明书插画"></a><br><b>说明书插画</b><br>Instruction Manual Art<br><i>Step Ten</i><br><sub>两个从没装过家具的新手照说明书装婴儿床，十步排在同一张 45° 说明书上；第十步，说明书里没有。</sub></td>
+</tr>
+<tr>
+<td width="33%" valign="top"><a href="styles/pen-plotter/STYLE.md"><img src="docs/frames/pen-plotter.jpg" alt="笔式绘图仪"></a><br><b>笔式绘图仪</b><br>Pen Plotter<br><i>8848.86</i><br><sub>深夜台灯下，一台笔式绘图仪用四支笔按真实高程画出珠穆朗玛峰，最后一笔写下它的高度。</sub></td>
+<td width="33%" valign="top"><a href="styles/assembly-line-diagram/STYLE.md"><img src="docs/frames/assembly-line-diagram.jpg" alt="流水线图解"></a><br><b>流水线图解</b><br>Assembly-Line Diagram<br><i>The Disassembly Line</i><br><sub>把人体剖成一座倒着开的工厂：12:30 的一份三明治被一站一站拆开，六小时后变成追公交车的力气。</sub></td>
 </tr>
 </table>
 
-### 卡通与动画
+### 卡通动画
 
 <table>
 <tr>
@@ -389,32 +382,68 @@ claude plugin uninstall filmanvil@filmanvil
 </tr>
 <tr>
 <td width="33%" valign="top"><a href="styles/midcentury-toon/STYLE.md"><img src="docs/frames/midcentury-toon.jpg" alt="50s 扁平卡通"></a><br><b>50s 扁平卡通</b><br>Mid-century Cartoon<br><i>Meet Pip</i><br><sub>用 50 年代教育片的口吻，三步教你装好一台扫地机。</sub></td>
+<td width="33%" valign="top"><a href="styles/comic-history/STYLE.md"><img src="docs/frames/comic-history.jpg" alt="搞笑历史卡通"></a><br><b>搞笑历史卡通</b><br>Comic History Cartoon<br><i>One Piece of Paper</i><br><sub>阿尔萨斯-洛林在 1871 到 1945 年间四次换主人：每次都有人撕下那块纸、贴上新的，住在上面的她一步没挪。</sub></td>
+<td width="33%" valign="top"><a href="styles/manga-panels/STYLE.md"><img src="docs/frames/manga-panels.jpg" alt="黑白漫画分格"></a><br><b>黑白漫画分格</b><br>Manga Panels<br><i>KOMA ONE: Thirty Frames a Second</i><br><sub>街拍摄影师追着一束跑动的光，等到鸽群腾起的那一秒；她的口袋相机把这一秒拆成三十格。</sub></td>
 </tr>
 </table>
 
-### 游戏
+### 电子游戏
 
 <table>
 <tr>
 <td width="33%" valign="top"><a href="styles/pixel-rpg/STYLE.md"><img src="docs/frames/pixel-rpg.jpg" alt="16-bit 像素 RPG"></a><br><b>16-bit 像素 RPG</b><br>16-bit Pixel RPG<br><i>The Last Save Point</i><br><sub>勇士在最终 Boss 门前存档，存档画面闪回一路冒险。</sub></td>
-<td width="33%" valign="top"><a href="styles/hd-2d/STYLE.md"><img src="docs/frames/hd-2d.jpg" alt="HD-2D"></a><br><b>HD-2D</b><br><i>The Lampbearer</i><br><sub>灯塔熄灭，孙女提着最后一簇火穿过夜林、爬上风暴悬崖。</sub></td>
+<td width="33%" valign="top"><a href="styles/hd-2d/STYLE.md"><img src="docs/frames/hd-2d.jpg" alt="2.5D 像素"></a><br><b>2.5D 像素</b><br>2.5D Pixel Art<br><i>The Lampbearer</i><br><sub>灯塔熄灭，孙女提着最后一簇火穿过夜林、爬上风暴悬崖。</sub></td>
 <td width="33%" valign="top"><a href="styles/microgame/STYLE.md"><img src="docs/frames/microgame.jpg" alt="微游戏快闪"></a><br><b>微游戏快闪</b><br>Microgame Frenzy<br><i>Five-Second Astronaut</i><br><sub>见习宇航员闯五秒训练营，越来越快，Boss 关亲手降落回地球。</sub></td>
 </tr>
 <tr>
-<td width="33%" valign="top"><a href="styles/game-show/STYLE.md"><img src="docs/frames/game-show.jpg" alt="综艺节奏扁平"></a><br><b>综艺节奏扁平</b><br>Game Show Flat<br><i>Rhythm of AI, 1997 → 2026</i><br><sub>把 AI 发展史做成一局节奏游戏，模型踩着拍登场，最后发成绩单。</sub></td>
+<td width="33%" valign="top"><a href="styles/game-show/STYLE.md"><img src="docs/frames/game-show.jpg" alt="节奏综艺"></a><br><b>节奏综艺</b><br>Rhythm Game Show<br><i>Rhythm of AI, 1997 → 2026</i><br><sub>把 AI 发展史做成一局节奏游戏，模型踩着拍登场，最后发成绩单。</sub></td>
 </tr>
 </table>
 
-### 电影与时代
+### 胶片录像
 
 <table>
 <tr>
+<td width="33%" valign="top"><a href="styles/ascii-crt/STYLE.md"><img src="docs/frames/ascii-crt.jpg" alt="CRT 字符终端"></a><br><b>CRT 字符终端</b><br>CRT ASCII Terminal<br><i>Tranquility.log</i><br><sub>月球基地的 AI 沉睡 40 年后被唤醒，用字符画出“家”来回复。</sub></td>
 <td width="33%" valign="top"><a href="styles/silent-film/STYLE.md"><img src="docs/frames/silent-film.jpg" alt="1920s 默片"></a><br><b>1920s 默片</b><br>1920s Silent Film<br><i>The Runaway Loaf</i><br><sub>面包店学徒追一个滚走的面包，最后掰成两半分给饿肚子的小女孩。</sub></td>
-<td width="33%" valign="top"><a href="styles/backrooms/STYLE.md"><img src="docs/frames/backrooms.jpg" alt="后室 / 新怪谈"></a><br><b>后室 / 新怪谈</b><br>Liminal Found Footage<br><i>Night Shift Orientation</i><br><sub>新夜班员工拍下入职第一晚：无尽的黄色办公空间，和墙上的员工守则。</sub></td>
+<td width="33%" valign="top"><a href="styles/backrooms/STYLE.md"><img src="docs/frames/backrooms.jpg" alt="后室录像带"></a><br><b>后室录像带</b><br>Liminal Found Footage<br><i>Night Shift Orientation</i><br><sub>新夜班员工拍下入职第一晚：无尽的黄色办公空间，和墙上的员工守则。</sub></td>
+</tr>
+<tr>
+<td width="33%" valign="top"><a href="styles/scratch-film/STYLE.md"><img src="docs/frames/scratch-film.jpg" alt="胶片直刻"></a><br><b>胶片直刻</b><br>Scratch Film<br><i>The Night Climb</i><br><sub>一条手指长的灯笼鱼摸黑往上游半公里，用自己的光藏起影子；镜头拉远，原来每晚有无数动物和它一起升起。</sub></td>
+<td width="33%" valign="top"><a href="styles/double-exposure/STYLE.md"><img src="docs/frames/double-exposure.jpg" alt="双重曝光"></a><br><b>双重曝光</b><br>Double Exposure<br><i>Mountains and Seas</i><br><sub>天黑下来的这一路，从山到海：鹿、狼、鹰、鲑鱼、鲸，每只动物的剪影里装着它的那片天地；最后鲸身体里的港湾落在真的海岸上。</sub></td>
 </tr>
 </table>
 
-### 材质与 3D
+### 屏幕界面
+
+<table>
+<tr>
+<td width="33%" valign="top"><a href="styles/dark-keynote/STYLE.md"><img src="docs/frames/dark-keynote.jpg" alt="暗色科技发布"></a><br><b>暗色科技发布</b><br>Dark Tech Keynote<br><i>Room to Think</i><br><sub>虚构 app Tidy 的发布片：被埋掉的光标一键把几百个窗口归位。</sub></td>
+<td width="33%" valign="top"><a href="styles/living-screencast/STYLE.md"><img src="docs/frames/living-screencast.jpg" alt="像素小人录屏"></a><br><b>像素小人录屏</b><br>Mascot Screencast<br><i>Clawd Moves In</i><br><sub>像素小人 Clawd 搬进 Claude 应用，一镜到底演示 Plan 模式和自检。</sub></td>
+<td width="33%" valign="top"><a href="styles/hologram-hud/STYLE.md"><img src="docs/frames/hologram-hud.jpg" alt="科幻全息界面"></a><br><b>科幻全息界面</b><br>Sci-fi Hologram HUD<br><i>Volt · Spec Scan</i><br><sub>电助力车被扫描成全息线框，目标框依次锁定电池、电机、刹车。</sub></td>
+</tr>
+<tr>
+<td width="33%" valign="top"><a href="styles/desktop-flythrough/STYLE.md"><img src="docs/frames/desktop-flythrough.jpg" alt="桌面卡片穿梭"></a><br><b>桌面卡片穿梭</b><br>Tabletop App Flythrough<br><i>Before the Ding</i><br><sub>一张猫照片跳过桌上的应用卡片，从一台手机飞到朋友手机里，一镜跟到底。</sub></td>
+<td width="33%" valign="top"><a href="styles/spreadsheet/STYLE.md"><img src="docs/frames/spreadsheet.jpg" alt="表格动画"></a><br><b>表格动画</b><br>Spreadsheet Film<br><i>The Hidden Column</i><br><sub>总数说 B 更好；把藏起来的结石大小列打开，A 在每一组都赢。一张表讲清辛普森悖论，一格就是一位病人。</sub></td>
+<td width="33%" valign="top"><a href="styles/one-bit-dither/STYLE.md"><img src="docs/frames/one-bit-dither.jpg" alt="1-bit 点阵"></a><br><b>1-bit 点阵</b><br>1-bit Dither<br><i>The Moon&#x27;s Fax</i><br><sub>1966 年 2 月，月面的第一张近照被英国一座射电望远镜当成报社传真收下，一行一行印出来：早了一天，比例却拉高了。</sub></td>
+</tr>
+</table>
+
+### 发光线条
+
+<table>
+<tr>
+<td width="33%" valign="top"><a href="styles/circuit-board/STYLE.md"><img src="docs/frames/circuit-board.jpg" alt="电路板"></a><br><b>电路板</b><br>Circuit Board<br><i>Seven Milliseconds</i><br><sub>江河变成电路板上的走线，电流从水坝跑 2,080 公里进手机充电器。</sub></td>
+<td width="33%" valign="top"><a href="styles/firefly-pointillism/STYLE.md"><img src="docs/frames/firefly-pointillism.jpg" alt="萤火光点"></a><br><b>萤火光点</b><br>Firefly Pointillism<br><i>Shine Back</i><br><sub>萤火虫闪一下就是在发问：女孩得到的回答是一只鹿，暴风雨吹灭了所有的光，她用最后一只问遍了整片黑夜。</sub></td>
+<td width="33%" valign="top"><a href="styles/flow-field/STYLE.md"><img src="docs/frames/flow-field.jpg" alt="流场风线"></a><br><b>流场风线</b><br>Flow-field Wind Lines<br><i>Typhoon Yagi over Qiongzhou</i><br><sub>几千条从最佳路径算出来的墨色风线，画出超强台风摩羯的一生：在南海睁开风眼，在文昌登陆，在越南散开，一整周最后收成一条线。</sub></td>
+</tr>
+<tr>
+<td width="33%" valign="top"><a href="styles/oscilloscope-math/STYLE.md"><img src="docs/frames/oscilloscope-math.jpg" alt="示波器数学"></a><br><b>示波器数学</b><br>Oscilloscope Math<br><i>The Gibbs Phenomenon</i><br><sub>方方正正的波，怎么由圆滚出来？一个个圆叠成方波，直到镜头扎进一个角：那里有一个永远消不掉的 9% 尖角。</sub></td>
+<td width="33%" valign="top"><a href="styles/neon-tubes/STYLE.md"><img src="docs/frames/neon-tubes.jpg" alt="霓虹灯管"></a><br><b>霓虹灯管</b><br>Neon Tubes<br><i>Midnight Snack</i><br><sub>一只霓虹猫去街尾招牌上偷金鱼当夜宵，一爪子拍漏了鱼缸，又叼着快灭的鱼冒雨跑回家，放进自家招牌上的冰饮杯。</sub></td>
+</tr>
+</table>
+
+### 立体微缩
 
 <table>
 <tr>
@@ -425,6 +454,45 @@ claude plugin uninstall filmanvil@filmanvil
 <tr>
 <td width="33%" valign="top"><a href="styles/lowpoly-island/STYLE.md"><img src="docs/frames/lowpoly-island.jpg" alt="低多边形等距"></a><br><b>低多边形等距</b><br>Low-poly Isometric Island<br><i>The Island That Grew</i><br><sub>空海里一格格长出小岛和村庄，每放一块响一个音符，直到星空。</sub></td>
 <td width="33%" valign="top"><a href="styles/glass-product/STYLE.md"><img src="docs/frames/glass-product.jpg" alt="玻璃质感产品"></a><br><b>玻璃质感产品</b><br>Glass Product Render<br><i>Aura — Hear the Light</i><br><sub>虚构玻璃耳机 Aura 的开箱与特写。</sub></td>
+<td width="33%" valign="top"><a href="styles/memphis-diorama/STYLE.md"><img src="docs/frames/memphis-diorama.jpg" alt="孟菲斯微缩景观"></a><br><b>孟菲斯微缩景观</b><br>Memphis Diorama<br><i>Four Seasons in Pomelo Town</i><br><sub>一个河湾一镜过完四季，大树一蹲一弹，就换一季。</sub><br><sub>由 <a href="https://x.com/EianLu">@EianLu</a> 提供</sub></td>
+</tr>
+<tr>
+<td width="33%" valign="top"><a href="styles/isometric-picture-book/STYLE.md"><img src="docs/frames/isometric-picture-book.jpg" alt="等距小人场景"></a><br><b>等距小人场景</b><br>Isometric People Scene<br><i>Seventy-Two Seats</i><br><sub>等距的登机口和机舱里，小人按顺序登机，讲清哪种叫法快将近一半。</sub></td>
+<td width="33%" valign="top"><a href="styles/crayon-world/STYLE.md"><img src="docs/frames/crayon-world.jpg" alt="蜡笔立体世界"></a><br><b>蜡笔立体世界</b><br>Crayon World 3D<br><i>The Butterfly</i><br><sub>第一人称飞过蜡笔画的村子，落在老人花园里的一朵花上；最后换成他的眼睛，和他说的一句话。</sub><br><sub>由 <a href="https://github.com/2nd1st">@2nd1st</a> 提供</sub></td>
+</tr>
+</table>
+
+### 仪器实证
+
+<table>
+<tr>
+<td width="33%" valign="top"><a href="styles/satellite-briefing/STYLE.md"><img src="docs/frames/satellite-briefing.jpg" alt="卫星简报"></a><br><b>卫星简报</b><br>Satellite Briefing<br><i>The Map Still Says Sea</i><br><sub>卫星照着地图去找咸海，找到的是沙漠；只有筑了坝的那一块回来了。</sub></td>
+<td width="33%" valign="top"><a href="styles/briefing-board/STYLE.md"><img src="docs/frames/briefing-board.jpg" alt="工程简报板"></a><br><b>工程简报板</b><br>Engineering Briefing Board<br><i>The Ship Decides</i><br><sub>一条河要架桥，四种桥型在一面简报墙上逐个受检，拍板的是桥下要过的船。</sub></td>
+<td width="33%" valign="top"><a href="styles/lidar-survey/STYLE.md"><img src="docs/frames/lidar-survey.jpg" alt="点云测绘"></a><br><b>点云测绘</b><br>LiDAR Survey<br><i>The Fields Under the Forest</i><br><sub>激光点云剥掉一片森林的树冠，露出当年农田的石墙：3.4 公里。</sub></td>
+</tr>
+<tr>
+<td width="33%" valign="top"><a href="styles/microscope/STYLE.md"><img src="docs/frames/microscope.jpg" alt="显微镜下"></a><br><b>显微镜下</b><br>Under the Microscope<br><i>Measured Blue</i><br><sub>一镜从肝组织玻片推到单个细胞核，两个圆逐像素数出 2.4 倍的蓝。</sub></td>
+<td width="33%" valign="top"><a href="styles/archive-lighttable/STYLE.md"><img src="docs/frames/archive-lighttable.jpg" alt="档案看片台"></a><br><b>档案看片台</b><br>Archive Light Table<br><i>Two Seconds Short</i><br><sub>电报说最长飞了 57 秒；放大镜下，莱特兄弟的底片和档案说是 59 秒。</sub></td>
+<td width="33%" valign="top"><a href="styles/security-xray/STYLE.md"><img src="docs/frames/security-xray.jpg" alt="安检 X 光"></a><br><b>安检 X 光</b><br>Security X-ray<br><i>Night Shift at Lane 3</i><br><sub>机场安检机屏幕上的一个夜班：一个充电宝、一瓶水，还有在 CT 里动了一下腿的六只活蟹。</sub></td>
+</tr>
+<tr>
+<td width="33%" valign="top"><a href="styles/dark-documentary/STYLE.md"><img src="docs/frames/dark-documentary.jpg" alt="雷达扫描纪录片"></a><br><b>雷达扫描纪录片</b><br>Radar Sweep Documentary<br><i>Catching the Moon</i><br><sub>1969 年 7 月 21 日帕克斯的风暴里，一面放倒到极限的 64 米天线顶住了风，替全世界接住了登月直播。</sub></td>
+<td width="33%" valign="top"><a href="styles/thermal-camera/STYLE.md"><img src="docs/frames/thermal-camera.jpg" alt="热成像"></a><br><b>热成像</b><br>Thermal Camera<br><i>A Building on a Winter Night</i><br><sub>雪夜里，一台热像仪绕着一栋老居民楼转：漏风的窗、墙里的暖气管、睡在热车盖上的猫，还有一年后改造完的同一栋楼。</sub></td>
+</tr>
+</table>
+
+### 数据地图
+
+<table>
+<tr>
+<td width="33%" valign="top"><a href="styles/dataviz/STYLE.md"><img src="docs/frames/dataviz.jpg" alt="数据叙事"></a><br><b>数据叙事</b><br>Data Storytelling<br><i>A Hundred Summers</i><br><sub>一百年的夏季气温，图表本身就是故事。</sub></td>
+<td width="33%" valign="top"><a href="styles/white-model/STYLE.md"><img src="docs/frames/white-model.jpg" alt="白模投影"></a><br><b>白模投影</b><br>Projection-Mapped Model<br><i>How a Flattened City Grew Back</i><br><sub>投影机把数据一层层刷上鹿特丹白模：从 1940 年的空洞到今天的塔楼。</sub></td>
+<td width="33%" valign="top"><a href="styles/data-physical/STYLE.md"><img src="docs/frames/data-physical.jpg" alt="数据实物化"></a><br><b>数据实物化</b><br>Data Physicalization<br><i>Two Spirals</i><br><sub>十二年风电和太阳能装机叠成实物，绕表盘升成两条螺旋，2021 年太阳能反超。</sub></td>
+</tr>
+<tr>
+<td width="33%" valign="top"><a href="styles/transit-map/STYLE.md"><img src="docs/frames/transit-map.jpg" alt="地铁线路图"></a><br><b>地铁线路图</b><br>Transit Map<br><i>6 Kilometres</i><br><sub>一张纸上的线路图，从 1993 年的 6 公里长到 21 条线、906 公里。</sub></td>
+<td width="33%" valign="top"><a href="styles/map-explainer/STYLE.md"><img src="docs/frames/map-explainer.jpg" alt="立体地图解说"></a><br><b>立体地图解说</b><br>3D Map Explainer<br><i>Strait of Hormuz</i><br><sub>从地球一路落进这道海峡：世界约五分之一的石油挤过两条航道，剖开看水下有多深，再看绕行的管道只能分走多少。</sub></td>
+<td width="33%" valign="top"><a href="styles/pip-simulation/STYLE.md"><img src="docs/frames/pip-simulation.jpg" alt="小人模拟实验"></a><br><b>小人模拟实验</b><br>Blob Simulation<br><i>Is Faster Better?</i><br><sub>160 只植绒小人抢豆子：快的先抢到也先跑不动，跑完 20 代，整块台面都变蓝了。</sub></td>
 </tr>
 </table>
 <!-- styles:end -->
@@ -435,10 +503,11 @@ claude plugin uninstall filmanvil@filmanvil
 
 FilmAnvil 基于 LemoLab 的开源项目 [lemo-opuscar](https://github.com/lemomo-ai/lemo-opuscar)，影片风格和样片来自该项目。特效工具、剪辑工具、质量关和风格起步包是 FilmAnvil 新增的。完整署名见 [`NOTICE.md`](NOTICE.md)。
 
-- **代码和文档**：MIT 协议（见 [`LICENSE`](LICENSE)）。
+- **代码**：MIT 协议（见 [`LICENSE`](LICENSE)）。
+- **指南和风格文档**（来自 lemo-opuscar 的所有 Markdown 文件，包括每个 `STYLE.md`）：[CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/deed.zh-hans)，**非商业使用**。可以用来制作你自己的片子，包括商业片。出售这些文档，或把它们放进商业产品或服务，须向 LemoLab 取得授权，见 [`LICENSE-UPSTREAM`](LICENSE-UPSTREAM)。
 - **样片视频及其静帧**（`styles/`、画廊页和 Releases 中的）：[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.zh-hans)。可以转载、改编和商用，须按 [`NOTICE.md`](NOTICE.md) 署名，改动过的须注明。
 - **你用本库做出的片子**：归你自己，无须署名。
 - **样片中的第三方素材**：沿用各自的授权，见各样片的 `CREDITS`。
-- **有六段配音不在 CC BY 4.0 范围内**：黑板粉笔（Chalkboard）、电路板（Circuit Board）、桌面穿梭（Desktop Flythrough）、等距绘本（Isometric Picture Book）、印刷长镜头（Printed Long Take）的旁白（微软 Edge TTS，在线服务），以及电视新闻包装（Broadcast News Package）的旁白（豆包 TTS，受火山引擎条款约束）。它们不适用上面的授权。请不要复用；你自己的片子请用 Kokoro（默认）或你有权使用的声音。
+- **有六段配音不在 CC BY 4.0 范围内**：黑板粉笔（Chalkboard）、电路板（Circuit Board）、桌面卡片穿梭（Tabletop App Flythrough）、等距小人场景（Isometric People Scene）、刮版画长镜头（Scratchboard Long Take）的旁白（微软 Edge TTS，在线服务），以及电视新闻包装（Broadcast News Package）的旁白（豆包 TTS，受火山引擎条款约束）。它们不适用上面的授权。请不要复用；你自己的片子请用 Kokoro（默认）或你有权使用的声音。
 
 你在自己片子里使用的素材由你负责。

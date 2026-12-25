@@ -1,8 +1,8 @@
 {
   "name": "filmanvil",
-  "description": "Movie effects, new backgrounds and beat-synced edits for your own videos, plus whole films in 66 code-drawn styles, made by your agent.",
+  "description": "Movie effects, new backgrounds and beat-synced edits for your own videos, plus whole films in 100 code-drawn styles, made by your agent.",
   "author": { "name": "FilmAnvil", "url": "https://github.com/shaikhazim14103/filmanvil" },
   "homepage": "https://github.com/shaikhazim14103/filmanvil",
   "repository": "https://github.com/shaikhazim14103/filmanvil",
-  "license": "MIT"
+  "license": "MIT AND CC-BY-NC-4.0"
 }

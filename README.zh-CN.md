@@ -176,7 +176,7 @@ node tools/vfx.mjs render films/blast                      # → films/blast/my-
 
 一支片子 agent 大约要做 30–60 分钟，token 用量不小。默认 1920×1080、24 fps，其他尺寸可以指定。配音和字幕默认跟你用的语言一致。
 
-交付前，每支片子都会过一道[质量关](qa/README.md)：黑场、阅读时长、响度、音乐有没有盖住人声，再加一份画面检查表。目前在 [67 种风格中的 12 种](qa/FLAGSHIP_STYLES.md)上测试过。
+交付前，每支片子都会过一道[质量关](qa/README.md)：黑场、阅读时长、响度、音乐有没有盖住人声，再加一份画面检查表。目前在 [100 种风格中的 12 种](qa/FLAGSHIP_STYLES.md)上测试过。
 
 ### 改成你自己的风格
 

@@ -174,7 +174,7 @@ It asks you once, up front:
 
 A film takes an agent about 30–60 minutes and a fair amount of tokens. The default is 1920×1080 at 24 fps; other sizes on request.
 
-Before delivery, each film goes through a [quality gate](qa/README.md): blank frames, reading time, loudness, music covering the voice, and a visual checklist. It has been tested on [12 of the 67 styles](qa/FLAGSHIP_STYLES.md) so far.
+Before delivery, each film goes through a [quality gate](qa/README.md): blank frames, reading time, loudness, music covering the voice, and a visual checklist. It has been tested on [12 of the 100 styles](qa/FLAGSHIP_STYLES.md) so far.
 
 ### Make a style your own
 
